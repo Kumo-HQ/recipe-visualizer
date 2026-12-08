@@ -1,0 +1,37 @@
+export interface Ingredient { id: string; label: string; quantity?: string }
+export interface Action { id: string; label: string; after: string[]; uses: string[]; duration: number; note?: string }
+export interface Recipe { title: string; ingredients: Ingredient[]; actions: Action[]; final: string }
+export function compute(recipe: Recipe) {
+  const actions = new Map(recipe.actions.map(a => [a.id,a]));
+  const ingredients = new Map(recipe.ingredients.map(i => [i.id,i]));
+  if (actions.size !== recipe.actions.length || ingredients.size !== recipe.ingredients.length) throw Error("Duplicate IDs");
+  const visiting = new Set<string>(), done = new Set<string>(), order: Action[] = [];
+  const flow = new Map<string,Set<string>>();
+  function visit(id:string) {
+    if (visiting.has(id)) throw Error("Circular dependency: "+id);
+    if (done.has(id)) return;
+    const a = actions.get(id);
+    if (!a) throw Error("Unknown action: "+id);
+    if (!Number.isFinite(a.duration) || a.duration < 0) throw Error("Invalid duration: "+id);
+    visiting.add(id);
+    const carried = new Set<string>();
+    for (const p of a.after) { visit(p); for (const i of flow.get(p)!) carried.add(i); }
+    for (const i of a.uses) { if (!ingredients.has(i)) throw Error("Unknown ingredient: "+i); carried.add(i); }
+    flow.set(id,carried); visiting.delete(id); done.add(id); order.push(a);
+  }
+  visit(recipe.final);
+  if (order.length !== actions.size) throw Error("Actions disconnected from final");
+  const end = new Map<string,number>([[recipe.final,0]]);
+  const start = new Map<string,number>();
+  for (const a of [...order].reverse()) {
+    const s = end.get(a.id)! - a.duration; start.set(a.id,s);
+    for (const p of a.after) end.set(p,Math.min(end.get(p) ?? Infinity,s));
+  }
+  const origin = Math.min(...start.values());
+  const ingredientOrder = [...flow.get(recipe.final)!];
+  return {recipe, ingredientOrder, actions: order.map(a => {
+    const inherited = new Set(a.after.flatMap(p=>[...flow.get(p)!]));
+    return {...a,start:start.get(a.id)!-origin,end:end.get(a.id)!-origin,ingredients:[...flow.get(a.id)!],direct:a.uses.filter(i=>!inherited.has(i))};
+  })};
+}
+export type ComputedRecipe = ReturnType<typeof compute>;

@@ -1,0 +1,1 @@
+import {mountHeader} from './shared/header';mountHeader('Recipe Studio');

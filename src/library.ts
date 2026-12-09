@@ -9,3 +9,6 @@ export {SCHEMA_VERSION,formatQuantity} from './schema';
 export type {Quantity,Servings,VersionedRecipe} from './schema';
 export {createInteraction,bindInteraction} from './interaction';
 export type {Selection,Interaction,InteractionOptions} from './interaction';
+
+export {servingStepper} from './serving-stepper';
+export type {ServingStepperOptions} from './serving-stepper';

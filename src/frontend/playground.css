@@ -4,3 +4,5 @@
 .pg-workspace{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}.pg-viewport{height:clamp(420px,65vh,800px)}@media(max-width:850px){.pg-workspace{grid-template-columns:1fr}.pg-viewport{height:420px}}
 
 .pg-viewport:not(.native) .preview>svg{height:auto;max-height:none;width:100%;max-width:100%}@media(max-width:850px){.pg-output{grid-row:1}.pg-viewport{height:clamp(420px,65vh,700px)}}
+
+@media(orientation:landscape) and (max-height:600px) and (pointer:coarse){#app{padding:12px}.pg-workspace{grid-template-columns:minmax(0,1fr)}.pg-output{grid-row:1}.pg-viewport{height:clamp(200px,65dvh,420px)}.pg-panel{padding:12px;gap:8px}.pg-panel-head{min-height:40px}.pg-editor textarea{min-height:220px}}

@@ -1,5 +1,8 @@
-const libraryUrl = new URL('./library/recipe-visualizer.js', document.baseURI).href;
-const {compute,table,graph,timelineGraph,importRecipe,exportRecipe,createInteraction,bindInteraction,formatQuantity}: typeof import('./library') = await import(/* @vite-ignore */ libraryUrl);
+const libraryUrl = new URL('./library/recipe-visualizer.js', document.baseURI);
+// Match the library cache key to the fingerprinted playground bundle.
+libraryUrl.searchParams.set('build',import.meta.url);
+const startupError=(e:unknown):never=>{const root=document.querySelector('#app');if(root)root.textContent='Recipe Visualizer could not load: '+String(e)+'. Please refresh the page.';throw e;};
+const {compute,table,graph,timelineGraph,importRecipe,exportRecipe,createInteraction,bindInteraction,formatQuantity}: typeof import('./library') = await import(/* @vite-ignore */ libraryUrl.href).then(module=>{if(typeof module.createInteraction!=='function'||typeof module.bindInteraction!=='function')throw Error('Library version mismatch');return module;}).catch(startupError);
 import {examples} from './example';
 import './style.css';
 const app=document.querySelector('#app')!;

@@ -12,3 +12,6 @@ export type {Selection,Interaction,InteractionOptions} from './interaction';
 
 export {servingStepper} from './serving-stepper';
 export type {ServingStepperOptions} from './serving-stepper';
+
+export {fitGraph} from './viewport';
+export type {GraphFit} from './viewport';

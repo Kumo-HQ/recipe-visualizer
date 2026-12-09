@@ -1,17 +1,25 @@
 import type {ComputedRecipe} from './core';
 export function table(model:ComputedRecipe):HTMLTableElement {
  const t=document.createElement('table'); t.className='recipe-table';
- const header=t.createTHead(); const h=header.insertRow(); h.insertCell().textContent='材料';
- const actions=[...model.actions].sort((a,b)=>a.start-b.start||a.end-b.end);
- for(const a of actions){const c=h.insertCell();c.textContent=a.label+' · '+a.start+'–'+a.end+' min';}
- const body=t.createTBody(); const rows=model.ingredientOrder.map(id=>{const r=body.insertRow();r.insertCell().textContent=model.recipe.ingredients.find(i=>i.id===id)?.label??id;return r;});
- const entered=new Set<string>(); const groups=new Map<string,string>();
- for(const a of actions){
- for(const id of a.ingredients){entered.add(id);groups.set(id,a.id);}
- let i=0;while(i<rows.length){const id=model.ingredientOrder[i];const group=groups.get(id);let j=i+1;
- if(group)while(j<rows.length&&groups.get(model.ingredientOrder[j])===group)j++;
- const c=rows[i].insertCell();c.rowSpan=j-i;
- if(group){c.className=group===a.id?'active':'carried';c.textContent=group===a.id?a.label+(a.note?' · '+a.note:''):'↪';}
+ const h=t.createTHead().insertRow(); const heading=document.createElement('th');heading.textContent='材料';h.append(heading);
+ const actions=model.actions;
+ const times=[...new Set(actions.flatMap(a=>[a.start,a.end]))].sort((a,b)=>a-b);
+ const intervals=times.slice(0,-1).map((start,i)=>({start,end:times[i+1]}));
+ const finish=times[times.length-1];
+ const columns=[...intervals,{start:finish,end:finish}];
+ for(const c of columns){const th=document.createElement('th');th.textContent=c.start===c.end?c.start+' min':c.start+'–'+c.end+' min';h.append(th);}
+ const body=t.createTBody();const ids=model.ingredientOrder;
+ const rows=ids.map(id=>{const row=body.insertRow();row.insertCell().textContent=model.recipe.ingredients.find(i=>i.id===id)?.label??id;return row;});
+ for(const c of columns){
+ const states=ids.map(id=>{
+ const candidates=actions.filter(a=>a.ingredients.includes(id)&&a.start<=c.start);
+ const active=candidates.filter(a=>a.end>c.start||(a.start===c.start&&a.end===c.start));
+ const a=active.at(-1)??candidates.at(-1);
+ return {key:a?.id??'',active:!!a&&active.includes(a),label:a?.label??'',note:a?.note};
+ });
+ let i=0;while(i<rows.length){const s=states[i];let j=i+1;while(s.key&&j<rows.length&&states[j].key===s.key&&states[j].active===s.active)j++;
+ const cell=rows[i].insertCell();cell.rowSpan=j-i;
+ if(s.key){cell.className=s.active?'active':'carried';cell.textContent=s.active?s.label+(s.note?' · '+s.note:''):'↪';}
  i=j;
  }
  }

@@ -1,3 +1,4 @@
+import {formatQuantity} from './schema';
 import type {ComputedRecipe} from './core';
 import {planLayout} from './layout';
 const ns='http://www.w3.org/2000/svg';
@@ -32,7 +33,7 @@ export function renderGraph(model:ComputedRecipe, timed:boolean){
  const join=b.y-8;
  for(const p of inputs)line([p,{x:p.x,y:join},{x:cx,y:join},{x:cx,y:b.y}]);
  }
- for(const id of ids){const x=lane(id),name=model.recipe.ingredients.find(i=>i.id===id)?.label??id;svg.append(el('rect',{x:x-(plan.pitch-16)/2,y:16,width:plan.pitch-16,height:48,rx:7,fill:'#e2e8f0',stroke:'#94a3b8'}));label(x,45,name,13);}
+ for(const id of ids){const x=lane(id),name=model.recipe.ingredients.find(i=>i.id===id)?.label??id;svg.append(el('rect',{x:x-(plan.pitch-16)/2,y:16,width:plan.pitch-16,height:48,rx:7,fill:'#e2e8f0',stroke:'#94a3b8'}));const quantity=formatQuantity(model.scaledIngredients.find(i=>i.id===id)?.quantity);label(x,quantity?35:45,name,13);if(quantity)label(x,53,quantity,11);}
  for(const a of actions){const b=boxes.get(a.id)!;const cx=b.x+b.w/2;svg.append(el('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:7,fill:a.id===final?'#fde68a':'#ccfbf1',stroke:'#0d9488'}));label(cx,b.y+b.h/2-4,a.label);label(cx,b.y+b.h/2+13,a.start===a.end?a.start+' min':a.start+'–'+a.end+' min',11);if(a.note){const title=el('title',{});title.textContent=a.note;svg.append(title);}}
  return svg;
 }

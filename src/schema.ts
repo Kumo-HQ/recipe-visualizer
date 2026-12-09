@@ -1,0 +1,36 @@
+export const SCHEMA_VERSION='1.0' as const;
+export type Quantity=string|{amount:number;unit:string;scaling?:'linear'|'fixed'}|{text:string;scaling?:'none'};
+export type Servings={mode:'generic'}|{mode:'adjustable';base:number};
+export interface Ingredient {id:string;label:string;quantity?:Quantity}
+export interface Action {id:string;label:string;after:string[];uses:string[];duration:number;note?:string}
+export interface Recipe {schemaVersion?:typeof SCHEMA_VERSION;title:string;servings?:Servings;ingredients:Ingredient[];actions:Action[];final:string}
+export type VersionedRecipe=Recipe & {schemaVersion:typeof SCHEMA_VERSION;servings:Servings};
+function obj(v:unknown):v is Record<string,unknown>{return typeof v==='object'&&v!==null&&!Array.isArray(v);}
+function str(v:unknown):v is string{return typeof v==='string'&&v.trim().length>0;}
+function num(v:unknown):v is number{return typeof v==='number'&&Number.isFinite(v);}
+function strings(v:unknown):v is string[]{return Array.isArray(v)&&v.every(str)&&new Set(v).size===v.length;}
+function check(ok:unknown,message:string):asserts ok{if(!ok)throw Error(message);}
+export function normalizeRecipe(input:unknown):VersionedRecipe{
+ check(obj(input),'Recipe must be an object');
+ check(input.schemaVersion===undefined||input.schemaVersion===SCHEMA_VERSION,'Unsupported schema version');
+ check(str(input.title)&&str(input.final),'Recipe title and final action are required');
+ const servings=input.servings===undefined?{mode:'generic'}:input.servings;
+ check(obj(servings)&&(servings.mode==='generic'||(servings.mode==='adjustable'&&num(servings.base)&&servings.base>0)),'Invalid servings configuration');
+ check(Array.isArray(input.ingredients)&&Array.isArray(input.actions),'Ingredients and actions must be arrays');
+ for(const i of input.ingredients){
+ check(obj(i)&&str(i.id)&&str(i.label),'Invalid ingredient');
+ const q=i.quantity;
+ if(q===undefined||str(q))continue;
+ check(obj(q),'Invalid quantity: '+i.id);
+ if('amount' in q)check(num(q.amount)&&q.amount>=0&&str(q.unit)&&(q.scaling===undefined||q.scaling==='linear'||q.scaling==='fixed')&&!('text' in q),'Invalid numeric quantity: '+i.id);
+ else check(str(q.text)&&(q.scaling===undefined||q.scaling==='none'),'Invalid qualitative quantity: '+i.id);
+ }
+ for(const a of input.actions)check(obj(a)&&str(a.id)&&str(a.label)&&strings(a.after)&&strings(a.uses)&&num(a.duration)&&a.duration>=0&&(a.note===undefined||typeof a.note==='string'),'Invalid action');
+ return {...structuredClone(input),schemaVersion:SCHEMA_VERSION,servings:structuredClone(servings)} as VersionedRecipe;
+}
+export function scaleIngredients(recipe:VersionedRecipe,target?:number):Ingredient[]{
+ if(target!==undefined)check(recipe.servings.mode==='adjustable'&&num(target)&&target>0,'Serving adjustment requires a positive serving size and an adjustable recipe');
+ const factor=recipe.servings.mode==='adjustable'?(target??recipe.servings.base)/recipe.servings.base:1;
+ return recipe.ingredients.map(i=>{const q=i.quantity;if(q&&typeof q==='object'&&'amount' in q&&q.scaling!=='fixed'){const amount=q.amount*factor;check(Number.isFinite(amount),'Scaled quantity exceeds numeric range');return {...i,quantity:{...q,amount}};}return {...i};});
+}
+export function formatQuantity(q?:Quantity):string{if(q===undefined)return '';if(typeof q==='string')return q;if('text' in q)return q.text;return Number(q.amount.toPrecision(10))+' '+q.unit;}

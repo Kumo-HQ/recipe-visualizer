@@ -23,9 +23,9 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  if(timed){const t=el('text',{x:38,y:y+12,'text-anchor':'end','font-size':11,fill:'var(--rv-time-text, #64748b)'});t.textContent=key+'m';edges.append(t,el('line',{x1:left,y1:y,x2:width-8,y2:y,stroke:'var(--rv-time-grid, #cbd5e1)','stroke-dasharray':'4 4'}));}
  for(let offset=0;offset<row.length;offset+=cols){
  const batch=row.slice(offset,offset+cols);let maxHeight=0;
- batch.forEach((a,i)=>{const x=left+i*(cw+gap);const direct=model.ingredientOrder.filter(id=>a.direct.includes(id));const icols=Math.max(1,Math.floor((cw+6)/112)),iw=(cw-6*(icols-1))/icols;const ih=42;const groupHeight=Math.ceil(direct.length/icols)*(ih+6);
+ batch.forEach((a,i)=>{const x=left+(usable-(batch.length*cw+(batch.length-1)*gap))/2+i*(cw+gap);const direct=model.ingredientOrder.filter(id=>a.direct.includes(id));const icols=Math.max(1,Math.floor((cw+6)/112)),iw=(cw-6*(icols-1))/icols;const ih=42;const groupHeight=Math.ceil(direct.length/icols)*(ih+6);
  if(direct.length)edges.append(el('rect',{x:x-3,y:y-3,width:cw+6,height:groupHeight+2,rx:8,fill:'none',stroke:'#94a3b8','stroke-dasharray':'3 3'}));
- direct.forEach((id,j)=>{const r={x:x+(j%icols)*(iw+6),y:y+Math.floor(j/icols)*(ih+6),w:iw,h:ih};const ingredient=model.scaledIngredients.find(v=>v.id===id);box(r,ingredient?.label??id,'ingredient',id,[id],formatQuantity(ingredient?.quantity)??'');inputs.set(a.id+'\\0'+id,r);});
+ direct.forEach((id,j)=>{const count=Math.min(icols,direct.length-Math.floor(j/icols)*icols);const inset=(cw-(count*iw+(count-1)*6))/2;const r={x:x+inset+(j%icols)*(iw+6),y:y+Math.floor(j/icols)*(ih+6),w:iw,h:ih};const ingredient=model.scaledIngredients.find(v=>v.id===id);box(r,ingredient?.label??id,'ingredient',id,[id],formatQuantity(ingredient?.quantity)??'');inputs.set(a.id+'\\0'+id,r);});
  const r={x,y:y+groupHeight+12,w:cw,h:48};boxes.set(a.id,r);box(r,a.label,'action',a.id,a.ingredients,a.start+'–'+a.end+' min',a.id===model.recipe.final);maxHeight=Math.max(maxHeight,groupHeight+60);
  });y+=maxHeight+30;
  }

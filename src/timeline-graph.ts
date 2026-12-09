@@ -26,8 +26,8 @@ export function renderGraph(model:ComputedRecipe, timed:boolean){
  const h=timed&&a.duration?Math.max(48,y(a.end)-y(a.start)-16):48;
  boxes.set(a.id,{x:n.center-w/2,y:timed?y(a.start)+(a.id===final?12:4):top+(n.level-1)*100,w,h});
  }
- if(timed)for(const t of times){line([{x:52,y:y(t)},{x:width-8,y:y(t)}],'#cbd5e1','4 4');label(45,y(t)+4,t+'m',12,'end');}
- if(timed)line([{x:52,y:top},{x:52,y:y(times.at(-1)!)}],'#94a3b8');
+ if(timed)for(const t of times){line([{x:52,y:y(t)},{x:width-8,y:y(t)}],'var(--rv-time-grid, #cbd5e1)','4 4');label(45,y(t)+4,t+'m',12,'end');svg.lastElementChild!.setAttribute('data-recipe-time-label','');svg.lastElementChild!.setAttribute('fill','var(--rv-time-text, #172554)');}
+ if(timed)line([{x:52,y:top},{x:52,y:y(times.at(-1)!)}],'var(--rv-time-axis, #94a3b8)');
  // Keep direct ingredient paths in their original lanes until the target time.
  // Route dependencies through the gap immediately before the target.
  for(const a of actions){const b=boxes.get(a.id)!;const cx=b.x+b.w/2;

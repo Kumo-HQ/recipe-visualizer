@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "test": "vitest run"
+    "dev": "npm run build:library && vite",
+    "build": "tsc --noEmit && npm run build:library && vite build",
+    "test": "vitest run",
+    "build:library": "vite build --config vite.library.config.ts"
   },
   "dependencies": {
     "elkjs": "^0.9.3",

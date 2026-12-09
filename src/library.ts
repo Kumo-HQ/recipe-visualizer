@@ -7,3 +7,5 @@ export {planLayout} from './layout';
 export {validateRecipe,importRecipe,exportRecipe} from './core';
 export {SCHEMA_VERSION,formatQuantity} from './schema';
 export type {Quantity,Servings,VersionedRecipe} from './schema';
+export {createInteraction,bindInteraction} from './interaction';
+export type {Selection,Interaction} from './interaction';

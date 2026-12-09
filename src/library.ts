@@ -4,3 +4,6 @@ export {table} from './table';
 export {graph} from './graph';
 export {timelineGraph} from './timeline-graph';
 export {planLayout} from './layout';
+export {validateRecipe,importRecipe,exportRecipe} from './core';
+export {SCHEMA_VERSION,formatQuantity} from './schema';
+export type {Quantity,Servings,VersionedRecipe} from './schema';

@@ -1,7 +1,9 @@
-export interface Ingredient { id: string; label: string; quantity?: string }
-export interface Action { id: string; label: string; after: string[]; uses: string[]; duration: number; note?: string }
-export interface Recipe { title: string; ingredients: Ingredient[]; actions: Action[]; final: string }
-export function compute(recipe: Recipe) {
+import {normalizeRecipe,scaleIngredients} from './schema';
+import type {Recipe,Action} from './schema';
+export type {Recipe,Action,Ingredient} from './schema';
+export function compute(input: Recipe, targetServings?:number) {
+  const recipe=normalizeRecipe(input);
+  const scaledIngredients=scaleIngredients(recipe,targetServings);
   const actions = new Map(recipe.actions.map(a => [a.id,a]));
   const ingredients = new Map(recipe.ingredients.map(i => [i.id,i]));
   if (actions.size !== recipe.actions.length || ingredients.size !== recipe.ingredients.length) throw Error("Duplicate IDs");
@@ -32,9 +34,12 @@ export function compute(recipe: Recipe) {
   }
   const origin = Math.min(...start.values());
   const ingredientOrder = [...flow.get(recipe.final)!];
-  return {recipe, ingredientOrder, actions: order.map(a => {
+  return {recipe, scaledIngredients, servings:recipe.servings.mode==='adjustable'?(targetServings??recipe.servings.base):undefined, ingredientOrder, actions: order.map(a => {
     const inherited = new Set(a.after.flatMap(p=>[...flow.get(p)!]));
     return {...a,after:[...a.after].sort(compare),uses:[...a.uses].sort(),start:start.get(a.id)!-origin,end:end.get(a.id)!-origin,ingredients:[...flow.get(a.id)!],direct:[...a.uses].sort().filter(i=>!inherited.has(i))};
   })};
 }
 export type ComputedRecipe = ReturnType<typeof compute>;
+export function validateRecipe(input:unknown){const recipe=normalizeRecipe(input);compute(recipe);return recipe;}
+export function importRecipe(json:string){return validateRecipe(JSON.parse(json));}
+export function exportRecipe(recipe:Recipe){return JSON.stringify(validateRecipe(recipe),null,2);}

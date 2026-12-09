@@ -1,3 +1,4 @@
+import {formatQuantity} from './schema';
 import type {ComputedRecipe} from './core';
 export function table(model:ComputedRecipe):HTMLTableElement {
  const t=document.createElement('table'); t.className='recipe-table';
@@ -9,7 +10,7 @@ export function table(model:ComputedRecipe):HTMLTableElement {
  const columns=[...intervals,{start:finish,end:finish}];
  for(const c of columns){const th=document.createElement('th');th.textContent=c.start===c.end?c.start+' min':c.start+'–'+c.end+' min';h.append(th);}
  const body=t.createTBody();const ids=model.ingredientOrder;
- const rows=ids.map(id=>{const row=body.insertRow();row.insertCell().textContent=model.recipe.ingredients.find(i=>i.id===id)?.label??id;return row;});
+ const rows=ids.map(id=>{const row=body.insertRow();const ingredient=model.scaledIngredients.find(i=>i.id===id);row.insertCell().textContent=[ingredient?.label??id,formatQuantity(ingredient?.quantity)].filter(Boolean).join(' · ');return row;});
  for(const c of columns){
  const states=ids.map(id=>{
  const candidates=actions.filter(a=>a.ingredients.includes(id)&&a.start<=c.start);

@@ -8,3 +8,5 @@
 .demo-visual[data-view=graph],.demo-visual[data-view=timeline]{display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0;min-height:0;padding:10px}.demo-visual[data-view=graph]>svg,.demo-visual[data-view=timeline]>svg{width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;flex:0 1 auto}.demo-visual[data-view=table]{overflow:auto}.demo-visual{height:clamp(280px,49vh,510px)}@media(max-width:850px){.demo-visual{height:clamp(260px,55vw,380px)}}
 
 .demo-visual[data-view=graph],.demo-visual[data-view=timeline]{display:block;overflow:auto}.demo-visual[data-view=graph]>svg,.demo-visual[data-view=timeline]>svg{height:auto;max-height:none;width:100%;min-width:0;max-width:100%}@media(max-width:850px){.demo-visual{height:clamp(380px,65vh,600px)}}
+
+@media(orientation:landscape) and (max-height:600px) and (pointer:coarse){.home-hero{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px}.hero-copy h1{font-size:clamp(32px,6vw,48px)}.demo-stack{padding:0}.stack-layer{display:none}.demo-visual{height:clamp(220px,65dvh,440px)}.live-demo{padding:12px}}

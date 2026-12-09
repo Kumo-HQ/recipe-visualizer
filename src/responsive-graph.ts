@@ -1,0 +1,40 @@
+import type {ComputedRecipe} from './core';
+import {formatQuantity} from './schema';
+import {markNode,bindInteraction} from './interaction';
+import type {Interaction,InteractionOptions} from './interaction';
+const ns='http://www.w3.org/2000/svg';
+function el<K extends keyof SVGElementTagNameMap>(tag:K,attrs:Record<string,string|number>){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;}
+type Rect={x:number;y:number;w:number;h:number};
+export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed=false){
+ const width=Math.max(260,Math.floor(availableWidth)),left=timed?44:8,gap=12,usable=width-left-8;
+ const cols=Math.max(1,Math.floor((usable+gap)/150)),cw=(usable-gap*(cols-1))/cols;
+ const svg=el('svg',{width,height:1,role:'img','aria-label':model.recipe.title});svg.style.display='block';svg.style.width='100%';svg.style.height='auto';
+ const edges=el('g',{}),nodes=el('g',{});svg.append(edges,nodes);
+ const boxes=new Map<string,Rect>(),inputs=new Map<string,Rect>();const depth=new Map<string,number>();
+ const actions=model.actions;
+ for(const a of actions)depth.set(a.id,1+Math.max(0,...a.after.map(id=>depth.get(id)??0)));
+ const keys=[...new Set(actions.map(a=>timed?a.start:depth.get(a.id)!))].sort((a,b)=>a-b);
+ function text(parent:SVGElement,x:number,y:number,value:string,w:number,size=13){const t=el('text',{x,y,'font-size':size,'text-anchor':'middle',fill:'#172554'});const limit=Math.max(4,Math.floor(w/(size*.58)));t.textContent=value.length>limit?value.slice(0,limit-1)+'…':value;const title=el('title',{});title.textContent=value;t.append(title);parent.append(t);}
+ function box(r:Rect,label:string,kind:'ingredient'|'action',id:string,ingredients:string[],sub:string,final=false){const g=el('g',{});markNode(g,kind,id,ingredients,label);g.append(el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,rx:7,fill:kind==='ingredient'?'#e2e8f0':final?'#fde68a':'#ccfbf1',stroke:'#0d9488'}));text(g,r.x+r.w/2,r.y+(sub?16:24),label,r.w-12);if(sub)text(g,r.x+r.w/2,r.y+31,sub,r.w-12,11);nodes.append(g);}
+ function edge(from:Rect,to:Rect,id:string,ingredients:string[]){const x=from.x+from.w/2,y=from.y+from.h,tx=to.x+to.w/2,ty=to.y,mid=ty-7;const p=el('polyline',{points:[x+','+y,x+','+mid,tx+','+mid,tx+','+ty].join(' '),fill:'none',stroke:'#0d9488','stroke-width':1.5});p.setAttribute('data-recipe-edge',id);p.setAttribute('data-recipe-ingredients',JSON.stringify(ingredients));edges.append(p);}
+ let y=12;
+ for(const key of keys){
+ const row=actions.filter(a=>(timed?a.start:depth.get(a.id))===key);
+ if(timed){const t=el('text',{x:38,y:y+12,'text-anchor':'end','font-size':11,fill:'var(--rv-time-text, #64748b)'});t.textContent=key+'m';edges.append(t,el('line',{x1:left,y1:y,x2:width-8,y2:y,stroke:'var(--rv-time-grid, #cbd5e1)','stroke-dasharray':'4 4'}));}
+ for(let offset=0;offset<row.length;offset+=cols){
+ const batch=row.slice(offset,offset+cols);let maxHeight=0;
+ batch.forEach((a,i)=>{const x=left+i*(cw+gap);const direct=model.ingredientOrder.filter(id=>a.direct.includes(id));const icols=Math.max(1,Math.floor((cw+6)/112)),iw=(cw-6*(icols-1))/icols;const ih=42;const groupHeight=Math.ceil(direct.length/icols)*(ih+6);
+ if(direct.length)edges.append(el('rect',{x:x-3,y:y-3,width:cw+6,height:groupHeight+2,rx:8,fill:'none',stroke:'#94a3b8','stroke-dasharray':'3 3'}));
+ direct.forEach((id,j)=>{const r={x:x+(j%icols)*(iw+6),y:y+Math.floor(j/icols)*(ih+6),w:iw,h:ih};const ingredient=model.scaledIngredients.find(v=>v.id===id);box(r,ingredient?.label??id,'ingredient',id,[id],formatQuantity(ingredient?.quantity)??'');inputs.set(a.id+'\\0'+id,r);});
+ const r={x,y:y+groupHeight+12,w:cw,h:48};boxes.set(a.id,r);box(r,a.label,'action',a.id,a.ingredients,a.start+'–'+a.end+' min',a.id===model.recipe.final);maxHeight=Math.max(maxHeight,groupHeight+60);
+ });y+=maxHeight+30;
+ }
+ }
+ for(const a of actions){const to=boxes.get(a.id)!;for(const id of a.direct){const from=inputs.get(a.id+'\\0'+id);if(from)edge(from,to,a.id,[id]);}for(const id of a.after){const from=boxes.get(id);if(from)edge(from,to,a.id,actions.find(v=>v.id===id)!.ingredients);}}
+ svg.setAttribute('height',String(y));svg.setAttribute('viewBox','0 0 '+width+' '+y);return svg;
+}
+/** Observe the actual host width; keep the interaction controller across reflows. */
+export function mountResponsiveGraph(host:HTMLElement,model:ComputedRecipe,timed:boolean,interaction:Interaction,options?:InteractionOptions){
+ let cleanup=()=>{},lastWidth=0;const render=()=>{const width=Math.floor(host.clientWidth-24);if(width<=0||width===lastWidth)return;lastWidth=width;cleanup();const svg=responsiveGraph(model,width,timed);host.replaceChildren(svg);cleanup=bindInteraction(svg,interaction,options);};
+ const observer=new ResizeObserver(render);observer.observe(host);render();return ()=>{observer.disconnect();cleanup();};
+}

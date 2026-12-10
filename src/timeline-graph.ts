@@ -1,3 +1,4 @@
+import {resolveTheme} from './schema';
 import {markNode} from './interaction';
 import {formatQuantity} from './schema';
 import type {ComputedRecipe} from './core';
@@ -16,9 +17,10 @@ export function renderGraph(model:ComputedRecipe, timed:boolean){
  const bottom=timed?y(times.at(-1)!)+100:top+(Math.max(...plan.nodes.map(n=>n.level))-1)*78+72;
  const svg=el('svg',{viewBox:'0 0 '+width+' '+bottom,width,height:bottom,role:'img','aria-label':model.recipe.title+' timeline'});
  svg.style.display='block';svg.style.marginInline='auto';
- const line=(points:Point[],color='#0d9488',dash='')=>{const node=el('polyline',{points:points.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:color,'stroke-width':1.6,'stroke-linejoin':'round','stroke-dasharray':dash});svg.append(node);return node;};
+ const theme=resolveTheme(model.recipe);
+ const line=(points:Point[],color=theme.palette[0],dash='')=>{const node=el('polyline',{points:points.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:color,'stroke-width':1.6,'stroke-linejoin':'round','stroke-dasharray':dash});svg.append(node);return node;};
  let parent:SVGElement=svg;
- const label=(x:number,y:number,value:string,size=14,anchor='middle',maxWidth?:number)=>{const t=el('text',{x,y,'font-size':size,'text-anchor':anchor,fill:'#172554'});t.textContent=value;parent.append(t);if(maxWidth){const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');if(ctx){ctx.font=size+'px sans-serif';if(ctx.measureText(value).width>maxWidth){let short=value;while(short.length>1&&ctx.measureText(short+'…').width>maxWidth)short=short.slice(0,-1);t.textContent=short+'…';const title=el('title',{});title.textContent=value;t.append(title);}}}};
+ const label=(x:number,y:number,value:string,size=14,anchor='middle',maxWidth?:number)=>{const t=el('text',{x,y,'font-size':size,'text-anchor':anchor,fill:theme.text});t.textContent=value;parent.append(t);if(maxWidth){const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');if(ctx){ctx.font=size+'px sans-serif';if(ctx.measureText(value).width>maxWidth){let short=value;while(short.length>1&&ctx.measureText(short+'…').width>maxWidth)short=short.slice(0,-1);t.textContent=short+'…';const title=el('title',{});title.textContent=value;t.append(title);}}}};
  const boxes=new Map<string,Rect>();
  const final=model.recipe.final;
  for(const a of actions){
@@ -35,8 +37,8 @@ export function renderGraph(model:ComputedRecipe, timed:boolean){
  const join=b.y-8;
  for(const p of inputs){const edge=line([p,{x:p.x,y:join},{x:cx,y:join},{x:cx,y:b.y}]);edge.setAttribute('data-recipe-edge',a.id);edge.setAttribute('data-recipe-ingredients',JSON.stringify(p.ingredients));}
  }
- for(const id of ids){const x=lane(id),name=model.recipe.ingredients.find(i=>i.id===id)?.label??id;const group=el('g',{});svg.append(group);parent=group;markNode(group,'ingredient',id,[id],name);group.append(el('rect',{x:x-(plan.pitch-16)/2,y:16,width:plan.pitch-16,height:48,rx:7,fill:'#e2e8f0',stroke:'#94a3b8'}));const quantity=formatQuantity(model.scaledIngredients.find(i=>i.id===id)?.quantity);label(x,quantity?35:45,name,13,'middle',plan.pitch-26);if(quantity)label(x,53,quantity,11,'middle',plan.pitch-26);}
- for(const a of actions){const b=boxes.get(a.id)!;const cx=b.x+b.w/2;const group=el('g',{});svg.append(group);parent=group;markNode(group,'action',a.id,a.ingredients,a.label);group.append(el('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:7,fill:a.id===final?'#fde68a':'#ccfbf1',stroke:'#0d9488'}));label(cx,b.y+b.h/2-4,a.label,13,'middle',b.w-12);label(cx,b.y+b.h/2+13,a.start===a.end?a.start+' min':a.start+'–'+a.end+' min',11);if(a.note){const title=el('title',{});title.textContent=a.note;group.append(title);}}
+ for(const id of ids){const x=lane(id),name=model.recipe.ingredients.find(i=>i.id===id)?.label??id;const group=el('g',{});svg.append(group);parent=group;markNode(group,'ingredient',id,[id],name);group.append(el('rect',{x:x-(plan.pitch-16)/2,y:16,width:plan.pitch-16,height:48,rx:7,fill:theme.ingredient,stroke:theme.border}));const quantity=formatQuantity(model.scaledIngredients.find(i=>i.id===id)?.quantity);label(x,quantity?35:45,name,13,'middle',plan.pitch-26);if(quantity)label(x,53,quantity,11,'middle',plan.pitch-26);}
+ for(const a of actions){const b=boxes.get(a.id)!;const cx=b.x+b.w/2;const group=el('g',{});svg.append(group);parent=group;markNode(group,'action',a.id,a.ingredients,a.label);group.append(el('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:7,fill:a.id===final?theme.final:theme.action,stroke:theme.palette[actions.indexOf(a)%theme.palette.length]}));label(cx,b.y+b.h/2-4,a.label,13,'middle',b.w-12);label(cx,b.y+b.h/2+13,a.start===a.end?a.start+' min':a.start+'–'+a.end+' min',11);if(a.note){const title=el('title',{});title.textContent=a.note;group.append(title);}}
  return svg;
 }
 export function timelineGraph(model:ComputedRecipe){return renderGraph(model,true);}

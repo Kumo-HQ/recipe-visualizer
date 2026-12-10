@@ -1,3 +1,4 @@
+import {resolveTheme} from './schema';
 import {appendTechniques,resolveStepArt} from './technique-catalog';
 import type {ComputedRecipe} from './core';
 import {resolveIngredient} from './ingredient-catalog';
@@ -15,13 +16,13 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  const edges=el('g',{}),nodes=el('g',{});svg.append(edges,nodes);
  const boxes=new Map<string,Rect>(),inputs=new Map<string,Rect>();
  const actions=model.actions;
- const palette=['#2563eb','#9333ea','#c2410c','#047857','#be185d','#0e7490','#854d0e','#4338ca'];
+ const theme=resolveTheme(model.recipe);const palette=theme.palette;
  const stepIndex=new Map(actions.map((a,i)=>[a.id,i]));
  const color=(id:string)=>palette[(stepIndex.get(id)??0)%palette.length];
  function indicator(g:SVGElement,x:number,y:number,id:string){g.append(el('circle',{cx:x,cy:y,r:8,fill:color(id)}));const t=el('text',{x,y:y+3.5,'font-size':10,'font-weight':700,'text-anchor':'middle',fill:'#fff'});t.textContent=String((stepIndex.get(id)??0)+1);g.append(t);}
 
- function text(parent:SVGElement,x:number,y:number,value:string,w:number,size=13){const t=el('text',{x,y,'font-size':size,'text-anchor':'middle',fill:'#172554'});const limit=Math.max(4,Math.floor(w/(size*.58)));t.textContent=value.length>limit?value.slice(0,limit-1)+'…':value;const title=el('title',{});title.textContent=value;t.append(title);parent.append(t);}
- function box(r:Rect,label:string,kind:'ingredient'|'action',id:string,ingredients:string[],sub:string,final=false){const g=el('g',{});markNode(g,kind,id,ingredients,label);g.append(el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,rx:7,fill:kind==='ingredient'?'#e2e8f0':final?'#fde68a':'#f0fdfa',stroke:kind==='action'?color(id):'#94a3b8','stroke-width':kind==='action'?2:1}));const ingredient=kind==='ingredient'?model.scaledIngredients.find(v=>v.id===id):undefined;const resolved=ingredient?resolveIngredient(ingredient,model.recipe):undefined; if(resolved&&!iconsEnabled(model.recipe,'ingredient')){resolved.image=undefined;resolved.emoji=undefined;}
+ function text(parent:SVGElement,x:number,y:number,value:string,w:number,size=13){const t=el('text',{x,y,'font-size':size,'text-anchor':'middle',fill:theme.text});const limit=Math.max(4,Math.floor(w/(size*.58)));t.textContent=value.length>limit?value.slice(0,limit-1)+'…':value;const title=el('title',{});title.textContent=value;t.append(title);parent.append(t);}
+ function box(r:Rect,label:string,kind:'ingredient'|'action',id:string,ingredients:string[],sub:string,final=false){const g=el('g',{});markNode(g,kind,id,ingredients,label);g.append(el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,rx:7,fill:kind==='ingredient'?theme.ingredient:final?theme.final:theme.action,stroke:kind==='action'?color(id):theme.border,'stroke-width':kind==='action'?2:1}));const ingredient=kind==='ingredient'?model.scaledIngredients.find(v=>v.id===id):undefined;const resolved=ingredient?resolveIngredient(ingredient,model.recipe):undefined; if(resolved&&!iconsEnabled(model.recipe,'ingredient')){resolved.image=undefined;resolved.emoji=undefined;}
  if(resolved?.image){const img=el('image',{x:r.x+r.w/2-22,y:r.y+3,width:44,height:44,preserveAspectRatio:'xMidYMid meet',href:resolved.image});g.append(img);}
  else if(resolved?.emoji)text(g,r.x+r.w/2,r.y+35,resolved.emoji,r.w-12,24);
  if(kind==='action'&&iconsEnabled(model.recipe,'action')){const action=actions.find(a=>a.id===id);if(action)void resolveStepArt(action).then(art=>{const size=22;art.slice(0,3).forEach((v,j)=>{const x=r.x+r.w-6-size*(j+1),y=r.y+r.h-size-3;if(v.url){const img=el('image',{x,y,width:size,height:size,href:v.url,preserveAspectRatio:'xMidYMid meet'});img.addEventListener('error',()=>img.remove());g.append(img);}else if(v.emoji)text(g,x+size/2,y+size-3,v.emoji,size,18);});});}

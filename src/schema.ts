@@ -7,7 +7,7 @@ export interface Ingredient {id:string;label:string;quantity?:Quantity;catalogId
 export interface Action {id:string;label:string;after:string[];uses:string[];duration:number;note?:string;techniques?:string[];instructions?:string;image?:ImageConfig}
 export type IconMode='all'|'ingredients'|'steps'|'none';
 export function iconsEnabled(recipe:Pick<Recipe,'iconMode'|'showIcons'>,kind:'ingredient'|'action'){const mode=recipe.iconMode??(recipe.showIcons===false?'none':'all');return mode==='all'||mode===(kind==='ingredient'?'ingredients':'steps');}
-export interface Recipe {schemaVersion?:typeof SCHEMA_VERSION;title:string;showIcons?:boolean;iconMode?:IconMode;locale?:string;ingredientImages?:ImageConfig;ingredientDetails?:{enabled?:boolean;showNutrition?:boolean};servings?:Servings;ingredients:Ingredient[];actions:Action[];final:string}
+export interface Recipe {theme?:RecipeTheme;schemaVersion?:typeof SCHEMA_VERSION;title:string;showIcons?:boolean;iconMode?:IconMode;locale?:string;ingredientImages?:ImageConfig;ingredientDetails?:{enabled?:boolean;showNutrition?:boolean};servings?:Servings;ingredients:Ingredient[];actions:Action[];final:string}
 export type VersionedRecipe=Recipe & {schemaVersion:typeof SCHEMA_VERSION;servings:Servings};
 function obj(v:unknown):v is Record<string,unknown>{return typeof v==='object'&&v!==null&&!Array.isArray(v);}
 function str(v:unknown):v is string{return typeof v==='string'&&v.trim().length>0;}
@@ -20,6 +20,7 @@ export function normalizeRecipe(input:unknown):VersionedRecipe{
  check(input.schemaVersion===undefined||input.schemaVersion===SCHEMA_VERSION,'Unsupported schema version');
  check(str(input.title)&&str(input.final),'Recipe title and final action are required');
  check(input.locale===undefined||str(input.locale),'Invalid locale');
+ if(input.theme!==undefined){check(isRecordTheme(input.theme),'Invalid recipe theme');}
  check(input.iconMode===undefined||['all','ingredients','steps','none'].includes(String(input.iconMode)),'Invalid icon mode');
  check(input.ingredientImages===undefined||validImage(input.ingredientImages),'Invalid image configuration');
  check(input.ingredientDetails===undefined||(obj(input.ingredientDetails)&&['enabled','showNutrition'].every(k=>{const d=input.ingredientDetails as Record<string,unknown>;return d[k]===undefined||typeof d[k]==='boolean';})),'Invalid details configuration');
@@ -47,3 +48,12 @@ export function scaleIngredients(recipe:VersionedRecipe,target?:number):Ingredie
  return recipe.ingredients.map(i=>{const q=i.quantity;if(q&&typeof q==='object'&&'amount' in q&&q.scaling!=='fixed'){const amount=q.amount*factor;check(Number.isFinite(amount),'Scaled quantity exceeds numeric range');return {...i,quantity:{...q,amount}};}return {...i};});
 }
 export function formatQuantity(q?:Quantity):string{if(q===undefined)return '';if(typeof q==='string')return q;if('text' in q)return q.text;return Number(q.amount.toPrecision(10))+' '+q.unit;}
+
+export const themePresets=['default','warm','ocean','lavender','forest','mono'] as const;
+export type ThemePreset=typeof themePresets[number];
+export interface ThemeColors{action?:string;ingredient?:string;final?:string;text?:string;palette?:string[];border?:string}
+export interface RecipeTheme{preset?:ThemePreset;colors?:ThemeColors}
+const defaultColors={action:'#f0fdfa',ingredient:'#e2e8f0',final:'#fde68a',text:'#172554',border:'#94a3b8',palette:['#2563eb','#9333ea','#c2410c','#047857','#be185d','#0e7490','#854d0e','#4338ca']};
+const presets:Record<ThemePreset,typeof defaultColors>={default:defaultColors,warm:{action:'#fff1df',ingredient:'#f5e6d3',final:'#fcd68a',text:'#57351f',border:'#c9a889',palette:['#c2410c','#b45309','#a16207','#9f1239']},ocean:{action:'#e0f2fe',ingredient:'#dbeafe',final:'#bae6fd',text:'#164e63',border:'#7dd3fc',palette:['#0369a1','#0e7490','#4338ca','#2563eb']},lavender:{action:'#f3e8ff',ingredient:'#ede9fe',final:'#e9d5ff',text:'#4c1d95',border:'#c4b5fd',palette:['#7e22ce','#6d28d9','#a21caf','#4338ca']},forest:{action:'#dcfce7',ingredient:'#e2e8d5',final:'#bef264',text:'#14532d',border:'#86a88b',palette:['#15803d','#047857','#4d7c0f','#0f766e']},mono:{action:'#f1f5f9',ingredient:'#e2e8f0',final:'#cbd5e1',text:'#1e293b',border:'#94a3b8',palette:['#334155','#475569','#64748b']}};
+export function resolveTheme(recipe:Pick<Recipe,'theme'>){return {...presets[recipe.theme?.preset??'default'],...recipe.theme?.colors};}
+function isRecordTheme(v:unknown):boolean{if(!v||typeof v!=='object'||Array.isArray(v))return false;const t=v as RecipeTheme;const hex=(x:unknown)=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x);if(t.preset!==undefined&&!themePresets.includes(t.preset))return false;if(t.colors===undefined)return true;if(!t.colors||typeof t.colors!=='object'||Array.isArray(t.colors))return false;return Object.entries(t.colors).every(([k,x])=>k==='palette'?Array.isArray(x)&&x.length>0&&x.length<=32&&x.every(hex):['action','ingredient','final','text','border'].includes(k)&&hex(x));}

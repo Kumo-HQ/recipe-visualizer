@@ -1,3 +1,4 @@
+import {resolveTheme,themePresets,type ThemePreset} from './schema';
 import type {Recipe} from './schema';
 import {resolveIngredient} from './ingredient-catalog';
 import {formatQuantity} from './schema';
@@ -22,6 +23,7 @@ export function mountRecipeForm(host:HTMLElement,recipe:Recipe,onChange:(r:Recip
  function group(title:string){const e=node('section');e.className='rv-form-section';e.append(node('h3',title));host.append(e);return e;}
  function unique(prefix:string,ids:string[]){let n=1;while(ids.includes(prefix+n))n++;return prefix+n;}
  function draw(){const opened=new Set(Array.from(host.querySelectorAll<HTMLDetailsElement>('details[open]')).map(x=>x.dataset.ingredientCard??x.dataset.stepCard??''));host.replaceChildren();pickers.length=0;
+ const appearance=group('Visualization theme');field(appearance,'Preset',draft.theme?.preset??'default',v=>{draft.theme=v==='default'?undefined:{preset:v as ThemePreset};},[...themePresets]);for(const key of ['action','ingredient','final','text','border'] as const)field(appearance,key[0].toUpperCase()+key.slice(1),resolveTheme(draft)[key],v=>{draft.theme={...draft.theme,colors:{...draft.theme?.colors,[key]:v}};},undefined,'color');field(appearance,'Step colors (comma separated)',resolveTheme(draft).palette.join(', '),v=>{draft.theme={...draft.theme,colors:{...draft.theme?.colors,palette:v.split(',').map(x=>x.trim())}};});
  const general=group('Recipe settings');field(general,'Title',draft.title,v=>draft.title=v);
  field(general,'Language',draft.locale??'en',v=>draft.locale=v,['en','zh-Hant','zh-Hans']);
  field(general,'Servings',draft.servings?.mode??'generic',v=>{draft.servings=v==='adjustable'?{mode:'adjustable',base:2}:{mode:'generic'};draw();},['generic','adjustable']);

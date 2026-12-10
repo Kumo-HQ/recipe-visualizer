@@ -4,7 +4,7 @@ export type Servings={mode:'generic'}|{mode:'adjustable';base:number};
 export interface ImageConfig {source?:'catalog'|'emoji'|'url'|'none';style?:string;fallback?:'emoji'|'none';value?:string}
 export interface Nutrition {basis:{amount:number;unit:'g'|'ml'};energyKcal?:number;proteinG?:number;fatG?:number;carbohydrateG?:number;source?:string}
 export interface Ingredient {id:string;label:string;quantity?:Quantity;catalogId?:string;translations?:Record<string,string>;image?:ImageConfig;nutrition?:Nutrition}
-export interface Action {id:string;label:string;after:string[];uses:string[];duration:number;note?:string}
+export interface Action {id:string;label:string;after:string[];uses:string[];duration:number;note?:string;techniques?:string[];instructions?:string}
 export interface Recipe {schemaVersion?:typeof SCHEMA_VERSION;title:string;locale?:string;ingredientImages?:ImageConfig;ingredientDetails?:{enabled?:boolean;showNutrition?:boolean};servings?:Servings;ingredients:Ingredient[];actions:Action[];final:string}
 export type VersionedRecipe=Recipe & {schemaVersion:typeof SCHEMA_VERSION;servings:Servings};
 function obj(v:unknown):v is Record<string,unknown>{return typeof v==='object'&&v!==null&&!Array.isArray(v);}
@@ -35,7 +35,7 @@ export function normalizeRecipe(input:unknown):VersionedRecipe{
  if('amount' in q)check(num(q.amount)&&q.amount>=0&&str(q.unit)&&(q.scaling===undefined||q.scaling==='linear'||q.scaling==='fixed')&&!('text' in q),'Invalid numeric quantity: '+i.id);
  else check(str(q.text)&&(q.scaling===undefined||q.scaling==='none'),'Invalid qualitative quantity: '+i.id);
  }
- for(const a of input.actions)check(obj(a)&&str(a.id)&&str(a.label)&&strings(a.after)&&strings(a.uses)&&num(a.duration)&&a.duration>=0&&(a.note===undefined||typeof a.note==='string'),'Invalid action');
+ for(const a of input.actions)check(obj(a)&&str(a.id)&&str(a.label)&&strings(a.after)&&strings(a.uses)&&num(a.duration)&&a.duration>=0&&(a.note===undefined||typeof a.note==='string')&&(a.techniques===undefined||strings(a.techniques))&&(a.instructions===undefined||typeof a.instructions==='string'),'Invalid action');
  return {...structuredClone(input),schemaVersion:SCHEMA_VERSION,servings:structuredClone(servings)} as VersionedRecipe;
 }
 export function scaleIngredients(recipe:VersionedRecipe,target?:number):Ingredient[]{

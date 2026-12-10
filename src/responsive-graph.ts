@@ -32,7 +32,7 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  const lanes:number[]=[];const scheduled=[...actions].filter(a=>a.duration>0).sort((a,b)=>a.start-b.start||a.end-b.end);
  const assigned=new Map<string,number>();
  for(const a of scheduled){let lane=lanes.findIndex(end=>end<=a.start);if(lane<0)lane=lanes.length;lanes[lane]=a.end;assigned.set(a.id,lane);}
- const count=Math.max(1,lanes.length),pitch=usable/count,w=Math.min(156,pitch-36);
+ const count=Math.max(1,lanes.length),pitch=usable/count,w=Math.min(156,pitch-48);
  const finish=Math.max(0,...actions.map(a=>a.end));
  const times=[...new Set(actions.flatMap(a=>[a.start,a.end]))].sort((a,b)=>a-b);
  const scale=Math.max(8,48/Math.min(...actions.filter(a=>a.duration>0).map(a=>a.duration),6));
@@ -49,6 +49,7 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  function route(from:Rect,to:Rect,id:string,ingredients:string[],fromId?:string){
  const x=from.x+from.w/2,sy=from.y+from.h,tx=to.x+to.w/2,ty=to.y;
  const candidates:number[][][]=[];
+ if(sy<=ty){candidates.push([[x,sy],[x,ty-6],[tx,ty-6],[tx,ty]],[[x,sy],[x,sy+6],[tx,sy+6],[tx,ty]]);}
  if(x===tx)candidates.push([[x,sy],[tx,ty]]);
  for(const f of [.5,.2,.8,.1,.9]){const mid=sy+(ty-sy)*f;candidates.push([[x,sy],[x,mid],[tx,mid],[tx,ty]]);}
  const channels=[x,tx,8,width-8,...obstacles.flatMap(r=>[r.x-6,r.x+r.w+6])].filter(v=>v>=4&&v<=width-4);
@@ -56,8 +57,8 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  const simplify=(p:number[][])=>{const out:number[][]=[];for(const q of p){const a=out.at(-1),b=out.at(-2);if(a&&a[0]===q[0]&&a[1]===q[1])continue;if(a&&b&&((a[0]===b[0]&&a[0]===q[0])||(a[1]===b[1]&&a[1]===q[1])))out.pop();out.push(q);}return out;};
  const segments=(p:number[][])=>p.slice(1).map((q,i)=>[p[i],q]);
  const overlap=(a:number,b:number,c:number,d:number)=>Math.max(0,Math.min(Math.max(a,b),Math.max(c,d))-Math.max(Math.min(a,b),Math.min(c,d)));
- const score=(p:number[][])=>{let cost=(p.length-2)*18;for(const [a,b] of segments(p)){cost+=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);for(const r of obstacles){if(r===from||r===to)continue;if(a[0]===b[0]?a[0]>r.x-2&&a[0]<r.x+r.w+2&&overlap(a[1],b[1],r.y-2,r.y+r.h+2)>0:a[1]>r.y-2&&a[1]<r.y+r.h+2&&overlap(a[0],b[0],r.x-2,r.x+r.w+2)>0)cost+=100000;}
- for(const [c,d] of occupied){if(a[0]===b[0]&&c[0]===d[0]&&Math.abs(a[0]-c[0])<4)cost+=overlap(a[1],b[1],c[1],d[1])*5;else if(a[1]===b[1]&&c[1]===d[1]&&Math.abs(a[1]-c[1])<4)cost+=overlap(a[0],b[0],c[0],d[0])*5;else if(a[0]===b[0]&&c[1]===d[1]&&a[0]>Math.min(c[0],d[0])&&a[0]<Math.max(c[0],d[0])&&c[1]>Math.min(a[1],b[1])&&c[1]<Math.max(a[1],b[1]))cost+=24;else if(a[1]===b[1]&&c[0]===d[0]&&c[0]>Math.min(a[0],b[0])&&c[0]<Math.max(a[0],b[0])&&a[1]>Math.min(c[1],d[1])&&a[1]<Math.max(c[1],d[1]))cost+=24;}}
+ const score=(p:number[][])=>{let cost=(p.length-2)*90;for(const [a,b] of segments(p)){cost+=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);for(const r of obstacles){if(r===from||r===to)continue;if(a[0]===b[0]?a[0]>r.x-2&&a[0]<r.x+r.w+2&&overlap(a[1],b[1],r.y-2,r.y+r.h+2)>0:a[1]>r.y-2&&a[1]<r.y+r.h+2&&overlap(a[0],b[0],r.x-2,r.x+r.w+2)>0)cost+=100000;}
+ for(const [c,d] of occupied){if(a[0]===b[0]&&c[0]===d[0]&&Math.abs(a[0]-c[0])<4)cost+=overlap(a[1],b[1],c[1],d[1])*1.5;else if(a[1]===b[1]&&c[1]===d[1]&&Math.abs(a[1]-c[1])<4)cost+=overlap(a[0],b[0],c[0],d[0])*5;else if(a[0]===b[0]&&c[1]===d[1]&&a[0]>Math.min(c[0],d[0])&&a[0]<Math.max(c[0],d[0])&&c[1]>Math.min(a[1],b[1])&&c[1]<Math.max(a[1],b[1]))cost+=35;else if(a[1]===b[1]&&c[0]===d[0]&&c[0]>Math.min(a[0],b[0])&&c[0]<Math.max(a[0],b[0])&&a[1]>Math.min(c[1],d[1])&&a[1]<Math.max(c[1],d[1]))cost+=35;}}
  return cost;};
  const ranked=candidates.map(simplify).map(p=>({p,cost:score(p)})).sort((a,b)=>a.cost-b.cost);const points=ranked[0].p;occupied.push(...segments(points));
  const p=el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color(id),'stroke-width':1.2,'stroke-linejoin':'round','stroke-opacity':.85});p.setAttribute('data-recipe-edge',id);if(fromId)p.setAttribute('data-recipe-from',fromId);p.setAttribute('data-recipe-ingredients',JSON.stringify(ingredients));edges.append(p);
@@ -74,7 +75,7 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  const ports:number[]=[];
  for(const v of sources){const r=v.r!,x=r.x+r.w/2;const blocked=obstacles.some(o=>o!==r&&o.y>=r.y+r.h&&o.y<bus&&x>o.x-2&&x<o.x+o.w+2);const port=blocked?r.x-4:x;ports.push(port);if(blocked)wire([[x,r.y+r.h],[x,r.y+r.h+3],[port,r.y+r.h+3],[port,bus]],[v.id]);else wire([[x,r.y+r.h],[x,bus]],[v.id]);}
  const sorted=[...new Set([...ports,tx])].sort((a,b)=>a-b);for(let i=1;i<sorted.length;i++){const l=sorted[i-1],h=sorted[i];wire([[l,bus],[h,bus]],sources.filter((v,j)=>Math.min(ports[j],tx)<=l&&Math.max(ports[j],tx)>=h).map(v=>v.id));}
- route({x:tx,y:bus,w:0,h:0},to,a.id,a.direct);
+ const trunk={x:tx,y:bus,w:0,h:0};route(trunk,to,a.id,a.direct);
  }else for(const v of sources)route(v.r!,to,a.id,[v.id]);
  }
  svg.setAttribute('height',String(y));svg.setAttribute('viewBox','0 0 '+width+' '+y);return svg;

@@ -64,9 +64,12 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  }
  for(const a of actions){const to=boxes.get(a.id)!;for(const id of a.after){const from=boxes.get(id);if(from)route(from,to,a.id,actions.find(v=>v.id===id)!.ingredients,id);}}
  for(const a of actions){const to=boxes.get(a.id)!;const sources=a.direct.map(id=>({id,r:inputs.get(id)})).filter(v=>v.r!==undefined);
- const bottom=Math.max(...sources.map(v=>v.r!.y+v.r!.h)),tx=to.x+to.w/2,bus=(bottom+to.y)/2;
+ const bottom=Math.max(...sources.map(v=>v.r!.y+v.r!.h)),tx=to.x+to.w/2;
  const xs=[tx,...sources.map(v=>v.r!.x+v.r!.w/2)],lo=Math.min(...xs),hi=Math.max(...xs);
- const clear=sources.length>1&&to.y-bottom>12&&!obstacles.some(r=>r!==to&&(r.y<bus+2&&r.y+r.h>bus-2&&r.x<hi&&r.x+r.w>lo||sources.some(v=>r!==v.r&&v.r!.x+v.r!.w/2>r.x-2&&v.r!.x+v.r!.w/2<r.x+r.w+2&&r.y<bus&&r.y+r.h>v.r!.y+v.r!.h)||tx>r.x-2&&tx<r.x+r.w+2&&r.y<to.y&&r.y+r.h>bus));
+ const candidates=[(bottom+to.y)/2,...Array.from({length:Math.max(0,Math.floor((to.y-bottom-8)/4))},(_,i)=>bottom+4+i*4)];
+ const valid=(bus:number)=>!obstacles.some(r=>r!==to&&(r.y<bus+2&&r.y+r.h>bus-2&&r.x<hi&&r.x+r.w>lo||sources.some(v=>r!==v.r&&v.r!.x+v.r!.w/2>r.x-2&&v.r!.x+v.r!.w/2<r.x+r.w+2&&r.y<bus&&r.y+r.h>v.r!.y+v.r!.h)||tx>r.x-2&&tx<r.x+r.w+2&&r.y<to.y&&r.y+r.h>bus));
+ const bus=candidates.filter(v=>v>bottom&&v<to.y&&valid(v)).sort((p,q)=>Math.abs(p-(bottom+to.y)/2)-Math.abs(q-(bottom+to.y)/2))[0];
+ const clear=sources.length>1&&bus!==undefined;
  if(clear){
  const wire=(points:number[][],ids:string[])=>{const p=el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color(a.id),'stroke-width':1.2,'stroke-linejoin':'round','stroke-opacity':.85});p.setAttribute('data-recipe-edge',a.id);p.setAttribute('data-recipe-ingredients',JSON.stringify(ids));edges.append(p);occupied.push(...points.slice(1).map((q,i)=>[points[i],q]));};
  for(const v of sources){const x=v.r!.x+v.r!.w/2;wire([[x,v.r!.y+v.r!.h],[x,bus]],[v.id]);}

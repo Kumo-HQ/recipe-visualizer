@@ -7,7 +7,7 @@ const ns='http://www.w3.org/2000/svg';
 function el<K extends keyof SVGElementTagNameMap>(tag:K,attrs:Record<string,string|number>){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;}
 type Rect={x:number;y:number;w:number;h:number};
 export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed=false){
- const width=Math.max(260,Math.floor(availableWidth)),left=timed?44:8,gap=12,usable=width-left-8;
+ const width=Math.max(260,Math.floor(availableWidth)),left=44,gap=12,usable=width-left-8;
  const cols=Math.max(1,Math.floor((usable+gap)/150)),cw=(usable-gap*(cols-1))/cols;
  const svg=el('svg',{width,height:1,role:'img','aria-label':model.recipe.title});svg.style.display='block';svg.style.width='100%';svg.style.height='auto';
  const edges=el('g',{}),nodes=el('g',{});svg.append(edges,nodes);
@@ -19,24 +19,21 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  function box(r:Rect,label:string,kind:'ingredient'|'action',id:string,ingredients:string[],sub:string,final=false){const g=el('g',{});markNode(g,kind,id,ingredients,label);g.append(el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,rx:7,fill:kind==='ingredient'?'#e2e8f0':final?'#fde68a':'#ccfbf1',stroke:'#0d9488'}));const ingredient=kind==='ingredient'?model.scaledIngredients.find(v=>v.id===id):undefined;const resolved=ingredient?resolveIngredient(ingredient,model.recipe):undefined;
  if(resolved?.image){const img=el('image',{x:r.x+r.w/2-22,y:r.y+3,width:44,height:44,href:resolved.image});g.append(img);}
  else if(resolved?.emoji)text(g,r.x+r.w/2,r.y+35,resolved.emoji,r.w-12,24);
- const offset=resolved?.image||resolved?.emoji?48:0;text(g,r.x+r.w/2,r.y+offset+(sub?16:24),resolved?.label??label,r.w-12);if(sub)text(g,r.x+r.w/2,r.y+offset+31,sub,r.w-12,11);nodes.append(g);}
+ const offset=kind==='action'?Math.max(0,(r.h-48)/2):resolved?.image||resolved?.emoji?48:0;text(g,r.x+r.w/2,r.y+offset+(sub?16:24),resolved?.label??label,r.w-12);if(sub)text(g,r.x+r.w/2,r.y+offset+31,sub,r.w-12,11);nodes.append(g);}
  function edge(from:Rect,to:Rect,id:string,ingredients:string[]){const x=from.x+from.w/2,y=from.y+from.h,tx=to.x+to.w/2,ty=to.y,mid=ty-7;const p=el('polyline',{points:[x+','+y,x+','+mid,tx+','+mid,tx+','+ty].join(' '),fill:'none',stroke:'#0d9488','stroke-width':1.5});p.setAttribute('data-recipe-edge',id);p.setAttribute('data-recipe-ingredients',JSON.stringify(ingredients));edges.append(p);}
  let y=12;
- if(timed){const ids=model.scaledIngredients.map(i=>i.id);const ncols=Math.max(1,Math.floor((usable+gap)/112));const w=(usable-gap*(ncols-1))/ncols;for(let k=0;k<ids.length;k+=ncols){const row=ids.slice(k,k+ncols);let h=42;row.forEach((id,j)=>{const i=model.scaledIngredients.find(v=>v.id===id)!;const d=resolveIngredient(i,model.recipe);const r={x:left+(usable-row.length*w-(row.length-1)*gap)/2+j*(w+gap),y,w,h:d.image||d.emoji?88:42};h=Math.max(h,r.h);inputs.set(id,r);box(r,i.label,'ingredient',id,[id],formatQuantity(i.quantity));});y+=h+gap;}y+=18;}
+ {const ids=model.scaledIngredients.map(i=>i.id);const ncols=Math.max(1,Math.floor((usable+gap)/112));const w=(usable-gap*(ncols-1))/ncols;for(let k=0;k<ids.length;k+=ncols){const row=ids.slice(k,k+ncols);let h=42;row.forEach((id,j)=>{const i=model.scaledIngredients.find(v=>v.id===id)!;const d=resolveIngredient(i,model.recipe);const r={x:left+(usable-row.length*w-(row.length-1)*gap)/2+j*(w+gap),y,w,h:d.image||d.emoji?88:42};h=Math.max(h,r.h);inputs.set(id,r);box(r,i.label,'ingredient',id,[id],formatQuantity(i.quantity));});y+=h+gap;}y+=18;}
 
  for(const key of keys){
  const row=actions.filter(a=>(timed?a.start:depth.get(a.id))===key);
  if(timed){const t=el('text',{x:38,y:y+12,'text-anchor':'end','font-size':11,fill:'var(--rv-time-text, #64748b)'});t.textContent=key+'m';edges.append(t,el('line',{x1:left,y1:y,x2:width-8,y2:y,stroke:'var(--rv-time-grid, #cbd5e1)','stroke-dasharray':'4 4'}));}
  for(let offset=0;offset<row.length;offset+=cols){
  const batch=row.slice(offset,offset+cols);let maxHeight=0;
- batch.forEach((a,i)=>{const x=left+(usable-(batch.length*cw+(batch.length-1)*gap))/2+i*(cw+gap);const direct=timed?[]:model.ingredientOrder.filter(id=>a.direct.includes(id));const icols=Math.max(1,Math.floor((cw+6)/112)),iw=(cw-6*(icols-1))/icols;const heights=direct.map(id=>{const i=model.scaledIngredients.find(v=>v.id===id);const d=i?resolveIngredient(i,model.recipe):undefined;return d?.image||d?.emoji?88:42;});const rowHeights=Array.from({length:Math.ceil(direct.length/icols)},(_,j)=>Math.max(...heights.slice(j*icols,(j+1)*icols)));const groupHeight=rowHeights.reduce((sum,h)=>sum+h+6,0);
- if(direct.length)edges.append(el('rect',{x:x-3,y:y-3,width:cw+6,height:groupHeight+2,rx:8,fill:'none',stroke:'#94a3b8','stroke-dasharray':'3 3'}));
- direct.forEach((id,j)=>{const count=Math.min(icols,direct.length-Math.floor(j/icols)*icols);const inset=(cw-(count*iw+(count-1)*6))/2;const r={x:x+inset+(j%icols)*(iw+6),y:y+rowHeights.slice(0,Math.floor(j/icols)).reduce((sum,h)=>sum+h+6,0),w:iw,h:heights[j]};const ingredient=model.scaledIngredients.find(v=>v.id===id);box(r,ingredient?.label??id,'ingredient',id,[id],formatQuantity(ingredient?.quantity)??'');inputs.set(a.id+'\\0'+id,r);});
- const r={x,y:y+groupHeight+12,w:cw,h:48};boxes.set(a.id,r);box(r,a.label,'action',a.id,a.ingredients,a.start+'–'+a.end+' min',a.id===model.recipe.final);maxHeight=Math.max(maxHeight,groupHeight+60);
+ batch.forEach((a,i)=>{const x=left+(usable-(batch.length*cw+(batch.length-1)*gap))/2+i*(cw+gap); const r={x,y:y+12,w:cw,h:timed?48+a.duration*4:48};boxes.set(a.id,r);box(r,a.label,'action',a.id,a.ingredients,a.start+'–'+a.end+' min',a.id===model.recipe.final);maxHeight=Math.max(maxHeight,r.h+12);
  });y+=maxHeight+30;
  }
  }
- for(const a of actions){const to=boxes.get(a.id)!;for(const id of a.direct){const from=inputs.get(timed?id:a.id+'\\0'+id);if(from)edge(from,to,a.id,[id]);}for(const id of a.after){const from=boxes.get(id);if(from)edge(from,to,a.id,actions.find(v=>v.id===id)!.ingredients);}}
+ for(const a of actions){const to=boxes.get(a.id)!;for(const id of a.direct){const from=inputs.get(id);if(from)edge(from,to,a.id,[id]);}for(const id of a.after){const from=boxes.get(id);if(from)edge(from,to,a.id,actions.find(v=>v.id===id)!.ingredients);}}
  svg.setAttribute('height',String(y));svg.setAttribute('viewBox','0 0 '+width+' '+y);return svg;
 }
 /** Observe the actual host width; keep the interaction controller across reflows. */

@@ -3,28 +3,34 @@ import {markNode} from './interaction';
 import {formatQuantity} from './schema';
 import type {ComputedRecipe} from './core';
 export function table(model:ComputedRecipe):HTMLTableElement {
- const t=document.createElement('table'); t.className='recipe-table';
- const h=t.createTHead().insertRow(); const heading=document.createElement('th');heading.textContent='Ingredient';h.append(heading);
+ const t=document.createElement('table'); t.className='recipe-table';t.style.borderCollapse='collapse';
+ const h=t.createTHead().insertRow(); const heading=document.createElement('th');heading.textContent='Ingredient';heading.style.border='1px solid var(--rv-table-border, #64748b)';h.append(heading);
  const actions=model.actions;
  const times=[...new Set(actions.flatMap(a=>[a.start,a.end]))].sort((a,b)=>a-b);
  const intervals=times.slice(0,-1).map((start,i)=>({start,end:times[i+1]}));
  const finish=times[times.length-1];
  const columns=[...intervals,{start:finish,end:finish}];
- for(const c of columns){const th=document.createElement('th');th.textContent=c.start===c.end?c.start+' min':c.start+'–'+c.end+' min';h.append(th);}
+ for(const c of columns){const th=document.createElement('th');th.textContent=c.start===c.end?c.start+' min':c.start+'–'+c.end+' min';th.style.border='1px solid var(--rv-table-border, #64748b)';h.append(th);}
  const body=t.createTBody();const ids=model.ingredientOrder;
- const rows=ids.map(id=>{const row=body.insertRow();const ingredient=model.scaledIngredients.find(i=>i.id===id);const cell=row.insertCell();const d=ingredient?resolveIngredient(ingredient,model.recipe):undefined;const label=d?.label??id;const wrap=document.createElement('div');wrap.style.cssText='display:flex;align-items:center;gap:8px;text-align:left;min-width:120px';if(d?.image){const img=document.createElement('img');img.src=d.image;img.alt='';img.width=44;img.height=44;img.style.objectFit='contain';wrap.append(img);}else if(d?.emoji){const art=document.createElement('span');art.textContent=d.emoji;art.style.fontSize='26px';wrap.append(art);}const info=document.createElement('div');const name=document.createElement('strong');name.textContent=label;info.append(name);const qty=document.createElement('div');qty.textContent=formatQuantity(ingredient?.quantity);info.append(qty);if(model.recipe.ingredientDetails?.enabled!==false&&model.recipe.ingredientDetails?.showNutrition!==false){const n=d?.nutrition;const nutrition=document.createElement('small');nutrition.style.cssText='display:block;opacity:.8;line-height:1.4';nutrition.textContent=n?['Per '+n.basis.amount+' '+n.basis.unit,n.energyKcal!==undefined?n.energyKcal+' kcal':null,n.proteinG!==undefined?'P '+n.proteinG+' g':null,n.fatG!==undefined?'F '+n.fatG+' g':null,n.carbohydrateG!==undefined?'C '+n.carbohydrateG+' g':null].filter(Boolean).join(' · '):'Nutrition unavailable';if(n?.source)nutrition.title=n.source;info.append(nutrition);}wrap.append(info);cell.append(wrap);markNode(cell,'ingredient',id,[id],label);return row;});
- for(const c of columns){
- const states=ids.map(id=>{
+ const rows=ids.map(id=>{const row=body.insertRow();const ingredient=model.scaledIngredients.find(i=>i.id===id);const cell=row.insertCell();cell.style.border='1px solid var(--rv-table-border, #64748b)';const d=ingredient?resolveIngredient(ingredient,model.recipe):undefined;const label=d?.label??id;const wrap=document.createElement('div');wrap.style.cssText='display:flex;align-items:center;gap:8px;text-align:left;min-width:120px';if(d?.image){const img=document.createElement('img');img.src=d.image;img.alt='';img.width=44;img.height=44;img.style.objectFit='contain';wrap.append(img);}else if(d?.emoji){const art=document.createElement('span');art.textContent=d.emoji;art.style.fontSize='26px';wrap.append(art);}const info=document.createElement('div');const name=document.createElement('strong');name.textContent=label;info.append(name);const qty=document.createElement('div');qty.textContent=formatQuantity(ingredient?.quantity);info.append(qty);if(model.recipe.ingredientDetails?.enabled!==false&&model.recipe.ingredientDetails?.showNutrition!==false){const n=d?.nutrition;const nutrition=document.createElement('small');nutrition.style.cssText='display:block;opacity:.8;line-height:1.4';nutrition.textContent=n?['Per '+n.basis.amount+' '+n.basis.unit,n.energyKcal!==undefined?n.energyKcal+' kcal':null,n.proteinG!==undefined?'P '+n.proteinG+' g':null,n.fatG!==undefined?'F '+n.fatG+' g':null,n.carbohydrateG!==undefined?'C '+n.carbohydrateG+' g':null].filter(Boolean).join(' · '):'Nutrition unavailable';if(n?.source)nutrition.title=n.source;info.append(nutrition);}wrap.append(info);cell.append(wrap);markNode(cell,'ingredient',id,[id],label);return row;});
+ const states=ids.map(id=>columns.map(c=>{
  const candidates=actions.filter(a=>a.ingredients.includes(id)&&a.start<=c.start);
  const active=candidates.filter(a=>a.end>c.start||(a.start===c.start&&a.end===c.start));
  const a=active.at(-1)??candidates.at(-1);
  return {key:a?.id??'',active:!!a&&active.includes(a),label:a?.label??'',note:a?.note};
- });
- let i=0;while(i<rows.length){const s=states[i];let j=i+1;while(s.key&&j<rows.length&&states[j].key===s.key&&states[j].active===s.active)j++;
- const cell=rows[i].insertCell();cell.rowSpan=j-i;
- if(s.key){markNode(cell,'action',s.key,ids.slice(i,j),s.label);cell.className=s.active?'active':'carried';cell.textContent=s.active?s.label+(s.note?' · '+s.note:''):'↪';}
- i=j;
- }
+ }));
+ const used=ids.map(()=>columns.map(()=>false));
+ for(let i=0;i<rows.length;i++)for(let c=0;c<columns.length;c++){
+ if(used[i][c])continue;
+ const s=states[i][c];
+ const matches=(r:number,k:number)=>!used[r][k]&&states[r][k].key===s.key&&states[r][k].active===s.active;
+ let w=1,h=1;
+ if(s.key){while(c+w<columns.length&&matches(i,c+w))w++;
+ while(i+h<rows.length&&Array.from({length:w},(_,k)=>matches(i+h,c+k)).every(Boolean))h++;}
+ for(let r=i;r<i+h;r++)for(let k=c;k<c+w;k++)used[r][k]=true;
+ const cell=rows[i].insertCell();cell.rowSpan=h;cell.colSpan=w;
+ cell.style.border='1px solid var(--rv-table-border, #64748b)';
+ if(s.key){markNode(cell,'action',s.key,ids.slice(i,i+h),s.label);cell.className=s.active?'active':'carried';cell.textContent=s.active?s.label+(s.note?' · '+s.note:''):'↪';}
  }
  return t;
 }

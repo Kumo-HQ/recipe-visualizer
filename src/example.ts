@@ -134,8 +134,7 @@ export const englishExamples:Recipe[]=[
         "after": [
           "fry"
         ],
-        "uses": [],
-        "note": "Adapted from Wikibooks contributors: https://en.wikibooks.org/wiki/Cookbook:French_Toast · CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Timing and dependency estimates added for visualization."
+        "uses": []
       }
     ],
     "final": "serve"
@@ -235,8 +234,7 @@ export const englishExamples:Recipe[]=[
         "after": [
           "toss"
         ],
-        "uses": [],
-        "note": "Adapted from Wikibooks contributors: https://en.wikibooks.org/wiki/Cookbook:Spaghetti_Aglio_e_Olio · CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Timing and dependency estimates added for visualization."
+        "uses": []
       }
     ],
     "final": "serve"
@@ -387,8 +385,7 @@ export const englishExamples:Recipe[]=[
         "after": [
           "simmer"
         ],
-        "uses": [],
-        "note": "Adapted from Wikibooks contributors: https://en.wikibooks.org/wiki/Cookbook:Basic_Indian_Tomato_Gravy · CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Timing and dependency estimates added for visualization."
+        "uses": []
       }
     ],
     "final": "serve"
@@ -670,10 +667,11 @@ export const englishExamples:Recipe[]=[
         "after": [
           "season"
         ],
-        "uses": [],
-        "note": "Adapted from Wikibooks contributors: https://en.wikibooks.org/wiki/Cookbook:Easy_Chicken_Soup · CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Timing and dependency estimates added for visualization."
+        "uses": []
       }
     ],
     "final": "serve"
   }
 ];
+
+export const exampleCredits=["Adapted from Wikibooks contributors: https://en.wikibooks.org/wiki/Cookbook:French_Toast · CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Timing and dependency estimates added for visualization.","Adapted from Wikibooks contributors: https://en.wikibooks.org/wiki/Cookbook:Spaghetti_Aglio_e_Olio · CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Timing and dependency estimates added for visualization.","Adapted from Wikibooks contributors: https://en.wikibooks.org/wiki/Cookbook:Basic_Indian_Tomato_Gravy · CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Timing and dependency estimates added for visualization.","Adapted from Wikibooks contributors: https://en.wikibooks.org/wiki/Cookbook:Easy_Chicken_Soup · CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Timing and dependency estimates added for visualization."];

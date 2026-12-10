@@ -95,6 +95,9 @@ export const englishExamples:Recipe[]=[
         "uses": [
           "egg",
           "milk"
+        ],
+        "techniques": [
+          "whisk"
         ]
       },
       {
@@ -104,6 +107,10 @@ export const englishExamples:Recipe[]=[
         "after": [],
         "uses": [
           "butter"
+        ],
+        "techniques": [
+          "preheat",
+          "grease"
         ]
       },
       {
@@ -115,6 +122,9 @@ export const englishExamples:Recipe[]=[
         ],
         "uses": [
           "bread"
+        ],
+        "techniques": [
+          "soak"
         ]
       },
       {
@@ -125,7 +135,10 @@ export const englishExamples:Recipe[]=[
           "dip",
           "pan"
         ],
-        "uses": []
+        "uses": [],
+        "techniques": [
+          "pan-fry"
+        ]
       },
       {
         "id": "serve",
@@ -192,6 +205,9 @@ export const englishExamples:Recipe[]=[
           "spaghetti",
           "water",
           "salt"
+        ],
+        "techniques": [
+          "boil"
         ]
       },
       {
@@ -201,6 +217,9 @@ export const englishExamples:Recipe[]=[
         "after": [],
         "uses": [
           "garlic"
+        ],
+        "techniques": [
+          "crush"
         ]
       },
       {
@@ -212,6 +231,9 @@ export const englishExamples:Recipe[]=[
         ],
         "uses": [
           "oil"
+        ],
+        "techniques": [
+          "pan-fry"
         ]
       },
       {
@@ -225,6 +247,10 @@ export const englishExamples:Recipe[]=[
         "uses": [
           "pepper",
           "parsley"
+        ],
+        "techniques": [
+          "drain",
+          "toss"
         ]
       },
       {
@@ -339,6 +365,10 @@ export const englishExamples:Recipe[]=[
         "uses": [
           "onion",
           "ghee"
+        ],
+        "techniques": [
+          "dice",
+          "brown"
         ]
       },
       {
@@ -355,6 +385,9 @@ export const englishExamples:Recipe[]=[
           "coriander",
           "cumin",
           "turmeric"
+        ],
+        "techniques": [
+          "stir"
         ]
       },
       {
@@ -367,6 +400,9 @@ export const englishExamples:Recipe[]=[
         "uses": [
           "tomato",
           "salt"
+        ],
+        "techniques": [
+          "dice"
         ]
       },
       {
@@ -376,7 +412,11 @@ export const englishExamples:Recipe[]=[
         "after": [
           "tomato"
         ],
-        "uses": []
+        "uses": [],
+        "techniques": [
+          "cover",
+          "simmer"
+        ]
       },
       {
         "id": "serve",
@@ -560,6 +600,9 @@ export const englishExamples:Recipe[]=[
         "after": [],
         "uses": [
           "mushroom"
+        ],
+        "techniques": [
+          "rehydrate"
         ]
       },
       {
@@ -570,6 +613,9 @@ export const englishExamples:Recipe[]=[
         "uses": [
           "chicken",
           "flour"
+        ],
+        "techniques": [
+          "coat"
         ]
       },
       {
@@ -582,6 +628,9 @@ export const englishExamples:Recipe[]=[
         "uses": [
           "butter",
           "oil"
+        ],
+        "techniques": [
+          "brown"
         ]
       },
       {
@@ -597,6 +646,9 @@ export const englishExamples:Recipe[]=[
           "thyme",
           "basil",
           "rosemary"
+        ],
+        "techniques": [
+          "saute"
         ]
       },
       {
@@ -609,6 +661,9 @@ export const englishExamples:Recipe[]=[
         "uses": [
           "broth",
           "water"
+        ],
+        "techniques": [
+          "simmer"
         ]
       },
       {
@@ -618,7 +673,10 @@ export const englishExamples:Recipe[]=[
         "after": [
           "brown"
         ],
-        "uses": []
+        "uses": [],
+        "techniques": [
+          "cut"
+        ]
       },
       {
         "id": "soup",
@@ -632,6 +690,9 @@ export const englishExamples:Recipe[]=[
         "uses": [
           "peas",
           "carrot"
+        ],
+        "techniques": [
+          "simmer"
         ]
       },
       {
@@ -644,6 +705,9 @@ export const englishExamples:Recipe[]=[
         "uses": [
           "pasta",
           "celery"
+        ],
+        "techniques": [
+          "boil"
         ]
       },
       {
@@ -658,6 +722,9 @@ export const englishExamples:Recipe[]=[
           "lemon",
           "salt",
           "pepper"
+        ],
+        "techniques": [
+          "season"
         ]
       },
       {

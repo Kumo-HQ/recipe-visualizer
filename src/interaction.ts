@@ -21,7 +21,7 @@ export function bindInteraction(root:Element,interaction:Interaction,options:Int
  const action=s?.kind==='action'?options.actions?.find(a=>a.id===s.id):undefined;
  const next=action?options.actions?.filter(a=>a.after.includes(action.id)).map(a=>a.id)??[]:[];
  const exact=node.getAttribute('data-recipe-kind')===s?.kind&&node.getAttribute('data-recipe-id')===s?.id;
- const match=!s||exact||(s.kind==='ingredient'&&JSON.parse(node.getAttribute('data-recipe-ingredients')??'[]').includes(s.id))||(s.kind==='action'&&(node.getAttribute('data-recipe-edge')===s.id||(node.getAttribute('data-recipe-kind')==='ingredient'&&action?.ingredients.includes(node.getAttribute('data-recipe-id')??''))||(node.getAttribute('data-recipe-kind')==='action'&&next.includes(node.getAttribute('data-recipe-id')??''))||(node.getAttribute('data-recipe-from')===s.id)));
+ const match=!s||exact||(s.kind==='ingredient'&&JSON.parse(node.getAttribute('data-recipe-ingredients')??'[]').includes(s.id))||(s.kind==='action'&&(node.getAttribute('data-recipe-edge')===s.id||(node.getAttribute('data-recipe-kind')==='ingredient'&&action?.ingredients.includes(node.getAttribute('data-recipe-id')??''))||(node.getAttribute('data-recipe-kind')==='action'&&(next.includes(node.getAttribute('data-recipe-id')??'')||action?.after.includes(node.getAttribute('data-recipe-id')??'')))||(node.getAttribute('data-recipe-from')===s.id)));
  const style=(node as HTMLElement|SVGElement).style;
  style.opacity=match?'1':String(dimOpacity);
  style.transition=reduced?'none':'opacity '+transitionMs+'ms, transform '+transitionMs+'ms';

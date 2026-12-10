@@ -5,7 +5,7 @@ export interface ImageConfig {source?:'catalog'|'emoji'|'url'|'none';style?:stri
 export interface Nutrition {basis:{amount:number;unit:'g'|'ml'};energyKcal?:number;proteinG?:number;fatG?:number;carbohydrateG?:number;source?:string}
 export interface Ingredient {id:string;label:string;quantity?:Quantity;catalogId?:string;translations?:Record<string,string>;image?:ImageConfig;nutrition?:Nutrition}
 export interface Action {id:string;label:string;after:string[];uses:string[];duration:number;note?:string;techniques?:string[];instructions?:string}
-export interface Recipe {schemaVersion?:typeof SCHEMA_VERSION;title:string;locale?:string;ingredientImages?:ImageConfig;ingredientDetails?:{enabled?:boolean;showNutrition?:boolean};servings?:Servings;ingredients:Ingredient[];actions:Action[];final:string}
+export interface Recipe {schemaVersion?:typeof SCHEMA_VERSION;title:string;showIcons?:boolean;locale?:string;ingredientImages?:ImageConfig;ingredientDetails?:{enabled?:boolean;showNutrition?:boolean};servings?:Servings;ingredients:Ingredient[];actions:Action[];final:string}
 export type VersionedRecipe=Recipe & {schemaVersion:typeof SCHEMA_VERSION;servings:Servings};
 function obj(v:unknown):v is Record<string,unknown>{return typeof v==='object'&&v!==null&&!Array.isArray(v);}
 function str(v:unknown):v is string{return typeof v==='string'&&v.trim().length>0;}

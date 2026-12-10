@@ -1,0 +1,18 @@
+{
+  "name": "Recipe Studio",
+  "short_name": "Recipes",
+  "id": "./studio/",
+  "start_url": "./studio/",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#101c19",
+  "background_color": "#101c19",
+  "icons": [
+    {
+      "src": "studio-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -174,7 +174,8 @@ export const englishExamples:Recipe[]=[
       {
         "id": "pepper",
         "label": "Black pepper",
-        "quantity": "To taste"
+        "quantity": "To taste",
+        "catalogId": "black-pepper"
       },
       {
         "id": "parsley",
@@ -269,10 +270,6 @@ export const englishExamples:Recipe[]=[
         "quantity": {
           "amount": 1,
           "unit": "tbsp"
-        },
-        "image": {
-          "source": "emoji",
-          "value": "🧈"
         }
       },
       {
@@ -310,10 +307,7 @@ export const englishExamples:Recipe[]=[
           "amount": 0.5,
           "unit": "tsp"
         },
-        "image": {
-          "source": "emoji",
-          "value": "🌿"
-        }
+        "catalogId": "coriander-powder"
       },
       {
         "id": "cumin",
@@ -322,10 +316,7 @@ export const englishExamples:Recipe[]=[
           "amount": 0.5,
           "unit": "tsp"
         },
-        "image": {
-          "source": "emoji",
-          "value": "🌿"
-        }
+        "catalogId": "cumin-powder"
       },
       {
         "id": "turmeric",
@@ -333,10 +324,6 @@ export const englishExamples:Recipe[]=[
         "quantity": {
           "amount": 0.25,
           "unit": "tsp"
-        },
-        "image": {
-          "source": "emoji",
-          "value": "🟡"
         }
       },
       {
@@ -419,10 +406,7 @@ export const englishExamples:Recipe[]=[
           "amount": 15,
           "unit": "g"
         },
-        "image": {
-          "source": "emoji",
-          "value": "🍄"
-        }
+        "catalogId": "dried-mushroom"
       },
       {
         "id": "flour",
@@ -430,10 +414,6 @@ export const englishExamples:Recipe[]=[
         "quantity": {
           "amount": 60,
           "unit": "g"
-        },
-        "image": {
-          "source": "emoji",
-          "value": "🌾"
         }
       },
       {
@@ -482,10 +462,6 @@ export const englishExamples:Recipe[]=[
         "quantity": {
           "amount": 0.25,
           "unit": "tsp"
-        },
-        "image": {
-          "source": "emoji",
-          "value": "🌿"
         }
       },
       {
@@ -494,10 +470,6 @@ export const englishExamples:Recipe[]=[
         "quantity": {
           "amount": 0.25,
           "unit": "tsp"
-        },
-        "image": {
-          "source": "emoji",
-          "value": "🌿"
         }
       },
       {
@@ -512,10 +484,7 @@ export const englishExamples:Recipe[]=[
           "amount": 1.1,
           "unit": "L"
         },
-        "image": {
-          "source": "emoji",
-          "value": "🥣"
-        }
+        "catalogId": "chicken-broth"
       },
       {
         "id": "water",
@@ -532,10 +501,7 @@ export const englishExamples:Recipe[]=[
           "amount": 0.75,
           "unit": "cup"
         },
-        "image": {
-          "source": "emoji",
-          "value": "🫛"
-        }
+        "catalogId": "frozen-peas"
       },
       {
         "id": "carrot",
@@ -559,10 +525,6 @@ export const englishExamples:Recipe[]=[
         "quantity": {
           "amount": 2,
           "unit": "stalks"
-        },
-        "image": {
-          "source": "emoji",
-          "value": "🥬"
         }
       },
       {
@@ -571,10 +533,6 @@ export const englishExamples:Recipe[]=[
         "quantity": {
           "amount": 0.5,
           "unit": "cup"
-        },
-        "image": {
-          "source": "emoji",
-          "value": "🌿"
         }
       },
       {
@@ -583,10 +541,6 @@ export const englishExamples:Recipe[]=[
         "quantity": {
           "amount": 0.5,
           "unit": "pc"
-        },
-        "image": {
-          "source": "emoji",
-          "value": "🍋"
         }
       },
       {
@@ -597,7 +551,8 @@ export const englishExamples:Recipe[]=[
       {
         "id": "pepper",
         "label": "Black pepper",
-        "quantity": "To taste"
+        "quantity": "To taste",
+        "catalogId": "black-pepper"
       }
     ],
     "actions": [

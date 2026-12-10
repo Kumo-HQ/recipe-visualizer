@@ -3,8 +3,7 @@ import type {Recipe,Action} from './schema';
 export type {Recipe,Action,Ingredient} from './schema';
 export function compute(input: Recipe, targetServings?:number) {
   const recipe=normalizeRecipe(input);
-  const effectiveServings=recipe.servings.mode==='adjustable'?(typeof targetServings==='number'&&Number.isFinite(targetServings)&&targetServings>0?targetServings:recipe.servings.base):undefined;
-  const scaledIngredients=scaleIngredients(recipe,effectiveServings);
+  const scaledIngredients=scaleIngredients(recipe,targetServings);
   const actions = new Map(recipe.actions.map(a => [a.id,a]));
   const ingredients = new Map(recipe.ingredients.map(i => [i.id,i]));
   if (actions.size !== recipe.actions.length || ingredients.size !== recipe.ingredients.length) throw Error("Duplicate IDs");
@@ -35,7 +34,7 @@ export function compute(input: Recipe, targetServings?:number) {
   }
   const origin = Math.min(...start.values());
   const ingredientOrder = [...flow.get(recipe.final)!];
-  return {recipe, scaledIngredients, servings:recipe.servings.mode==='adjustable'?effectiveServings:undefined, ingredientOrder, actions: order.map(a => {
+  return {recipe, scaledIngredients, servings:recipe.servings.mode==='adjustable'?(targetServings??recipe.servings.base):undefined, ingredientOrder, actions: order.map(a => {
     const inherited = new Set(a.after.flatMap(p=>[...flow.get(p)!]));
     return {...a,after:[...a.after].sort(compare),uses:[...a.uses].sort(),start:start.get(a.id)!-origin,end:end.get(a.id)!-origin,ingredients:[...flow.get(a.id)!],direct:[...a.uses].sort().filter(i=>!inherited.has(i))};
   })};

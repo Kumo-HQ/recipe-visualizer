@@ -20,6 +20,7 @@ export function mountRecipeForm(host:HTMLElement,recipe:Recipe,onChange:(r:Recip
  field(general,'Language',draft.locale??'en',v=>draft.locale=v,['en','zh-Hant','zh-Hans']);
  field(general,'Servings',draft.servings?.mode??'generic',v=>{draft.servings=v==='adjustable'?{mode:'adjustable',base:2}:{mode:'generic'};draw();},['generic','adjustable']);
  if(draft.servings?.mode==='adjustable')field(general,'Base servings',String(draft.servings.base),v=>draft.servings={mode:'adjustable',base:Number(v)},undefined,'number');
+ field(general,'Icon visibility',draft.iconMode??(draft.showIcons===false?'none':'all'),v=>{draft.iconMode=v as 'all'|'ingredients'|'steps'|'none';},['all','ingredients','steps','none']);
  field(general,'Ingredient images',draft.ingredientImages?.source??'catalog',v=>draft.ingredientImages={...draft.ingredientImages,source:v as 'catalog'|'emoji'|'none'},['catalog','emoji','none']);
  field(general,'Artwork style',draft.ingredientImages?.style??'cute-cel',v=>draft.ingredientImages={...draft.ingredientImages,style:v});
  field(general,'Ingredient details',String(draft.ingredientDetails?.enabled!==false),v=>draft.ingredientDetails={...draft.ingredientDetails,enabled:v==='true'},['true','false']);

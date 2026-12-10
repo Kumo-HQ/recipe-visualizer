@@ -5,8 +5,8 @@ export {graph} from './graph';
 export {timelineGraph} from './timeline-graph';
 export {planLayout} from './layout';
 export {validateRecipe,importRecipe,exportRecipe} from './core';
-export {SCHEMA_VERSION,formatQuantity} from './schema';
-export type {Quantity,Servings,VersionedRecipe} from './schema';
+export {SCHEMA_VERSION,formatQuantity,iconsEnabled} from './schema';
+export type {Quantity,Servings,VersionedRecipe,IconMode} from './schema';
 export {createInteraction,bindInteraction} from './interaction';
 export type {Selection,Interaction,InteractionOptions} from './interaction';
 

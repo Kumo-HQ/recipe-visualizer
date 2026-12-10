@@ -5,7 +5,9 @@ export interface ImageConfig {source?:'catalog'|'emoji'|'url'|'none';style?:stri
 export interface Nutrition {basis:{amount:number;unit:'g'|'ml'};energyKcal?:number;proteinG?:number;fatG?:number;carbohydrateG?:number;source?:string}
 export interface Ingredient {id:string;label:string;quantity?:Quantity;catalogId?:string;translations?:Record<string,string>;image?:ImageConfig;nutrition?:Nutrition}
 export interface Action {id:string;label:string;after:string[];uses:string[];duration:number;note?:string;techniques?:string[];instructions?:string}
-export interface Recipe {schemaVersion?:typeof SCHEMA_VERSION;title:string;showIcons?:boolean;locale?:string;ingredientImages?:ImageConfig;ingredientDetails?:{enabled?:boolean;showNutrition?:boolean};servings?:Servings;ingredients:Ingredient[];actions:Action[];final:string}
+export type IconMode='all'|'ingredients'|'steps'|'none';
+export function iconsEnabled(recipe:Pick<Recipe,'iconMode'|'showIcons'>,kind:'ingredient'|'action'){const mode=recipe.iconMode??(recipe.showIcons===false?'none':'all');return mode==='all'||mode===(kind==='ingredient'?'ingredients':'steps');}
+export interface Recipe {schemaVersion?:typeof SCHEMA_VERSION;title:string;showIcons?:boolean;iconMode?:IconMode;locale?:string;ingredientImages?:ImageConfig;ingredientDetails?:{enabled?:boolean;showNutrition?:boolean};servings?:Servings;ingredients:Ingredient[];actions:Action[];final:string}
 export type VersionedRecipe=Recipe & {schemaVersion:typeof SCHEMA_VERSION;servings:Servings};
 function obj(v:unknown):v is Record<string,unknown>{return typeof v==='object'&&v!==null&&!Array.isArray(v);}
 function str(v:unknown):v is string{return typeof v==='string'&&v.trim().length>0;}
@@ -18,6 +20,7 @@ export function normalizeRecipe(input:unknown):VersionedRecipe{
  check(input.schemaVersion===undefined||input.schemaVersion===SCHEMA_VERSION,'Unsupported schema version');
  check(str(input.title)&&str(input.final),'Recipe title and final action are required');
  check(input.locale===undefined||str(input.locale),'Invalid locale');
+ check(input.iconMode===undefined||['all','ingredients','steps','none'].includes(String(input.iconMode)),'Invalid icon mode');
  check(input.ingredientImages===undefined||validImage(input.ingredientImages),'Invalid image configuration');
  check(input.ingredientDetails===undefined||(obj(input.ingredientDetails)&&['enabled','showNutrition'].every(k=>{const d=input.ingredientDetails as Record<string,unknown>;return d[k]===undefined||typeof d[k]==='boolean';})),'Invalid details configuration');
  const servings=input.servings===undefined?{mode:'generic'}:input.servings;

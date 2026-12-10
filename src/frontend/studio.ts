@@ -28,3 +28,5 @@ function confirmDelete(r:SavedRecipe){const d=document.createElement('dialog');d
 get('studio-theme').onclick=()=>{const root=document.documentElement;root.dataset.theme=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('rv-theme',root.dataset.theme);}catch{}};
 
 get('desktop-settings').onclick=()=>void mobileScreen(true);get('settings-back').onclick=()=>void mobileScreen(false);
+
+if(new URLSearchParams(location.search).get('tab')==='settings')void mobileScreen(true);

@@ -35,3 +35,5 @@
 @media(min-width:851px){.pg-output{position:sticky;top:80px;align-self:start}}
 
 .rv-ingredient-art[hidden]{display:none!important}
+
+.rv-ingredient-art{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;display:grid;place-items:center}.rv-ingredient-art[hidden]{display:none}.rv-ingredient-art img{width:44px;height:44px;max-width:44px;max-height:44px;object-fit:contain;object-position:center}

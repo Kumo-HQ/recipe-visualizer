@@ -24,12 +24,12 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  if(resolved?.image){const img=el('image',{x:r.x+r.w/2-22,y:r.y+3,width:44,height:44,href:resolved.image});g.append(img);}
  else if(resolved?.emoji)text(g,r.x+r.w/2,r.y+35,resolved.emoji,r.w-12,24);
  const offset=kind==='action'?Math.max(0,(r.h-48)/2):resolved?.image||resolved?.emoji?48:0;text(g,r.x+r.w/2,r.y+offset+(sub?16:24),resolved?.label??label,r.w-12);if(sub)text(g,r.x+r.w/2,r.y+offset+31,sub,r.w-12,11);if(kind==='action')indicator(g,r.x+11,r.y+11,id);else{const targets=actions.filter(a=>a.direct.includes(id));targets.forEach((a,j)=>indicator(g,r.x+12+(j%Math.max(1,Math.floor((r.w-8)/20)))*20,r.y+r.h-11-Math.floor(j/Math.max(1,Math.floor((r.w-8)/20)))*20,a.id));}nodes.append(g);}
- function edge(from:Rect,to:Rect,id:string,ingredients:string[],fromId?:string){const x=from.x+from.w/2,y=from.y+from.h,tx=to.x+to.w/2,ty=to.y,mid=ty-7;const side=to.x-12;const points=fromId&&Math.abs(x-tx)<1?[x+','+y,x+','+ty]:[x+','+y,x+','+(y+6),side+','+(y+6),side+','+mid,tx+','+mid,tx+','+ty];const p=el('polyline',{points:points.join(' '),fill:'none',stroke:color(id),'stroke-width':1.8,'stroke-linejoin':'round'});p.setAttribute('data-recipe-edge',id);if(fromId)p.setAttribute('data-recipe-from',fromId);p.setAttribute('data-recipe-ingredients',JSON.stringify(ingredients));edges.append(p);}
+ function edge(from:Rect,to:Rect,id:string,ingredients:string[],fromId?:string){const x=from.x+from.w/2,y=from.y+from.h,tx=to.x+to.w/2,ty=to.y,mid=ty-7;const side=to.x-12;const points=fromId&&Math.abs(x-tx)<1?[x+','+y,x+','+ty]:[x+','+y,x+','+(y+6),side+','+(y+6),side+','+mid,tx+','+mid,tx+','+ty];const p=el('polyline',{points:points.join(' '),fill:'none',stroke:color(id),'stroke-width':1.3,'stroke-linejoin':'round','stroke-opacity':.85});p.setAttribute('data-recipe-edge',id);if(fromId)p.setAttribute('data-recipe-from',fromId);p.setAttribute('data-recipe-ingredients',JSON.stringify(ingredients));edges.append(p);}
  let y=12;
  {const ids=model.scaledIngredients.map(i=>i.id);const ncols=Math.max(1,Math.floor((usable+gap)/112));const w=(usable-gap*(ncols-1))/ncols;for(let k=0;k<ids.length;k+=ncols){const row=ids.slice(k,k+ncols);let h=42;row.forEach((id,j)=>{const i=model.scaledIngredients.find(v=>v.id===id)!;const d=resolveIngredient(i,model.recipe);const r={x:left+(usable-row.length*w-(row.length-1)*gap)/2+j*(w+gap),y,w,h:(d.image||d.emoji?88:42)+20*Math.ceil(actions.filter(a=>a.direct.includes(id)).length/Math.max(1,Math.floor((w-8)/20)))};h=Math.max(h,r.h);inputs.set(id,r);box(r,i.label,'ingredient',id,[id],formatQuantity(i.quantity));});y+=h+gap;}y+=18;}
 
  {
- const origin=y+16;
+ const origin=y+16+actions.filter(a=>a.direct.length).length*5;
  const lanes:number[]=[];const scheduled=[...actions].filter(a=>a.duration>0).sort((a,b)=>a.start-b.start||a.end-b.end);
  const assigned=new Map<string,number>();
  for(const a of scheduled){let lane=lanes.findIndex(end=>end<=a.start);if(lane<0)lane=lanes.length;lanes[lane]=a.end;assigned.set(a.id,lane);}
@@ -45,7 +45,16 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  for(const a of actions.filter(a=>a.duration===0)){const r={x:left+(usable-w)/2,y:milestoneY,w,h:48};boxes.set(a.id,r);box(r,a.label,'action',a.id,a.ingredients,'',a.id===model.recipe.final);milestoneY+=68;}
  y=Math.max(pos(finish)+16,milestoneY);
  }
- for(const a of actions){const to=boxes.get(a.id)!;for(const id of a.direct){const from=inputs.get(id);if(from)edge(from,to,a.id,[id]);}for(const id of a.after){const from=boxes.get(id);if(from)edge(from,to,a.id,actions.find(v=>v.id===id)!.ingredients,id);}}
+ const ingredientBottom=Math.max(12,...Array.from(inputs.values()).map(r=>r.y+r.h));
+ const destinations=actions.filter(a=>a.direct.length);
+ function wire(points:number[][],id:string,ingredients:string[]){const p=el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color(id),'stroke-width':1.2,'stroke-linejoin':'round','stroke-opacity':.78});p.setAttribute('data-recipe-edge',id);p.setAttribute('data-recipe-ingredients',JSON.stringify(ingredients));edges.append(p);}
+ for(const a of actions){const to=boxes.get(a.id)!;const sources=a.direct.map(id=>({id,r:inputs.get(id)})).filter(v=>v.r!==undefined);
+ if(sources.length){const index=destinations.indexOf(a),bus=ingredientBottom+4+index*5;const side=to.x-8-(index%3)*5;const tx=to.x+to.w/2;
+ for(const {id,r} of sources){const x=r!.x+r!.w/2;wire([[x,r!.y+r!.h],[x,bus],[side,bus]],a.id,[id]);}
+ wire([[side,bus],[side,to.y-5],[tx,to.y-5],[tx,to.y]],a.id,a.direct);
+ }
+ for(const id of a.after){const from=boxes.get(id);if(from)edge(from,to,a.id,actions.find(v=>v.id===id)!.ingredients,id);}
+ }
  svg.setAttribute('height',String(y));svg.setAttribute('viewBox','0 0 '+width+' '+y);return svg;
 }
 /** Observe the actual host width; keep the interaction controller across reflows. */

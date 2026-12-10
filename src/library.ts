@@ -17,3 +17,5 @@ export {fitGraph} from './viewport';
 export type {GraphFit} from './viewport';
 
 export {responsiveGraph,mountResponsiveGraph,mountDetails} from './responsive-graph';
+
+export {normalizeRecipeUrl,loadRecipeUrl,encodeRecipe,decodeRecipe,makeEmbedUrl} from './embed-source';

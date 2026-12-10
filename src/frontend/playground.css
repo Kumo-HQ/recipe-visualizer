@@ -6,3 +6,30 @@
 .pg-viewport:not(.native) .preview>svg{height:auto;max-height:none;width:100%;max-width:100%}@media(max-width:850px){.pg-output{grid-row:1}.pg-viewport{height:clamp(420px,65vh,700px)}}
 
 @media(orientation:landscape) and (max-height:600px) and (pointer:coarse){#app{padding:12px}.pg-workspace{grid-template-columns:minmax(0,1fr)}.pg-output{grid-row:1}.pg-viewport{height:clamp(200px,65dvh,420px)}.pg-panel{padding:12px;gap:8px}.pg-panel-head{min-height:40px}.pg-editor textarea{min-height:220px}}
+
+.pg-editor[hidden]{display:none!important}
+#recipe-form{display:flex;flex-direction:column;gap:18px;min-height:0}
+.rv-form-section{display:grid;gap:10px;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--bg);min-width:0}
+.rv-form-section h3{font-size:16px;margin:0 0 4px;color:var(--text);letter-spacing:-.02em}
+.rv-form-field{display:flex!important;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--muted);margin:0!important;min-width:0}
+.rv-form-field>input,.rv-form-field>.rv-select{width:100%;min-width:0}
+.rv-form-field>input{box-sizing:border-box;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--text);font:inherit;font-size:14px}
+.rv-form-field .rv-select-trigger{width:100%;text-align:left;border-radius:10px;background:var(--surface)}
+.rv-ingredient-card,.rv-step-card{border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)!important}
+.rv-ingredient-card>summary,.rv-step-card>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:12px;font-size:14px;font-weight:600}
+.rv-ingredient-card>summary::-webkit-details-marker,.rv-step-card>summary::-webkit-details-marker{display:none}
+.rv-ingredient-card>summary:after,.rv-step-card>summary:after{content:'⌄';margin-left:auto;color:var(--muted)}
+.rv-ingredient-card[open]>summary:after,.rv-step-card[open]>summary:after{transform:rotate(180deg)}
+.rv-ingredient-art{display:grid;place-items:center;width:56px;height:56px;flex:none;border-radius:12px;background:var(--bg);font-size:28px}
+.rv-ingredient-art img{width:52px;height:52px;object-fit:contain}
+.rv-ingredient-card summary strong,.rv-ingredient-card summary small{display:block}
+.rv-ingredient-card summary small{font-weight:400;color:var(--muted);margin-top:4px}
+.rv-card-body{display:grid;gap:12px;padding:12px;border-top:1px solid var(--border)}
+.rv-advanced{padding:10px;border-radius:10px;background:var(--bg)}
+.rv-advanced summary{cursor:pointer;font-weight:600}
+.rv-advanced .rv-form-field{margin-top:10px!important}
+.rv-form-check{display:inline-flex!important;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;padding:6px 9px;margin:4px!important;color:var(--text)}
+.rv-form-check:has(input:checked){border-color:var(--secondary);background:color-mix(in srgb,var(--secondary) 15%,var(--surface))}
+.rv-form-check input{accent-color:var(--secondary)}
+.rv-form-section>button{border-style:dashed;color:var(--secondary);font-weight:600}
+@media(min-width:851px){.pg-output{position:sticky;top:80px;align-self:start}}

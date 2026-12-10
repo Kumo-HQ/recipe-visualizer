@@ -1,5 +1,6 @@
 import type {Recipe} from './core';
-export const example:Recipe={title:'蟲草花雞湯米線',ingredients:['雞鎚','薑','水','紅棗','杞子','蟲草花','片糖','紹興酒','米線'].map(label=>({id:label,label})),actions:[
+const quantities:Record<string,NonNullable<Recipe['ingredients'][number]['quantity']>>={'雞鎚':{amount:2,unit:'隻'},'薑':{amount:15,unit:'g'},'水':{amount:800,unit:'ml'},'紅棗':{amount:4,unit:'粒'},'杞子':{amount:10,unit:'g'},'蟲草花':{amount:20,unit:'g'},'片糖':{amount:10,unit:'g'},'紹興酒':{amount:15,unit:'ml'},'米線':{amount:200,unit:'g'}};
+export const example:Recipe={title:'蟲草花雞湯米線',ingredients:['雞鎚','薑','水','紅棗','杞子','蟲草花','片糖','紹興酒','米線'].map(label=>({id:label,label,quantity:quantities[label]})),actions:[
 {id:'chicken',label:'處理雞鎚',after:[],uses:['雞鎚','薑','水'],duration:5},
 {id:'herbs',label:'準備湯料',after:[],uses:['紅棗','杞子','蟲草花','片糖'],duration:5},
 {id:'simmer',label:'煲湯',after:['chicken','herbs'],uses:[],duration:30},
@@ -8,9 +9,13 @@ export const example:Recipe={title:'蟲草花雞湯米線',ingredients:['雞鎚'
 {id:'serve',label:'完成',after:['wine','noodles'],uses:[],duration:0}],final:'serve'};
 
 function fixture(title:string, labels:string[], actions:Recipe['actions']):Recipe {
- return {title,ingredients:labels.map(label=>({id:label,label})),actions,final:'serve'};
+ const amounts:Record<string,Record<string,NonNullable<Recipe['ingredients'][number]['quantity']>>>={
+ '番茄炒蛋':{'番茄':{amount:300,unit:'g'},'雞蛋':{amount:3,unit:'隻'},'鹽':'To taste','油':{amount:1,unit:'tbsp'},'糖':{amount:1,unit:'tsp'}},
+ '日式咖喱飯':{'雞肉':{amount:250,unit:'g'},'洋蔥':{amount:1,unit:'pcs'},'薯仔':{amount:200,unit:'g'},'紅蘿蔔':{amount:100,unit:'g'},'水':{amount:500,unit:'ml'},'咖喱磚':{amount:80,unit:'g'},'米':{amount:150,unit:'g'}},
+ '蒜香牛油意粉':{'意粉':{amount:200,unit:'g'},'水':{amount:2,unit:'L'},'蒜頭':{amount:3,unit:'cloves'},'牛油':{amount:30,unit:'g'},'巴馬臣芝士':{amount:25,unit:'g'}}
+ };
+ return {title,ingredients:labels.map(label=>({id:label,label,quantity:amounts[title]?.[label]})),actions,final:'serve'};
 }
-const quantities:Record<string,NonNullable<Recipe['ingredients'][number]['quantity']>>={'雞鎚':{amount:2,unit:'隻'},'薑':{amount:15,unit:'g'},'水':{amount:800,unit:'ml'},'紅棗':{amount:4,unit:'粒'},'杞子':{amount:10,unit:'g'},'蟲草花':{amount:20,unit:'g'},'片糖':{amount:10,unit:'g'},'紹興酒':{amount:15,unit:'ml'},'米線':{amount:200,unit:'g'}};
 export const adjustableExample:Recipe={...example,schemaVersion:'1.0',servings:{mode:'adjustable',base:2},ingredients:example.ingredients.map(i=>({...i,quantity:quantities[i.id]}))};
 export const examples:Recipe[]=[example,adjustableExample,
 fixture('番茄炒蛋',['番茄','雞蛋','鹽','油','糖'],[

@@ -24,9 +24,10 @@ export function bindInteraction(root:Element,interaction:Interaction,options:Int
  const match=!s||exact||(s.kind==='ingredient'&&JSON.parse(node.getAttribute('data-recipe-ingredients')??'[]').includes(s.id))||(s.kind==='action'&&(node.getAttribute('data-recipe-edge')===s.id||(node.getAttribute('data-recipe-kind')==='ingredient'&&action?.ingredients.includes(node.getAttribute('data-recipe-id')??''))||(node.getAttribute('data-recipe-kind')==='action'&&(next.includes(node.getAttribute('data-recipe-id')??'')||action?.after.includes(node.getAttribute('data-recipe-id')??'')))||(node.getAttribute('data-recipe-from')===s.id)));
  const style=(node as HTMLElement|SVGElement).style;
  const ingredientEdge=node.hasAttribute('data-recipe-edge')&&!node.hasAttribute('data-recipe-from');
- style.opacity=match?'1':String(dimOpacity);
+ const tableCell=node.tagName.toLowerCase()==='td'||node.tagName.toLowerCase()==='th';
+ if(tableCell){style.opacity='1';style.boxShadow=s&&exact?'inset 0 0 0 3px var(--rv-table-highlight,#2563eb)':s&&match?'inset 0 0 0 2px var(--rv-table-highlight,#2563eb)':'';style.filter=s&&!match?'saturate(.45)':'';}else style.opacity=match?'1':String(dimOpacity);
  style.transition=reduced?'none':'opacity '+transitionMs+'ms, transform '+transitionMs+'ms';
- if(nodes.includes(node)){style.transformBox='fill-box';style.transformOrigin='center';style.transform=s&&match?'scale('+highlightScale+')':'';node.setAttribute('aria-pressed',String(interaction.pinned!==null&&node.getAttribute('data-recipe-kind')===interaction.pinned.kind&&node.getAttribute('data-recipe-id')===interaction.pinned.id));}
+ if(nodes.includes(node)){style.transformBox='fill-box';style.transformOrigin='center';style.transform=!tableCell&&s&&match?'scale('+highlightScale+')':'';node.setAttribute('aria-pressed',String(interaction.pinned!==null&&node.getAttribute('data-recipe-kind')===interaction.pinned.kind&&node.getAttribute('data-recipe-id')===interaction.pinned.id));}
  else style.strokeWidth=s&&match?'2.5':ingredientEdge?'1':'1.8';
  }
  });

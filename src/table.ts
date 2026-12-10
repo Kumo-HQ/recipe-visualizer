@@ -1,4 +1,4 @@
-import {loadTechnique} from './technique-catalog';
+import {resolveStepArt} from './technique-catalog';
 import {resolveIngredient} from './ingredient-catalog';
 import {markNode} from './interaction';
 import {formatQuantity,iconsEnabled} from './schema';
@@ -31,7 +31,7 @@ export function table(model:ComputedRecipe):HTMLTableElement {
  for(let r=i;r<i+h;r++)for(let k=c;k<c+w;k++)used[r][k]=true;
  const cell=rows[i].insertCell();cell.rowSpan=h;cell.colSpan=w;
  cell.style.border='2px solid var(--rv-table-border, #64748b)';
- if(s.key){markNode(cell,'action',s.key,ids.slice(i,i+h),s.label);cell.className=s.active?'active':'carried';cell.textContent=s.active?s.label+(s.note?' · '+s.note:''):'↪';if(s.active&&iconsEnabled(model.recipe,'action')){const ids=actions.find(a=>a.id===s.key)?.techniques??[];void Promise.all(ids.map(loadTechnique)).then(entries=>{const art=document.createElement('div');art.style.cssText='display:flex;justify-content:center;gap:4px';entries.forEach((entry,j)=>{const p=entry?.images?.['cute-cel'];if(typeof p!=='string'||!p.startsWith('techniques/'+ids[j]+'/images/')||p.includes('..'))return;const img=document.createElement('img');img.src='https://raw.githubusercontent.com/Kumo-HQ/cooking-catalog/main/'+p;img.width=32;img.height=32;img.alt=entry?.name??ids[j];img.style.objectFit='contain';img.onerror=()=>img.remove();art.append(img);});if(art.childElementCount)cell.prepend(art);});}}
+ if(s.key){markNode(cell,'action',s.key,ids.slice(i,i+h),s.label);cell.className=s.active?'active':'carried';cell.textContent=s.active?s.label+(s.note?' · '+s.note:''):'↪';if(s.active&&iconsEnabled(model.recipe,'action')){const action=actions.find(a=>a.id===s.key);if(action)void resolveStepArt(action).then(entries=>{const art=document.createElement('div');art.style.cssText='display:flex;justify-content:center;gap:4px';for(const v of entries){if(v.url){const img=document.createElement('img');img.src=v.url;img.alt=v.label;img.style.cssText='width:32px;height:32px;flex:none;object-fit:contain';img.onerror=()=>img.remove();art.append(img);}else if(v.emoji){const e=document.createElement('span');e.textContent=v.emoji;e.style.fontSize='24px';art.append(e);}}if(art.childElementCount)cell.prepend(art);});}}
  }
  return t;
 }

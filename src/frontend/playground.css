@@ -33,3 +33,5 @@
 .rv-form-check input{accent-color:var(--secondary)}
 .rv-form-section>button{border-style:dashed;color:var(--secondary);font-weight:600}
 @media(min-width:851px){.pg-output{position:sticky;top:80px;align-self:start}}
+
+.rv-ingredient-art[hidden]{display:none!important}

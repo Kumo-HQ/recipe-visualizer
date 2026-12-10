@@ -63,7 +63,17 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  const p=el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color(id),'stroke-width':1.2,'stroke-linejoin':'round','stroke-opacity':.85});p.setAttribute('data-recipe-edge',id);if(fromId)p.setAttribute('data-recipe-from',fromId);p.setAttribute('data-recipe-ingredients',JSON.stringify(ingredients));edges.append(p);
  }
  for(const a of actions){const to=boxes.get(a.id)!;for(const id of a.after){const from=boxes.get(id);if(from)route(from,to,a.id,actions.find(v=>v.id===id)!.ingredients,id);}}
- for(const a of actions){const to=boxes.get(a.id)!;for(const id of a.direct){const from=inputs.get(id);if(from)route(from,to,a.id,[id]);}}
+ for(const a of actions){const to=boxes.get(a.id)!;const sources=a.direct.map(id=>({id,r:inputs.get(id)})).filter(v=>v.r!==undefined);
+ const bottom=Math.max(...sources.map(v=>v.r!.y+v.r!.h)),tx=to.x+to.w/2,bus=(bottom+to.y)/2;
+ const xs=[tx,...sources.map(v=>v.r!.x+v.r!.w/2)],lo=Math.min(...xs),hi=Math.max(...xs);
+ const clear=sources.length>1&&to.y-bottom>12&&!obstacles.some(r=>r!==to&&(r.y<bus+2&&r.y+r.h>bus-2&&r.x<hi&&r.x+r.w>lo||sources.some(v=>r!==v.r&&v.r!.x+v.r!.w/2>r.x-2&&v.r!.x+v.r!.w/2<r.x+r.w+2&&r.y<bus&&r.y+r.h>v.r!.y+v.r!.h)||tx>r.x-2&&tx<r.x+r.w+2&&r.y<to.y&&r.y+r.h>bus));
+ if(clear){
+ const wire=(points:number[][],ids:string[])=>{const p=el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color(a.id),'stroke-width':1.2,'stroke-linejoin':'round','stroke-opacity':.85});p.setAttribute('data-recipe-edge',a.id);p.setAttribute('data-recipe-ingredients',JSON.stringify(ids));edges.append(p);occupied.push(...points.slice(1).map((q,i)=>[points[i],q]));};
+ for(const v of sources){const x=v.r!.x+v.r!.w/2;wire([[x,v.r!.y+v.r!.h],[x,bus]],[v.id]);}
+ const sorted=[...new Set(xs)].sort((a,b)=>a-b);for(let i=1;i<sorted.length;i++){const l=sorted[i-1],h=sorted[i];const ids=sources.filter(v=>{const x=v.r!.x+v.r!.w/2;return Math.min(x,tx)<=l&&Math.max(x,tx)>=h;}).map(v=>v.id);wire([[l,bus],[h,bus]],ids);}
+ wire([[tx,bus],[tx,to.y]],a.direct);
+ }else for(const v of sources)route(v.r!,to,a.id,[v.id]);
+ }
  svg.setAttribute('height',String(y));svg.setAttribute('viewBox','0 0 '+width+' '+y);return svg;
 }
 /** Observe the actual host width; keep the interaction controller across reflows. */

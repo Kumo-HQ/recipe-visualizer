@@ -16,4 +16,4 @@ export type {ServingStepperOptions} from './serving-stepper';
 export {fitGraph} from './viewport';
 export type {GraphFit} from './viewport';
 
-export {responsiveGraph,mountResponsiveGraph} from './responsive-graph';
+export {responsiveGraph,mountResponsiveGraph,mountDetails} from './responsive-graph';

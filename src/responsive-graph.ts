@@ -28,7 +28,7 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  {const ids=model.scaledIngredients.map(i=>i.id).sort((a,b)=>{const rank=(id:string)=>{const targets=actions.filter(v=>v.direct.includes(id));return targets.length?Math.min(...targets.map(v=>v.start)):Infinity;};const first=(id:string)=>actions.findIndex(v=>v.direct.includes(id));return (rank(a)-rank(b))||(first(a)-first(b));});const ncols=Math.max(1,Math.floor((usable+gap)/112));const w=(usable-gap*(ncols-1))/ncols;for(let k=0;k<ids.length;k+=ncols){const row=ids.slice(k,k+ncols);let h=42;row.forEach((id,j)=>{const i=model.scaledIngredients.find(v=>v.id===id)!;const d=resolveIngredient(i,model.recipe);const r={x:left+(usable-row.length*w-(row.length-1)*gap)/2+j*(w+gap),y,w,h:(d.image||d.emoji?88:42)+20*Math.ceil(actions.filter(a=>a.direct.includes(id)).length/Math.max(1,Math.floor((w-8)/20)))};h=Math.max(h,r.h);inputs.set(id,r);box(r,i.label,'ingredient',id,[id],formatQuantity(i.quantity));});y+=h+gap;}y+=18;}
 
  {
- const origin=y+16;
+ const origin=y+16+actions.filter(a=>a.direct.length>0).length*8;
  const lanes:number[]=[];const scheduled=[...actions].filter(a=>a.duration>0).sort((a,b)=>a.start-b.start||a.end-b.end);
  const assigned=new Map<string,number>();
  for(const a of scheduled){let lane=lanes.findIndex(end=>end<=a.start);if(lane<0)lane=lanes.length;lanes[lane]=a.end;assigned.set(a.id,lane);}
@@ -65,18 +65,16 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  for(const a of actions){const to=boxes.get(a.id)!;for(const id of a.after){const from=boxes.get(id);if(from)route(from,to,a.id,actions.find(v=>v.id===id)!.ingredients,id);}}
  for(const a of actions){const to=boxes.get(a.id)!;const sources=a.direct.map(id=>({id,r:inputs.get(id)})).filter(v=>v.r!==undefined);
  if(!sources.length)continue;
- const bottom=Math.max(...sources.map(v=>v.r!.y+v.r!.h)),tx=to.x+to.w/2;
- const xs=[tx,...sources.map(v=>v.r!.x+v.r!.w/2)],lo=Math.min(...xs),hi=Math.max(...xs);
- const span=to.y-bottom;const count=Number.isFinite(span)?Math.max(0,Math.min(128,Math.floor((span-8)/4))):0;
- const candidates=[(bottom+to.y)/2,...Array.from({length:count},(_,i)=>bottom+4+i*Math.max(4,(span-8)/Math.max(1,count)))];
- const valid=(bus:number)=>!obstacles.some(r=>r!==to&&(r.y<bus+2&&r.y+r.h>bus-2&&r.x<hi&&r.x+r.w>lo||sources.some(v=>r!==v.r&&v.r!.x+v.r!.w/2>r.x-2&&v.r!.x+v.r!.w/2<r.x+r.w+2&&r.y<bus&&r.y+r.h>v.r!.y+v.r!.h)||tx>r.x-2&&tx<r.x+r.w+2&&r.y<to.y&&r.y+r.h>bus));
- const bus=candidates.filter(v=>v>bottom&&v<to.y&&valid(v)).sort((p,q)=>Math.abs(p-(bottom+to.y)/2)-Math.abs(q-(bottom+to.y)/2))[0];
- const clear=sources.length>1&&bus!==undefined;
+ const bottom=Math.max(...Array.from(inputs.values()).map(r=>r.y+r.h)),tx=to.x+to.w/2;
+ const group=actions.filter(v=>v.direct.length>0).indexOf(a);
+ const bus=bottom+8+group*8;
+ const clear=sources.length>1&&bus<to.y-4;
  if(clear){
  const wire=(points:number[][],ids:string[])=>{const p=el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color(a.id),'stroke-width':1.2,'stroke-linejoin':'round','stroke-opacity':.85});p.setAttribute('data-recipe-edge',a.id);p.setAttribute('data-recipe-ingredients',JSON.stringify(ids));edges.append(p);occupied.push(...points.slice(1).map((q,i)=>[points[i],q]));};
- for(const v of sources){const x=v.r!.x+v.r!.w/2;wire([[x,v.r!.y+v.r!.h],[x,bus]],[v.id]);}
- const sorted=[...new Set(xs)].sort((a,b)=>a-b);for(let i=1;i<sorted.length;i++){const l=sorted[i-1],h=sorted[i];const ids=sources.filter(v=>{const x=v.r!.x+v.r!.w/2;return Math.min(x,tx)<=l&&Math.max(x,tx)>=h;}).map(v=>v.id);wire([[l,bus],[h,bus]],ids);}
- wire([[tx,bus],[tx,to.y]],a.direct);
+ const ports:number[]=[];
+ for(const v of sources){const r=v.r!,x=r.x+r.w/2;const blocked=obstacles.some(o=>o!==r&&o.y>=r.y+r.h&&o.y<bus&&x>o.x-2&&x<o.x+o.w+2);const port=blocked?r.x-4:x;ports.push(port);if(blocked)wire([[x,r.y+r.h],[x,r.y+r.h+3],[port,r.y+r.h+3],[port,bus]],[v.id]);else wire([[x,r.y+r.h],[x,bus]],[v.id]);}
+ const sorted=[...new Set([...ports,tx])].sort((a,b)=>a-b);for(let i=1;i<sorted.length;i++){const l=sorted[i-1],h=sorted[i];wire([[l,bus],[h,bus]],sources.filter((v,j)=>Math.min(ports[j],tx)<=l&&Math.max(ports[j],tx)>=h).map(v=>v.id));}
+ route({x:tx,y:bus,w:0,h:0},to,a.id,a.direct);
  }else for(const v of sources)route(v.r!,to,a.id,[v.id]);
  }
  svg.setAttribute('height',String(y));svg.setAttribute('viewBox','0 0 '+width+' '+y);return svg;

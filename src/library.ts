@@ -28,3 +28,5 @@ export type {RecipeController,RecipeView,RecipeViewState} from './recipe-control
 export {mountGantt} from './gantt';export type {GanttLayout} from './gantt';export {ganttLayoutSwitcher} from './recipe-controller';
 
 export {displaySettings,ganttLayoutControl} from './recipe-controller';
+
+export {graphLayoutControl} from './recipe-controller';export type {GraphLayout} from './recipe-controller';

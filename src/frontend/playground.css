@@ -58,3 +58,6 @@
 
 /* Fit the nested Gantt SVG to the preview, retaining its aspect ratio. */
 .pg-viewport #gantt:not([hidden]){box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0}.pg-viewport #gantt>div{width:100%;max-height:100%;min-height:0;display:flex;flex-direction:column;align-items:stretch;overflow:auto!important}.pg-viewport #gantt>div>svg{display:block;width:100%;height:auto;max-height:100%;min-width:0;flex:0 1 auto;aspect-ratio:auto;object-fit:contain}.pg-viewport #gantt>div>div{flex:0 0 auto}@media(max-width:600px){.pg-viewport #gantt>div>svg{min-width:540px;max-height:none;flex-shrink:0}.pg-viewport #gantt:not([hidden]){justify-content:flex-start}}
+
+/* Gantt fits width, not height: keep rows readable and scroll vertically. */
+.pg-viewport #gantt:not([hidden]){display:block;overflow:auto;min-height:0}.pg-viewport #gantt>div{display:block;width:100%;max-height:none;overflow:visible!important}.pg-viewport #gantt>div>svg{display:block;width:100%;height:auto;max-height:none;max-width:none;min-width:0;object-fit:initial}@media(max-width:600px){.pg-viewport #gantt>div>svg{min-width:540px}}

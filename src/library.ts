@@ -26,3 +26,5 @@ export {createRecipeController,viewSwitcher,iconSwitcher,servingControl,mountRec
 export type {RecipeController,RecipeView,RecipeViewState} from './recipe-controller';
 
 export {mountGantt} from './gantt';export type {GanttLayout} from './gantt';export {ganttLayoutSwitcher} from './recipe-controller';
+
+export {displaySettings,ganttLayoutControl} from './recipe-controller';

@@ -1,22 +1,26 @@
+import {mountGantt} from './gantt';
+import type {GanttLayout} from './gantt';
 import {compute} from './core';
 import type {Recipe,IconMode} from './schema';
 import {servingStepper} from './serving-stepper';
 import {table} from './table';
 import {createInteraction,bindInteraction} from './interaction';
 import {mountDetails,mountResponsiveGraph} from './responsive-graph';
-export type RecipeView='table'|'graph'|'timeline';
-export interface RecipeViewState{view:RecipeView;icons:IconMode;servings:number}
+export type RecipeView='table'|'graph'|'timeline'|'gantt';
+export interface RecipeViewState{view:RecipeView;icons:IconMode;servings:number;ganttLayout:GanttLayout}
 export function createRecipeController(recipe:Recipe,initial:Partial<RecipeViewState>={}){
  const adjustable=recipe.servings?.mode==='adjustable';
- let state:RecipeViewState={view:'table',icons:recipe.iconMode??(recipe.showIcons===false?'none':'all'),servings:recipe.servings?.mode==='adjustable'?recipe.servings.base:1,...initial};
+ let state:RecipeViewState={view:'table',ganttLayout:'inline',icons:recipe.iconMode??(recipe.showIcons===false?'none':'all'),servings:recipe.servings?.mode==='adjustable'?recipe.servings.base:1,...initial};
  const listeners=new Set<(s:RecipeViewState)=>void>();
- function set(patch:Partial<RecipeViewState>){const next={...state,...patch};if(!['table','graph','timeline'].includes(next.view)||!['all','ingredients','steps','none'].includes(next.icons)||!Number.isFinite(next.servings)||next.servings<=0)throw Error('Invalid visualization settings');state=next;for(const fn of listeners)fn({...state});}
+ function set(patch:Partial<RecipeViewState>){const next={...state,...patch};if(!['table','graph','timeline','gantt'].includes(next.view)||!['all','ingredients','steps','none'].includes(next.icons)||!['inline','overview','lanes'].includes(next.ganttLayout)||!Number.isFinite(next.servings)||next.servings<=0)throw Error('Invalid visualization settings');state=next;for(const fn of listeners)fn({...state});}
  function subscribe(fn:(s:RecipeViewState)=>void){listeners.add(fn);fn({...state});return ()=>{listeners.delete(fn);};}
  return {recipe,adjustable,get state(){return {...state};},set,subscribe};
 }
 export type RecipeController=ReturnType<typeof createRecipeController>;
 function selector<T extends string>(controller:RecipeController,label:string,options:readonly T[],read:(s:RecipeViewState)=>T,write:(v:T)=>void){const element=document.createElement('div');element.className='rv-control-group';element.setAttribute('role','group');element.setAttribute('aria-label',label);element.style.cssText='display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center';const buttons=options.map(v=>{const b=document.createElement('button');b.type='button';b.textContent=v[0].toUpperCase()+v.slice(1);b.onclick=()=>write(v);element.append(b);return b;});const dispose=controller.subscribe(s=>buttons.forEach((b,i)=>{const active=options[i]===read(s);b.setAttribute('aria-pressed',String(active));b.style.cssText='font:inherit;padding:8px 12px;border:1px solid var(--rv-stepper-border,#94a3b8);border-radius:8px;cursor:pointer;background:'+(active?'var(--rv-control-active,#dbeafe)':'transparent')+';color:'+(active?'var(--rv-control-active-text,#172554)':'inherit');}));return {element,dispose};}
-export function viewSwitcher(c:RecipeController){return selector(c,'Visualization',['table','graph','timeline'] as const,s=>s.view,v=>c.set({view:v}));}
+export function viewSwitcher(c:RecipeController){return selector(c,'Visualization',['table','graph','timeline','gantt'] as const,s=>s.view,v=>c.set({view:v}));}
 export function iconSwitcher(c:RecipeController){return selector(c,'Icons',['all','ingredients','steps','none'] as const,s=>s.icons,v=>c.set({icons:v}));}
 export function servingControl(c:RecipeController){const stepper=servingStepper({value:c.state.servings,onChange:servings=>c.set({servings})});stepper.element.hidden=!c.adjustable;if(!c.adjustable)stepper.element.style.display='none';const dispose=c.subscribe(s=>stepper.setValue(s.servings));return {element:stepper.element,dispose};}
-export function mountRecipeView(host:HTMLElement,c:RecipeController){const interaction=createInteraction();let cleanup=()=>{};const unsubscribe=c.subscribe(s=>{cleanup();interaction.select(null);host.replaceChildren();const recipe={...c.recipe,iconMode:s.icons};const m=c.adjustable?compute(recipe,s.servings):compute(recipe);if(s.view==='table'){const t=table(m);host.append(t);const d=mountDetails(host,m,interaction);const u=bindInteraction(t,interaction,{actions:m.actions});cleanup=()=>{d.dispose();u();};}else cleanup=mountResponsiveGraph(host,m,s.view==='timeline',interaction);});return ()=>{unsubscribe();cleanup();host.replaceChildren();};}
+export function mountRecipeView(host:HTMLElement,c:RecipeController){const interaction=createInteraction();let cleanup=()=>{};const unsubscribe=c.subscribe(s=>{cleanup();interaction.select(null);host.replaceChildren();const recipe={...c.recipe,iconMode:s.icons};const m=c.adjustable?compute(recipe,s.servings):compute(recipe);if(s.view==='table'){const t=table(m);host.append(t);const d=mountDetails(host,m,interaction);const u=bindInteraction(t,interaction,{actions:m.actions});cleanup=()=>{d.dispose();u();};}else if(s.view==='gantt')cleanup=mountGantt(host,m,s.ganttLayout,interaction);else cleanup=mountResponsiveGraph(host,m,s.view==='timeline',interaction);});return ()=>{unsubscribe();cleanup();host.replaceChildren();};}
+
+export function ganttLayoutSwitcher(c:RecipeController){const control=selector(c,'Gantt layout',['inline','overview','lanes'] as const,s=>s.ganttLayout,v=>c.set({ganttLayout:v}));const unsub=c.subscribe(s=>{control.element.style.display=s.view==='gantt'?'inline-flex':'none';});return {element:control.element,dispose:()=>{unsub();control.dispose();}};}

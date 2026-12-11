@@ -22,7 +22,7 @@ const icons = iconSwitcher(controller);
 const servings = servingControl(controller);
 document.querySelector("#toolbar").append(views.element);
 document.querySelector("#sidebar").append(icons.element, servings.element);`);
-section('state','3. Custom UI and shared state','Use your own buttons or framework components. Views: table, graph, timeline. Icons: all, ingredients, steps, none. Serving changes affect adjustable recipes only. These are runtime settings, not edits to the source JSON.',`controller.set({ view: "table", icons: "none", servings: 4 });
+section('state','3. Custom UI and shared state','Use your own buttons or framework components. Views: table, graph, timeline, gantt. Gantt layouts: inline, overview, lanes (set ganttLayout in controller state or embed URL). Icons: all, ingredients, steps, none. Serving changes affect adjustable recipes only. These are runtime settings, not edits to the source JSON.',`controller.set({ view: "table", icons: "none", servings: 4 });
 const unsubscribe = controller.subscribe(state => console.log(state));
 console.log(controller.state);`);
 section('iframe','4. Direct links and iframes','Use Playground to generate a real link from inline recipe JSON or a public URL. Controls inside one iframe share state. Separate iframes do not synchronize automatically.',`<iframe

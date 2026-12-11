@@ -24,3 +24,5 @@ export {resolveTheme,themePresets} from './schema';export type {RecipeTheme,Them
 
 export {createRecipeController,viewSwitcher,iconSwitcher,servingControl,mountRecipeView} from './recipe-controller';
 export type {RecipeController,RecipeView,RecipeViewState} from './recipe-controller';
+
+export {mountGantt} from './gantt';export type {GanttLayout} from './gantt';export {ganttLayoutSwitcher} from './recipe-controller';

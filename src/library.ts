@@ -21,3 +21,6 @@ export {responsiveGraph,mountResponsiveGraph,mountDetails} from './responsive-gr
 export {normalizeRecipeUrl,loadRecipeUrl,encodeRecipe,decodeRecipe,makeEmbedUrl} from './embed-source';
 
 export {resolveTheme,themePresets} from './schema';export type {RecipeTheme,ThemeColors,ThemePreset} from './schema';
+
+export {createRecipeController,viewSwitcher,iconSwitcher,servingControl,mountRecipeView} from './recipe-controller';
+export type {RecipeController,RecipeView,RecipeViewState} from './recipe-controller';

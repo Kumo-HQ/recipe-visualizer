@@ -23,3 +23,6 @@ test('link round trip and runtime options',()=>{const r=run('generate-link.mjs',
 test('invalid link option',()=>assert.equal(run('generate-link.mjs',recipe,['view=invalid']).status,1));
 test('invalid recipe cannot produce link',()=>assert.equal(run('generate-link.mjs',{}).status,1));
 test('oversized JSON rejected',()=>{const r=structuredClone(recipe);r.actions[0].note='x'.repeat(1048576);assert.equal(run('generate-link.mjs',r).status,1);});
+
+test('standalone embedder round trip',()=>{const r=run('../../recipe-embedder/scripts/generate-link.mjs',recipe,['view=gantt','ganttLayout=lanes']);assert.equal(r.status,0,r.stderr);const u=new URL(r.stdout.trim());assert.equal(u.searchParams.get('ganttLayout'),'lanes');assert.deepEqual(JSON.parse(gunzipSync(Buffer.from(u.hash.slice(8),'base64url')).toString()),{...recipe,schemaVersion:'1.0'});});
+test('standalone embedder rejects invalid recipe',()=>assert.equal(run('../../recipe-embedder/scripts/generate-link.mjs',{}).status,1));

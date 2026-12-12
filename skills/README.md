@@ -1,5 +1,9 @@
 # Recipe Visualizer agent skills
 
-Two canonical provider-independent skills: [recipe-creator](recipe-creator/SKILL.md) and [catalog-contributor](catalog-contributor/SKILL.md). Keep each skill directory intact when distributing. The recipe creator works without write access; catalog contributions are optional and explicitly approved.
+Three provider-independent skills installed through the same plugin:
 
-These are source skills, not yet marketplace plugin packages. Provider-specific manifests, release automation and executable validation/link helpers can be added later. Keep references synchronized with src/schema.ts, src/core.ts, src/embed-source.ts and the Cooking Catalog. Test in each target host before release.
+- [recipe-creator](recipe-creator/SKILL.md): create and validate portable recipe JSON.
+- [recipe-embedder](recipe-embedder/SKILL.md): generate interactive links and iframe embeds; use after recipe creation by default.
+- [catalog-contributor](catalog-contributor/SKILL.md): optional, explicitly approved catalog contributions.
+
+Keep each skill directory intact when distributing. See [installation](INSTALL.md). Keep bundled runtimes synchronized with the canonical engine. Test installation in each target host.

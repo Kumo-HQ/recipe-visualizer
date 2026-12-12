@@ -1,0 +1,16 @@
+---
+name: recipe-embedder
+description: Generate clickable interactive Recipe Visualizer links and iframe embeds from existing recipe JSON or a public HTTPS recipe source. Use when asked to visualize, share, embed or open a recipe, including after creating a recipe.
+---
+
+# Recipe Embedder
+
+1. Accept existing recipe JSON or a public HTTPS recipe source. If only cooking instructions are supplied, use recipe-creator first. Do not rewrite valid recipe data to change display settings.
+2. Read [sharing](references/sharing.md). Choose the requested view and layout; default to graph with compact layout. Keep display options in the URL.
+3. For JSON, run `node scripts/generate-link.mjs recipe.json view=graph` from this skill directory (Node.js 22.18+). Use `-` for stdin. The helper validates the recipe and encodes it locally. No npm install or hosting is required.
+4. Return the generated URL as a clickable Markdown link, e.g. **[Open interactive recipe](actual-generated-url)**. Make this the primary result, not a JSON dump. Provide JSON only when requested or when link generation is unavailable.
+5. For an iframe request, use the generated URL as the escaped src attribute of an iframe with a descriptive title, width="100%", height="600" and loading="lazy". For an existing public HTTPS source use the src query parameter as documented. Do not upload private recipes without permission.
+6. If Node is unavailable but another execution environment exists, use UTF-8 JSON, gzip and unpadded base64url according to the sharing reference. Validate the recipe structure and graph, and decode the payload to check the round trip. Never invent encoded links. If no execution is available, explain the limitation and offer the Playground with JSON.
+7. A generated URL is not proof of browser rendering. If the link exceeds 8192 characters, offer JSON or a public HTTPS source with permission.
+
+No MCP server, account or paid service is required.

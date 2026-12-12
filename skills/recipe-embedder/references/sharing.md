@@ -1,0 +1,7 @@
+# Sharing
+
+Use https://kumo-hq.github.io/recipe-visualizer/embed/ with a public HTTPS JSON URL in the src query parameter, or an inline recipe in the fragment #recipe=BASE64URL. Inline payload is UTF-8 JSON compressed with gzip and encoded as unpadded base64url. Maximum JSON size 1 MiB; full URL maximum 8192 characters. Use actual code execution or makeEmbedUrl from src/embed-source.ts, not guessed encoding. If too large, deliver JSON and offer a public HTTPS source only with permission. Public source must be accessible without credentials and permit browser fetching.
+
+Supported runtime query options: view=table|graph|gantt; graphLayout=compact|timeline; ganttLayout=inline|overview|lanes; icons=all|ingredients|steps|none; theme=light|dark; title=false; tabs=false; servings=false (hide control); iconControls=true. Do not put layout into recipe JSON. Inline URLs contain the recipe itself and can be read by recipients. Never include secrets or private URLs. If execution is unavailable, provide the JSON and https://kumo-hq.github.io/recipe-visualizer/playground/ instead.
+
+Run `node scripts/generate-link.mjs recipe.json view=gantt ganttLayout=lanes` from the skill directory. Requires Node.js 22.18+; no npm install. The script validates before encoding and prints the URL to stdout. A generated URL is not proof of browser rendering.

@@ -2,6 +2,19 @@
 
 No installation or account is required. These instructions are for chat-only assistants as well as coding agents.
 
+## Required discovery turn (before generating JSON)
+
+Treat a request to create a recipe as a conversation, not an immediate serialization task. Before generating recipe JSON, images, code, or a visualization link, identify unanswered preferences and ask a concise batch of relevant questions, then STOP and wait for the user's reply. Do not include a provisional JSON payload or generate a link in that same turn.
+
+- Cooking intent: confirm the dish or source recipe, serving count (or generic recipe), dietary restrictions, available ingredients/equipment, and time or difficulty constraints where relevant. Preserve supplied facts; do not ask for details already given.
+- Visual preferences: explicitly ask whether icons should appear on ingredients, cooking steps, both, or neither.
+- Artwork: if icons are wanted, ask whether to use catalog only, generate missing individual icons, or find suitable reusable online images; offer only available capabilities. Ask whether online search is an acceptable fallback if generated images cannot be displayed. Public catalog contribution requires separate explicit approval.
+- Delivery: default to an editable Playground link; ask about other formats or initial visualization view only when relevant.
+
+Ask the most useful unanswered questions together in natural language, not a long mandatory questionnaire. For a simple recipe, servings/constraints and the two artwork questions are usually sufficient. Accept partial answers, follow up only for material missing decisions, and allow the user to explicitly delegate defaults or request immediate generation. If all relevant preferences are already known, or the user explicitly requests no questions, proceed without redundant confirmation. For converting existing JSON or editing a narrow detail, preserve existing choices and ask only about the requested change. Never treat silence as consent to generate/search custom artwork or publish it.
+
+After the user replies, resolve catalog entries, obtain any remaining artwork permissions, perform the approved artwork work, then create and validate the JSON and deliver the actual Playground link. Do not skip discovery merely because JSON can be generated from the initial dish name.
+
 ## Create a recipe
 Ask what the user wants to cook if no recipe is supplied. Preserve language, quantities and intent; label estimated durations. Read the [recipe format](https://github.com/Kumo-HQ/recipe-visualizer/blob/main/skills/recipe-creator/references/recipe-format.md) and [catalog guidance](https://github.com/Kumo-HQ/recipe-visualizer/blob/main/skills/recipe-creator/references/catalog.md). Never invent catalog IDs. Ask permission before generating or searching for custom artwork; never publish without separate approval.
 

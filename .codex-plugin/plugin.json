@@ -7,5 +7,11 @@
   },
   "homepage": "https://kumo-hq.github.io/recipe-visualizer/",
   "repository": "https://github.com/Kumo-HQ/recipe-visualizer",
-  "skills": "./skills/"
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Recipe Visualizer",
+    "brandColor": "#124d40",
+    "logo": "./public/brand.svg",
+    "composerIcon": "./public/brand.svg"
+  }
 }

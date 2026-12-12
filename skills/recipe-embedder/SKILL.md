@@ -15,3 +15,5 @@ description: Generate private interactive HTML, clickable Recipe Visualizer link
 7. A generated URL is not proof of browser rendering. If the link exceeds 8192 characters, offer JSON or a public HTTPS source with permission.
 
 No MCP server, account or paid service is required.
+
+For newly AI-generated recipes, prefer an **Open in Playground** link using the same `#recipe=` payload or `?src=` source at https://kumo-hq.github.io/recipe-visualizer/playground/. Pass `target=playground` to the link helper (default remains embed for compatibility). Preserve actual `pr` numbers and custom HTTPS image overrides. Private chat attachment URLs are not portable; do not publish them without permission. Playground opens the editable JSON and visualization; use embed for read-only sharing or iframe requests.

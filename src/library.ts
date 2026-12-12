@@ -30,3 +30,5 @@ export {mountGantt} from './gantt';export type {GanttLayout} from './gantt';expo
 export {displaySettings,ganttLayoutControl} from './recipe-controller';
 
 export {graphLayoutControl} from './recipe-controller';export type {GraphLayout} from './recipe-controller';
+
+export {prepareCatalog,parseCatalogPRs} from './catalog-preview';

@@ -5,3 +5,5 @@ Use https://kumo-hq.github.io/recipe-visualizer/embed/ with a public HTTPS JSON 
 Supported runtime query options: view=table|graph|gantt; graphLayout=compact|timeline; ganttLayout=inline|overview|lanes; icons=all|ingredients|steps|none; theme=light|dark; title=false; tabs=false; servings=false (hide control); iconControls=true. Do not put layout into recipe JSON. Inline URLs contain the recipe itself and can be read by recipients. Never include secrets or private URLs. If execution is unavailable, provide the JSON and https://kumo-hq.github.io/recipe-visualizer/playground/ instead.
 
 Run `node scripts/generate-link.mjs recipe.json view=gantt ganttLayout=lanes` from the skill directory. Requires Node.js 22.18+; no npm install. The script validates before encoding and prints the URL to stdout. A generated URL is not proof of browser rendering.
+
+For explicitly approved pending Cooking Catalog contributions, use `pr=42` (or `pr=42,43`, up to five PRs) as a runtime option. Use actual PR numbers from the Cooking Catalog repository; never guess. Preview artwork is unreviewed and may change or become unavailable. No viewer GitHub account is required.

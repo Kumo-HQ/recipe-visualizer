@@ -6,7 +6,7 @@ try{
  if(!file)throw Error('Usage: node generate-link.mjs recipe.json [view=graph] [graphLayout=timeline]');
  const allowed={view:['table','graph','gantt'],graphLayout:['compact','timeline'],ganttLayout:['inline','overview','lanes'],icons:['all','ingredients','steps','none'],theme:['light','dark'],title:['true','false'],tabs:['true','false'],servings:['true','false'],iconControls:['true','false']};
  const url=new URL('https://kumo-hq.github.io/recipe-visualizer/embed/');
- for(const arg of args){const [key,value,...rest]=arg.split('=');if(rest.length||!Object.hasOwn(allowed,key)||!allowed[key].includes(value))throw Error('Invalid option: '+arg);url.searchParams.set(key,value);}
+ for(const arg of args){const [key,value,...rest]=arg.split('=');if(rest.length||(key==='pr'?!/^[1-9]\d*(,[1-9]\d*){0,4}$/.test(value):!Object.hasOwn(allowed,key)||!allowed[key].includes(value)))throw Error('Invalid option: '+arg);url.searchParams.set(key,value);}
  const data=Buffer.from(exportRecipe(importRecipe(readFileSync(file==='-'?0:file,'utf8'))),'utf8');
  if(data.length>1048576)throw Error('Recipe exceeds 1 MiB');
  url.hash='recipe='+gzipSync(data).toString('base64url');

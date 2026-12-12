@@ -1,5 +1,23 @@
 # Catalog and artwork
 
+## NON-NEGOTIABLE: image tools produce assets, never the recipe visualization
+
+In this workflow "generate customized images", "artwork", "icons", or "both" means generate **individual reusable catalog assets** for the selected ingredient and/or cooking technique IDs. It NEVER means generate a picture of the recipe, a finished dish cover, a recipe card, infographic, graph, table, screenshot, dashboard, UI mockup, nutrition panel, video thumbnail, or simulated Playground. Do not send the full recipe, UI layout, nutrition facts, instructions list, or application screenshot as an image-generation prompt. The actual recipe visualization must be rendered by the Recipe Visualizer engine from validated JSON, not by an image model.
+
+Before calling any image tool:
+1. Resolve the current Cooking Catalog and list the exact missing ingredient/technique IDs and subjects. Reuse existing artwork. Obtain user approval for missing artwork and separately for public contribution.
+2. Read the actual catalog style definitions and per-kind prompt templates from https://github.com/Kumo-HQ/cooking-catalog (styles/ and prompts/<style>/). Use those templates as the source of truth. If inaccessible, disclose it; do not claim catalog compliance.
+3. Create one asset per subject per style. Each image tool request must describe ONLY that single subject, with no recipe title, text, labels, numbers, interface elements, collage, or other icons. Use separate outputs/calls for different subjects. Do not generate a contact sheet or crop icons out of a recipe screenshot.
+4. Inspect each returned asset. Reject and regenerate any composite recipe image or multi-subject sheet. A valid asset is a standalone centered icon with transparent background and consistent catalog padding/style. Convert to the catalog-required 512 × 512 transparent WebP when tools permit; verify actual bytes, alpha, dimensions and format. Do not invent files or claim conversion if unavailable.
+5. Map each verified asset to its own ingredient or technique entry. For approved contributions follow catalog-contributor, including metadata and actual image files; use actual PR numbers in the Playground URL. If unable to attach or publish files, report that limitation and offer approved stable online equivalents or private delivery. Do not replace the requested interactive output with an image.
+
+Illustrative single-asset prompts (adapt to the actual catalog templates):
+- Ingredient: "One isolated dried astragalus root ingredient icon, showing a few recognizable root slices as one centered subject, cute-cel catalog style, bold clean outlines, soft cel shading, transparent background, square composition, no text, no other ingredients, no recipe or UI."
+- Technique: "One isolated cooking technique icon depicting blanching, a pot of boiling water with a small food item being briefly immersed, cute-cel catalog style, centered square composition, transparent background, no text, no recipe steps, no interface."
+
+For example, a request for nine missing catalog entries requires nine separately usable assets (one per entry for the selected style), not one image containing nine entries or an illustrated recipe. If the host cannot create separate usable assets, explain the limitation and continue with approved fallbacks. Image generation is an intermediate asset task; after it, continue with JSON validation, approved contribution and the actual editable Playground link. Never present a generated mockup as proof of a working link or contribution.
+
+
 Read https://raw.githubusercontent.com/Kumo-HQ/cooking-catalog/main/index.json and relevant ingredients/<id>/metadata.json or techniques/<id>/metadata.json. Match IDs, names, aliases and translations semantically. Keep the recipe label in the user's language. Distinguish missing entries from network failures. Never invent IDs or substitute a different ingredient for artwork.
 
 ## Artwork preferences — ask before final delivery

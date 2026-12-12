@@ -1,0 +1,16 @@
+---
+name: recipe-creator
+description: Create, convert, validate or edit portable Recipe Visualizer JSON and interactive cooking charts from recipes, notes or cooking instructions. Resolve ingredient and technique artwork, including missing catalog entries.
+---
+
+# Recipe Creator
+
+1. Read the user's recipe and preserve its language, quantities, cooking instructions and intent. Ask only for essential ambiguities; label estimated durations.
+2. Read [recipe format](references/recipe-format.md) and model the cooking process as a dependency graph, including parallel preparation where justified.
+3. Read [catalog and artwork](references/catalog.md). Resolve ingredients and techniques against the current Cooking Catalog. Never invent catalog IDs or substitute a different ingredient merely to obtain artwork.
+4. If entries are missing, offer the user a choice of custom generated artwork, their own uploaded image or durable image URL, emoji, no image, or optional public catalog contribution. Batch missing entries rather than interrupting for every item. Default to text-only when the user wants to proceed without choosing. Never block recipe creation on catalog contributions.
+5. For a public contribution, use the catalog-contributor skill if available, only with explicit permission. Keep private artwork private by default. A pending contribution is not an available catalog entry.
+6. Validate using the repository's actual validateRecipe/importRecipe API when available. Otherwise check the format and graph invariants manually and disclose that runtime validation was not performed.
+7. Deliver a complete JSON file or JSON code block and, when supported, a working visualization link using [sharing](references/sharing.md). Do not invent encoded links or claim to have tested a link without doing so.
+
+No MCP server, account, paid service or GitHub write access is required for recipe creation. Use available host capabilities; explain unavailable image generation, file storage or execution rather than pretending to perform them.

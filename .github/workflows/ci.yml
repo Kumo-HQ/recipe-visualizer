@@ -1,53 +1,14 @@
-name: CI/CD
+name: CI
 on:
   push:
-    branches: [main]
+    branches-ignore: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
-  ci:
-    runs-on: ubuntu-latest
-    outputs:
-      artifact_name: ${{ steps.artifact.outputs.name }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm install
-      - run: npm test
-      - run: npm run build -- --base=/recipe-visualizer/
-      - run: test -s dist/library/recipe-visualizer.js
-      - uses: actions/upload-artifact@v4
-        with:
-          name: recipe-visualizer-library-${{ github.run_attempt }}
-          path: dist/library/
-      - id: artifact
-        run: echo "name=github-pages-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        with:
-          name: ${{ steps.artifact.outputs.name }}
-          path: dist
-  cd:
-    needs: ci
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-      pages: write
-      id-token: write
-    concurrency:
-      group: pages
-      cancel-in-progress: true
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/deploy-pages@v4
-        id: deployment
-        with:
-          artifact_name: ${{ needs.ci.outputs.artifact_name }}
+  library:
+    uses: ./.github/workflows/test-library.yml
+  skills:
+    uses: ./.github/workflows/skill-tests.yml

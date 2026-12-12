@@ -10,8 +10,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Recipe Visualizer",
-    "brandColor": "#124d40",
-    "logo": "./public/brand.svg",
-    "composerIcon": "./public/brand.svg"
+    "brandColor": "#28552F",
+    "logo": "./public/brand-tile.svg",
+    "composerIcon": "./public/brand-tile.svg"
   }
 }

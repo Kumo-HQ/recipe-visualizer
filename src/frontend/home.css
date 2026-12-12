@@ -30,4 +30,4 @@
 /* Keep the AI prompt below the interactive example in single-column layouts. */
 .home-hero > .ai-install{margin:0;min-width:0}
 
-.ai-mode{display:flex;gap:6px;flex-wrap:wrap}.ai-mode .rv-button{flex:1;font-size:13px;justify-content:center}.ai-mode .rv-button[aria-pressed=true]{background:var(--accent);color:var(--bg);font-weight:700}:root[data-theme=light] .ai-mode .rv-button[aria-pressed=true]{color:white}#ai-mode-description{font-size:12px;line-height:1.5}
+.ai-mode{display:flex;gap:4px;flex-wrap:wrap;align-self:flex-start;width:fit-content;padding:3px;border:1px solid var(--border);border-radius:9px;background:var(--bg)}.ai-mode .rv-button{flex:0 0 auto;font-size:12px;line-height:1.25;min-height:0;height:auto;padding:6px 10px;border:0;border-radius:6px;justify-content:center;white-space:nowrap}.ai-mode .rv-button[aria-pressed=true]{background:var(--accent);color:var(--bg);font-weight:700}:root[data-theme=light] .ai-mode .rv-button[aria-pressed=true]{color:white}#ai-mode-description{font-size:12px;line-height:1.5}

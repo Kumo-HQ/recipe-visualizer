@@ -7,3 +7,5 @@ Supported runtime query options: view=table|graph|gantt; graphLayout=compact|tim
 Run `node scripts/generate-link.mjs recipe.json view=gantt ganttLayout=lanes` from the skill directory. Requires Node.js 22.18+; no npm install. The script validates before encoding and prints the URL to stdout. A generated URL is not proof of browser rendering.
 
 For explicitly approved pending Cooking Catalog contributions, use `pr=42` (or `pr=42,43`, up to five PRs) as a runtime option. Use actual PR numbers from the Cooking Catalog repository; never guess. Preview artwork is unreviewed and may change or become unavailable. No viewer GitHub account is required.
+
+For newly AI-generated recipes, prefer an **Open in Playground** link using the same `#recipe=` payload or `?src=` source at https://kumo-hq.github.io/recipe-visualizer/playground/. Pass `target=playground` to the link helper (default remains embed for compatibility). Preserve actual `pr` numbers and custom HTTPS image overrides. Private chat attachment URLs are not portable; do not publish them without permission. Playground opens the editable JSON and visualization; use embed for read-only sharing or iframe requests.

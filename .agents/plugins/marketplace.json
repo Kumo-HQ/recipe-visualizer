@@ -1,0 +1,20 @@
+{
+  "name": "kumo-hq-recipe-visualizer",
+  "interface": {
+    "displayName": "Kumo HQ · Recipe Visualizer"
+  },
+  "plugins": [
+    {
+      "name": "recipe-visualizer",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

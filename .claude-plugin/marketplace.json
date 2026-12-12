@@ -1,0 +1,14 @@
+{
+  "name": "kumo-hq-recipe-visualizer",
+  "owner": {
+    "name": "Kumo HQ"
+  },
+  "plugins": [
+    {
+      "name": "recipe-visualizer",
+      "source": "./",
+      "description": "Create portable visual recipes and optionally contribute to the Cooking Catalog.",
+      "version": "0.1.0"
+    }
+  ]
+}

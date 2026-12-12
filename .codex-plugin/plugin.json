@@ -1,0 +1,11 @@
+{
+  "name": "recipe-visualizer",
+  "version": "0.1.0",
+  "description": "Create portable visual recipes and optionally contribute to the Cooking Catalog.",
+  "author": {
+    "name": "Kumo HQ"
+  },
+  "homepage": "https://kumo-hq.github.io/recipe-visualizer/",
+  "repository": "https://github.com/Kumo-HQ/recipe-visualizer",
+  "skills": "./skills/"
+}

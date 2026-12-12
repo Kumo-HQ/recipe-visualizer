@@ -1,10 +1,11 @@
 ---
 name: recipe-embedder
-description: Generate clickable interactive Recipe Visualizer links and iframe embeds from existing recipe JSON or a public HTTPS recipe source. Use when asked to visualize, share, embed or open a recipe, including after creating a recipe.
+description: Generate private interactive HTML, clickable Recipe Visualizer links and iframe embeds from existing recipe JSON or a public HTTPS recipe source. Use when asked to visualize, share, embed or open a recipe, including after creating a recipe.
 ---
 
 # Recipe Embedder
 
+0. Respect the requested delivery format. For private custom artwork and a host capable of HTML files or interactive artifacts (e.g. Codex desktop or Claude desktop when supported), read [local HTML](references/local-html.md) and use the official renderer. Do not assume capabilities from the client name. For embed links follow the steps below. Never publish private assets without approval.
 1. Accept existing recipe JSON or a public HTTPS recipe source. If only cooking instructions are supplied, use recipe-creator first. Do not rewrite valid recipe data to change display settings.
 2. Read [sharing](references/sharing.md). Choose the requested view and layout; default to graph with compact layout. Keep display options in the URL. Preserve verified pending Cooking Catalog PR numbers supplied by recipe-creator/catalog-contributor using `pr=42` or `pr=42,43` (examples only, up to five). Pass the option to the link helper, and never guess a PR number. Preserve custom image URL overrides.
 3. For JSON, run `node scripts/generate-link.mjs recipe.json view=graph` from this skill directory (Node.js 22.18+). Use `-` for stdin. The helper validates the recipe and encodes it locally. No npm install or hosting is required.

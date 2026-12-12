@@ -11,6 +11,6 @@ export function resolveIngredient(i:Ingredient,r:Recipe){
  let image:string|undefined,emoji:string|undefined;
  if(config.source==='catalog'){const path=e?.images?.[config.style];if(path)image=(preview?.root??CATALOG_ROOT)+path;else if(config.fallback==='emoji')emoji=e?.emoji;}
  if(config.source==='emoji')emoji=i.image?.value??e?.emoji;
- if(config.source==='url'&&i.image?.value){try{const u=new URL(i.image.value,document.baseURI);if(['https:','http:'].includes(u.protocol))image=u.href;}catch{}}
+ if(config.source==='url'&&i.image?.value){try{const u=new URL(i.image.value,document.baseURI);if((['https:','http:'].includes(u.protocol)||(u.protocol==='blob:'&&u.origin===location.origin)))image=u.href;}catch{}}
  return {label,image,emoji,category:e?.category,nutrition:i.nutrition??nutritionDefaults[e?.id??i.catalogId??i.id],catalogId:e?.id};
 }

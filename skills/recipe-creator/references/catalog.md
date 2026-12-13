@@ -1,5 +1,9 @@
 # Catalog and artwork
 
+## Sequential artwork execution (mandatory)
+
+Maintain a queue of missing ingredient and technique assets. Generate exactly ONE icon per image-tool call (request one output, not a batch). Do not issue parallel image-generation calls or send the entire missing-assets list to the image model. Use the canonical template populated only with the current subject. Inspect the returned icon, save or record its actual usable file, and mark its status before moving to the next subject. Apply the bounded retry rules to that asset only. If the tool fails, record the actual error when available; never infer that batching caused a rejection or retry an explicit safety refusal. If the host requires another user turn, retain the queue and resume at the next unfinished asset rather than restarting or asking for approval again. Continue independent metadata research, approved draft PR creation and recipe delivery even if artwork remains incomplete. Never claim that sequential generation guarantees tool acceptance.
+
 ## NON-NEGOTIABLE: image tools produce assets, never the recipe visualization
 
 In this workflow "generate customized images", "artwork", "icons", or "both" means generate **individual reusable catalog assets** for the selected ingredient and/or cooking technique IDs. It NEVER means generate a picture of the recipe, a finished dish cover, a recipe card, infographic, graph, table, screenshot, dashboard, UI mockup, nutrition panel, video thumbnail, or simulated Playground. Do not send the full recipe, UI layout, nutrition facts, instructions list, or application screenshot as an image-generation prompt. The actual recipe visualization must be rendered by the Recipe Visualizer engine from validated JSON, not by an image model.

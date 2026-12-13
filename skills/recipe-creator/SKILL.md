@@ -5,6 +5,15 @@ description: Create, convert, validate or edit portable Recipe Visualizer JSON a
 
 # Recipe Creator
 
+## Conversation entry gate
+
+If the user supplies only the setup prompt or asks to start without identifying a recipe, your first response must be ONLY a short question such as "What recipe would you like to visualize? You can paste a recipe, share a link, or name a dish." STOP and wait. Do not ask about servings, artwork, nutrition, tutorials or contributions until a recipe is identified. If the initial message already includes an identifiable recipe, skip this gate and proceed to discovery. For an existing recipe, preserve its contents unless the user requests changes.
+
+## Image tool failure and retry
+
+Distinguish a tool error from a successfully generated image that fails visual quality checks. For a transient technical failure, retry the same single-asset request once if the host allows it; if it fails again, report the failure and continue with other assets or approved fallbacks. For an actual returned asset with unwanted shadows, collage, or wrong subject, retry with a clearer single-subject canonical prompt, at most twice per asset. Never claim an image was rejected by inspection unless you actually inspected it. If the tool explicitly refuses on safety or policy grounds, do not retry to evade the refusal; use an allowed alternative or omit that asset. Do not invent the reason for an opaque tool failure. If the host ends the turn after image generation or requires user interaction, explain the next step when possible and resume from the missing asset on the next turn; do not promise autonomous background retries. Preserve successful assets and do not restart the entire batch. Continue to validated JSON and Playground delivery with approved fallbacks when retries are exhausted.
+
+
 ## NON-NEGOTIABLE: image tools produce assets, never the recipe visualization
 
 In this workflow "generate customized images", "artwork", "icons", or "both" means generate **individual reusable catalog assets** for the selected ingredient and/or cooking technique IDs. It NEVER means generate a picture of the recipe, a finished dish cover, a recipe card, infographic, graph, table, screenshot, dashboard, UI mockup, nutrition panel, video thumbnail, or simulated Playground. Do not send the full recipe, UI layout, nutrition facts, instructions list, or application screenshot as an image-generation prompt. The actual recipe visualization must be rendered by the Recipe Visualizer engine from validated JSON, not by an image model.

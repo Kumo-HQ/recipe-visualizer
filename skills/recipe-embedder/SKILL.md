@@ -34,4 +34,7 @@ For example, a request for nine missing catalog entries requires nine separately
 
 No MCP server, account or paid service is required.
 
-For newly AI-generated recipes, prefer an **Open in Playground** link using the same `#recipe=` payload or `?src=` source at https://kumo-hq.github.io/recipe-visualizer/playground/. Pass `target=playground` to the link helper (default remains embed for compatibility). Preserve actual `pr` numbers and custom HTTPS image overrides. Private chat attachment URLs are not portable; do not publish them without permission. Playground opens the editable JSON and visualization; use embed for read-only sharing or iframe requests.
+When the user selects Playground, deliver an **Open in Playground** link using the same `#recipe=` payload or `?src=` source at https://kumo-hq.github.io/recipe-visualizer/playground/. Pass `target=playground` to the link helper (default remains embed for compatibility). Preserve actual `pr` numbers and custom HTTPS image overrides. Private chat attachment URLs are not portable; do not publish them without permission. Playground opens the editable JSON and visualization; use embed for read-only sharing or iframe requests.
+
+## Delivery choice
+During customization, unless already specified, ask: Would you like an editable Playground link, a read-only interactive Embed link, or both? Respect the selection; both links must encode the same validated recipe and preserve identical verified PR references, artwork overrides and relevant view settings. If the user delegates the choice, default to Playground. Do not ask again at delivery.

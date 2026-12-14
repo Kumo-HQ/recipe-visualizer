@@ -13,6 +13,8 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm test
+      - run: npm run build:package
+      - run: npm pack ./dist-package --dry-run
       - run: npm run build -- --base=/recipe-visualizer/
       - run: test -s dist/library/recipe-visualizer.js
       - uses: actions/upload-artifact@v4

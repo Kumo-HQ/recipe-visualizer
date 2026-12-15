@@ -1,19 +1,105 @@
-# Private interactive HTML
+# Private interactive HTML — npm-first
 
-Recommended for AI chat users, long recipes and private artwork. Check actual file/artifact creation and JavaScript module capabilities. Do not assume all desktop clients support this.
+Recommended for AI chat users, long recipes and private artwork. Create and return a real downloadable HTML file (or interactive artifact using the same engine) with the complete validated recipe JSON embedded. Check actual host file creation and JavaScript module capabilities. No plugin, npm installation, account or private API endpoint is required for CDN delivery.
 
-Create an HTML file using a verified published npm package via a pinned CDN URL when available, otherwise the official hosted ES module, not a hand-drawn chart. Keep the original recipe JSON unchanged. For approved local PNG, JPEG or WebP artwork, read bytes and encode as a data URL, then create a Blob URL at runtime and assign it to the corresponding ingredient or action image override on a cloned recipe. The library supports HTTPS/HTTP overrides; blob overrides require a renderer version that supports blob URLs. If unavailable, explain the limitation. Do not put local artwork into the public embed URL.
+## Official renderer and version
 
-Use a local HTML file or artifact with script execution and module imports. Internet access is needed for the hosted module and catalog unless assets and library are bundled locally. Verify the rendered result when possible. Never claim offline support or successful rendering without testing. If sandbox restrictions prevent module loading, provide a local file with instructions or offer an embed link using approved public artwork/emoji. Keep private assets private.
+Use `@kumo-hq/recipe-visualizer` from npm, version **0.1.3 or later** (0.1.3 includes the technique-artwork fix). Check the current stable version at https://registry.npmjs.org/@kumo-hq%2frecipe-visualizer/latest or with `npm view @kumo-hq/recipe-visualizer version`. Pin the exact verified version. If a newer release cannot be verified, use the known published 0.1.3 release. Import `recipe-visualizer.js` via jsDelivr, then unpkg at the SAME pinned version if needed. Do not silently downgrade, use an unrelated library, or recreate the graph/table by hand. If neither CDN works, an actual locally installed/bundled copy of the same release is an alternative when supported; otherwise disclose the limitation and offer the downloadable HTML for a normal browser or another selected format. Only use the GitHub Pages renderer as an explicitly labeled alternative, not as the normal npm-powered delivery.
 
-Example module:
-```js
-import {prepareCatalog,createRecipeController,viewSwitcher,displaySettings,iconSwitcher,servingControl,mountRecipeView} from 'https://kumo-hq.github.io/recipe-visualizer/library/recipe-visualizer.js';
-const recipe = structuredClone(originalRecipe);
-// For each approved local raster asset, use a Blob URL on the runtime clone.
-await prepareCatalog(recipe); // pass verified PR IDs as the second argument if needed
-const controller = createRecipeController(recipe,{view:'graph'});
-toolbar.append(viewSwitcher(controller).element,displaySettings(controller).element,iconSwitcher(controller).element,servingControl(controller).element);
-mountRecipeView(visual,controller);
+## Catalog artwork and controls
+
+- The public catalog at https://github.com/Kumo-HQ/cooking-catalog is the package default. No custom catalog setup is needed.
+- Use verified ingredient IDs (set `catalogId` for recipe-local aliases) and **`actions[].techniques`** with the actual technique IDs. A step label or step ID alone does not resolve artwork. Use the user's iconMode and selected style. Do not set catalog artwork to emoji or none unless requested; emoji can be the image fallback.
+- `mountRecipeView` automatically loads the public catalog. It also handles view updates and interactions. For pending public catalog contributions, call `prepareCatalog(recipe, "42,43")` with the actual verified PR numbers before mounting (numbers here are examples only). Report warnings. For direct low-level APIs, load catalog data when needed with `loadPublicCatalog(recipe)`.
+- Use the official controller, viewSwitcher, displaySettings, iconSwitcher and servingControl rather than manually drawing a static table. The serving control automatically hides for generic recipes. Include host layout CSS for readable cells and scrolling.
+
+## Complete working HTML example
+
+Use this template as the baseline; replace the sample recipe with the user's full validated JSON and preserve preferences, nutrition, tutorial references and image overrides. The sample intentionally has both an ingredient icon and a technique icon. Escape literal less-than characters in serialized JSON as `\\u003c` before embedding it in the JSON script element. Never interpolate untrusted HTML; use textContent for labels.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe Visualizer</title>
+<style>
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #28552f; background: #f1f5e9; }
+main { max-width: 1100px; margin: auto; padding: 20px; }
+#toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+#visual { overflow: auto; min-height: 240px; background: white; padding: 12px; border-radius: 12px; }
+.recipe-table { border-collapse: collapse; width: 100%; }
+.recipe-table th, .recipe-table td { padding: 10px; text-align: center; min-width: 72px; }
+#visual svg { display: block; max-width: 100%; margin: auto; }
+button { font: inherit; }
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">Recipe Visualizer</h1>
+<div id="toolbar"></div>
+<div id="visual" aria-busy="true">Loading recipe…</div>
+<p id="status" role="status"></p>
+</main>
+<script id="recipe-data" type="application/json">
+{
+  "schemaVersion": "1.0",
+  "title": "Boiled egg",
+  "iconMode": "all",
+  "servings": {"mode":"adjustable","base":1},
+  "ingredientImages": {"source":"catalog","style":"cute-cel","fallback":"emoji"},
+  "ingredients": [
+    {"id":"egg","catalogId":"egg","label":"Egg","quantity":{"amount":1,"unit":"egg"}}
+  ],
+  "actions": [
+    {"id":"cook","label":"Boil the egg","duration":10,"after":[],"uses":["egg"],
+      "techniques":["boil"],"image":{"source":"catalog","style":"cute-cel","fallback":"emoji"}}
+  ],
+  "final":"cook"
+}
+</script>
+<script type="module">
+const version = "0.1.3"; // Replace with a verified newer stable release if available.
+const catalogPRs = ""; // Set only to verified pending PR numbers, comma-separated.
+const path = "@kumo-hq/recipe-visualizer@" + version + "/recipe-visualizer.js";
+const visual = document.getElementById("visual");
+const status = document.getElementById("status");
+try {
+  let library, source;
+  try {
+    library = await import("https://cdn.jsdelivr.net/npm/" + path);
+    source = "jsDelivr";
+  } catch {
+    library = await import("https://unpkg.com/" + path);
+    source = "unpkg";
+  }
+  const recipe = library.validateRecipe(JSON.parse(document.getElementById("recipe-data").textContent));
+  document.getElementById("title").textContent = recipe.title;
+  const warnings = catalogPRs ? await library.prepareCatalog(recipe, catalogPRs) : [];
+  const controller = library.createRecipeController(recipe, {view:"table"});
+  document.getElementById("toolbar").append(
+    library.viewSwitcher(controller).element,
+    library.displaySettings(controller).element,
+    library.iconSwitcher(controller).element,
+    library.servingControl(controller).element
+  );
+  library.mountRecipeView(visual, controller);
+  status.textContent = "Loaded npm v" + version + " via " + source +
+    (warnings.length ? " · " + warnings.join("; ") : "");
+} catch (error) {
+  visual.textContent = "Unable to load or render the recipe. Open the HTML in a browser with internet access.";
+  status.textContent = String(error);
+} finally {
+  visual.setAttribute("aria-busy", "false");
+}
+</script>
+</body>
+</html>
 ```
-Escape embedded JSON safely (replace literal less-than characters with Unicode escapes); never interpolate untrusted HTML. Use textContent for labels. Revoke Blob URLs when the visualization is disposed. Include required artwork attribution.
+
+## Private artwork and verification
+
+Keep the original recipe JSON unchanged. For approved local PNG, JPEG or WebP artwork, read actual bytes and encode as a data URL, then create a Blob URL at runtime and assign it as an image override on a runtime clone. Revoke Blob URLs when the visualization is disposed. Do not upload private files or put their data in a public embed URL. Include required artwork attribution.
+
+When browser execution is available, open the actual generated HTML and wait for the catalog artwork to load; verify that both selected kinds of images render (not only that elements or URLs exist), that Table/Graph/Gantt and relevant layout controls work, and that adjustable serving controls update the quantities. Check the loaded package version and any console/network errors. If ingredient icons load but step images don't, check `actions[].techniques`, `iconMode`, action image source/style and the package version first. Never mistake emojis, mockups or a successful HTTP request alone for proof of rendered catalog art. Report any unverified or unavailable artwork and host restrictions honestly. The CDN and live catalog require internet access; do not claim offline support unless the library and necessary assets are bundled and tested.

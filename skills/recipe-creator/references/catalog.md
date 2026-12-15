@@ -25,10 +25,15 @@ Illustrative single-asset prompts (adapt to the actual catalog templates):
 - Ingredient: "One isolated dried astragalus root ingredient icon, showing a few recognizable root slices as one centered subject, cute-cel catalog style, bold black outlines, internal cel shading only, no external shadows, transparent background, square composition, no text, no other ingredients, no recipe or UI."
 - Technique: "One isolated cooking technique icon depicting blanching, a pot of boiling water with a small food item being briefly immersed, cute-cel catalog style, centered square composition, transparent background, no text, no recipe steps, no interface."
 
-For example, a request for nine missing catalog entries requires nine separately usable assets (one per entry for the selected style), not one image containing nine entries or an illustrated recipe. If the host cannot create separate usable assets, explain the limitation and continue with approved fallbacks. Image generation is an intermediate asset task; after it, continue with JSON validation, approved contribution and the actual editable Playground link. Never present a generated mockup as proof of a working link or contribution.
+For example, a request for nine missing catalog entries requires nine separately usable assets (one per entry for the selected style), not one image containing nine entries or an illustrated recipe. If the host cannot create separate usable assets, explain the limitation and continue with approved fallbacks. Image generation is an intermediate asset task; after it, continue with JSON validation, approved contribution and the actual selected interactive output. Never present a generated mockup as proof of a working link or contribution.
 
 
 Read https://raw.githubusercontent.com/Kumo-HQ/cooking-catalog/main/index.json and relevant ingredients/<id>/metadata.json or techniques/<id>/metadata.json. Match IDs, names, aliases and translations semantically. Keep the recipe label in the user's language. Distinguish missing entries from network failures. Never invent IDs or substitute a different ingredient for artwork.
+
+
+## Catalog artwork in npm-powered HTML
+
+The npm renderer automatically reads the public [Cooking Catalog](https://github.com/Kumo-HQ/cooking-catalog); no token, plugin, custom catalog endpoint or separate catalog download is required. Resolve actual IDs against the current catalog during recipe creation. For ingredients use `ingredients[].catalogId` when a recipe-local ID differs from its catalog ID; for cooking steps populate `actions[].techniques` with verified technique IDs (e.g. `["boil"]`, not the step's ID or label). Set `iconMode: "all"` when both kinds of icons are wanted. Use `ingredientImages: { "source": "catalog", "style": "cute-cel", "fallback": "emoji" }` and each action's `image: { "source": "catalog", "style": "cute-cel", "fallback": "emoji" }` for the default style, or use the user's selected catalog style consistently. Do not override catalog icons with emojis unless requested or needed as a fallback. Mount with `mountRecipeView`, which loads catalog metadata automatically; version 0.1.3+ also resolves step icons without waiting for metadata. Check both ingredient and technique artwork in the actual rendered view, not just the JSON or a screenshot mockup. Preserve verified pending contributor PR numbers via `prepareCatalog(recipe, prNumbers)` before mounting when relevant.
 
 ## Artwork preferences — ask before final delivery
 
@@ -38,7 +43,7 @@ Resolve existing catalog artwork first for the requested placements. Identify mi
 
 Ask separately whether the user wants to contribute missing artwork to the public Cooking Catalog; only use authenticated contribution tools after explicit approval. On success preserve actual PR numbers in the Playground link. Otherwise use browser-accessible custom image overrides where possible. Private generated attachments are not automatically accessible to the website; offer private interactive HTML when supported, or explain the limitation and offer approved online equivalents, emoji or text. Do not publish private files merely to obtain a URL.
 
-Before delivery, summarize which artwork is included and which is unavailable. Prefer an editable Open in Playground link for new recipes, with image overrides and verified PR references intact. Ask about a preferred visualization view only if it matters; the user can switch views in Playground.
+Before delivery, summarize which artwork is included and which is unavailable. Prefer npm-powered HTML for new recipes unless the user selects another format, with image overrides and verified PR references intact. Ask about a preferred visualization view only if it matters; the user can switch views in Playground.
 
 ## Missing artwork workflow
 

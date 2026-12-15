@@ -1,5 +1,5 @@
 import {prepareCatalog} from './catalog-preview';
-import {createRecipeController,viewSwitcher,displaySettings,iconSwitcher,servingControl,mountRecipeView} from './library';
+import {createRecipeController,viewSwitcher,displaySettings,iconSwitcher,servingControl,mountRecipeView} from './library-entry';
 import {loadRecipeUrl,decodeRecipe} from './embed-source';
 import type {IconMode} from './schema';
 import type {RecipeView} from './recipe-controller';

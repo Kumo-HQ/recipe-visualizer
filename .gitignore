@@ -3,3 +3,4 @@ dist/
 coverage/
 
 public/library/
+dist-package/

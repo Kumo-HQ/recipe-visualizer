@@ -11,8 +11,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
+      - run: npm ci
       - run: npm test
+      - run: node --test scripts/release-version-check.mjs
       - run: npm run build:package
       - run: npm pack ./dist-package --dry-run
       - run: npm run build -- --base=/recipe-visualizer/

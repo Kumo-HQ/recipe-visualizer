@@ -1,0 +1,97 @@
+name: Publish npm
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - '!src/frontend/**'
+      - '!src/playground.ts'
+      - '!src/embed.ts'
+      - '!src/embed.css'
+      - '!src/example.ts'
+      - '!src/collection.ts'
+      - 'tests/**'
+      - 'scripts/stage-package.mjs'
+      - 'scripts/release-version*.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'package-release.json'
+      - 'tsconfig*.json'
+      - 'vite.library.config.ts'
+      - 'vitest.config.*'
+      - '.npmrc'
+      - 'README.md'
+      - '.github/workflows/publish-npm.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recipe-visualizer-npm
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+      - run: node --test scripts/release-version-check.mjs
+      - run: npm run build:package
+      - run: npm pack ./dist-package --dry-run
+      - name: Verify package entry points
+        run: |
+          test -s dist-package/recipe-visualizer.js
+          test -s dist-package/types/library.d.ts
+          test -f dist-package/recipe-visualizer.css
+          node --input-type=module -e "import {compute, mountRecipeView} from './dist-package/recipe-visualizer.js'; if (typeof compute !== 'function' || typeof mountRecipeView !== 'function') process.exit(1)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package-${{ github.run_id }}
+          path: dist-package/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  publish:
+    if: github.ref == 'refs/heads/main' && vars.NPM_PUBLISH_ENABLED == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package-${{ github.run_id }}
+          path: dist-package/
+      - name: Prepare next patch
+        id: version
+        run: node scripts/release-version.mjs
+      - name: Publish with npm trusted publishing
+        if: steps.version.outputs.publish == 'true'
+        run: npm publish ./dist-package --access public
+      - name: Report published version
+        if: steps.version.outputs.publish == 'true'
+        run: echo "Published @kumo-hq/recipe-visualizer@${{ steps.version.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"

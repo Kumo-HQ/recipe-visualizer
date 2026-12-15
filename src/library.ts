@@ -31,4 +31,4 @@ export {displaySettings,ganttLayoutControl} from './recipe-controller';
 
 export {graphLayoutControl} from './recipe-controller';export type {GraphLayout} from './recipe-controller';
 
-export {prepareCatalog,parseCatalogPRs} from './catalog-preview';
+export {prepareCatalog,parseCatalogPRs,loadPublicCatalog} from './catalog-preview';

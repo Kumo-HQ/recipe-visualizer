@@ -13,3 +13,7 @@ Framework-independent recipe visualization from semantic JSON. Initial targets: 
 
 ## Status
 Initial development; recipe examples are illustrative until verified.
+
+## Public cooking catalog
+
+The default npm renderer automatically loads the public [cooking-catalog](https://github.com/Kumo-HQ/cooking-catalog) index when mounted. Catalog artwork uses jsDelivr first and retries raw GitHub on failure; if both fail, ingredient artwork falls back to an emoji (unless disabled). Built-in ingredient metadata remains available offline. No catalog URL or credentials are required from consumers. For low-level rendering APIs, call `await loadPublicCatalog(recipe)` before rendering to refresh catalog entries. Custom URL artwork is not rewritten.

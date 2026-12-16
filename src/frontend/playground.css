@@ -65,3 +65,15 @@
 .pg-display-fields{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .pg-display-fields label{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
 .pg-display-fields input:not([type=checkbox]){width:120px;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:8px;border-radius:8px}
+
+/* Document navigation is separate from each document's editing mode. */
+#display-form{flex-direction:column;gap:12px;min-height:0}
+#display-form [hidden]{display:none!important}
+#display-form select{width:100%;max-width:100%;font:inherit;font-size:14px}
+.pg-editor-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:10px;border-top:1px solid var(--border);min-width:0}
+#editor-filename{font:12px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
+.pg-editor-switch{display:inline-flex;align-items:center;flex-shrink:0;gap:2px;padding:3px;background:var(--bg);border:1px solid var(--border);border-radius:9px}
+.pg-editor-switch button{min-width:58px;border:1px solid transparent;background:transparent;color:var(--muted);padding:6px 12px;line-height:1.4;border-radius:6px;font-size:12px;font-weight:600}
+.pg-editor-switch button[aria-pressed=true]{background:var(--surface);border-color:var(--border);color:var(--text);box-shadow:0 1px 3px #0001}
+.pg-editor-switch button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:480px){.pg-editor-footer{gap:6px}.pg-editor-switch button{min-width:52px;padding:6px 10px}}

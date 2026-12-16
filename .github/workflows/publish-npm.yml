@@ -7,7 +7,6 @@ on:
       - '!src/frontend/**'
       - '!src/playground.ts'
       - '!src/embed.ts'
-      - '!src/embed.css'
       - '!src/example.ts'
       - '!src/collection.ts'
       - 'tests/**'

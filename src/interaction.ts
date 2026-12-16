@@ -27,7 +27,7 @@ export function bindInteraction(root:Element,interaction:Interaction,options:Int
  const tableCell=node.tagName.toLowerCase()==='td'||node.tagName.toLowerCase()==='th';
  if(tableCell){style.opacity='1';style.boxShadow=s&&exact?'inset 0 0 0 3px var(--rv-table-highlight,#2563eb)':s&&match?'inset 0 0 0 2px var(--rv-table-highlight,#2563eb)':'';style.filter=s&&!match?'saturate(.45)':'';}else style.opacity=match?'1':String(dimOpacity);
  style.transition=reduced?'none':'opacity '+transitionMs+'ms, transform '+transitionMs+'ms';
- if(nodes.includes(node)){style.transformBox='fill-box';style.transformOrigin='center';style.transform=!tableCell&&s&&match?'scale('+highlightScale+')':'';node.setAttribute('aria-pressed',String(interaction.pinned!==null&&node.getAttribute('data-recipe-kind')===interaction.pinned.kind&&node.getAttribute('data-recipe-id')===interaction.pinned.id));}
+ if(nodes.includes(node)){if(highlightScale!==1&&!tableCell){style.transformBox='fill-box';style.transformOrigin='center';style.transform=s&&match?'scale('+highlightScale+')':'';}else style.transform='';node.setAttribute('aria-pressed',String(interaction.pinned!==null&&node.getAttribute('data-recipe-kind')===interaction.pinned.kind&&node.getAttribute('data-recipe-id')===interaction.pinned.id));}
  else style.strokeWidth=s&&match?'2.5':ingredientEdge?'1':'1.8';
  }
  });
@@ -36,11 +36,13 @@ export function bindInteraction(root:Element,interaction:Interaction,options:Int
  const hover=mode==='hover'||mode==='hover-pin',click=mode==='click'||mode==='hover-pin';
  function over(event:Event){const e=event as PointerEvent;if(!hover||e.pointerType==='touch')return;const node=locate(e.target);if(node&&node!==locate(e.relatedTarget))interaction.preview(read(node));}
  function out(event:Event){const e=event as PointerEvent;if(!hover||e.pointerType==='touch')return;const node=locate(e.target);if(node&&node!==locate(e.relatedTarget))interaction.preview(null);}
- function activate(event:Event){const node=locate(event.target);if(node&&click)interaction.toggle(read(node));}
- function key(event:Event){const e=event as KeyboardEvent;if(e.key==='Escape')interaction.select(null);else if((e.key==='Enter'||e.key===' ')&&locate(e.target)&&mode!=='none'){e.preventDefault();if(click)activate(e);else interaction.preview(read(locate(e.target)!));}}
- function focus(event:Event){const node=locate(event.target);if(hover&&node)interaction.preview(read(node));}
+ function activate(event:Event){const node=locate(event.target);if(node&&click){if(touchInput)interaction.preview(null);interaction.toggle(read(node));}}
+ function key(event:Event){touchInput=false;const e=event as KeyboardEvent;if(e.key==='Escape')interaction.select(null);else if((e.key==='Enter'||e.key===' ')&&locate(e.target)&&mode!=='none'){e.preventDefault();if(click)activate(e);else interaction.preview(read(locate(e.target)!));}}
+ let touchInput=false;
+ function pointerDown(event:Event){touchInput=(event as PointerEvent).pointerType==='touch';if(touchInput)interaction.preview(null);}
+ function focus(event:Event){const node=locate(event.target);if(hover&&node&&(!touchInput||node.matches(':focus-visible')))interaction.preview(read(node));}
  function blur(event:Event){if(hover&&locate(event.target))interaction.preview(null);}
- root.addEventListener('pointerover',over);root.addEventListener('pointerout',out);root.addEventListener('click',activate);root.addEventListener('keydown',key);root.addEventListener('focusin',focus);root.addEventListener('focusout',blur);
+ root.addEventListener('pointerdown',pointerDown);root.addEventListener('pointerover',over);root.addEventListener('pointerout',out);root.addEventListener('click',activate);root.addEventListener('keydown',key);root.addEventListener('focusin',focus);root.addEventListener('focusout',blur);
  if(mode==='none')for(const node of nodes){node.removeAttribute('tabindex');node.removeAttribute('role');node.removeAttribute('aria-pressed');(node as HTMLElement|SVGElement).style.cursor='default';}
- return ()=>{unsubscribe();root.removeEventListener('pointerover',over);root.removeEventListener('pointerout',out);root.removeEventListener('click',activate);root.removeEventListener('keydown',key);root.removeEventListener('focusin',focus);root.removeEventListener('focusout',blur);};
+ return ()=>{unsubscribe();root.removeEventListener('pointerdown',pointerDown);root.removeEventListener('pointerover',over);root.removeEventListener('pointerout',out);root.removeEventListener('click',activate);root.removeEventListener('keydown',key);root.removeEventListener('focusin',focus);root.removeEventListener('focusout',blur);};
 }

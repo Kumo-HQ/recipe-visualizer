@@ -7,20 +7,78 @@ import {markNode,bindInteraction,createInteraction} from './interaction';
 import type {Interaction,InteractionOptions} from './interaction';
 import {mountDetails} from './responsive-graph';
 export type GanttLayout='inline'|'overview'|'lanes';
+
+const CHIP_HEIGHT=34,CHIP_GAP=4;
+export function packGanttChips(width:number,widths:number[]){
+ let x=0,y=0;
+ const chips=widths.map(value=>{
+  const w=Math.min(width,Math.max(70,value));
+  if(x>0&&x+w>width){x=0;y+=CHIP_HEIGHT+CHIP_GAP;}
+  const chip={x,y,w,h:CHIP_HEIGHT};x+=w+CHIP_GAP;return chip;
+ });
+ return {chips,height:chips.length?y+CHIP_HEIGHT:0};
+}
+// Approximate SVG text width conservatively, including CJK labels.
+const textWidth=(s:string)=>Array.from(s).reduce((w,c)=>w+(/[\u0000-\u00ff]/.test(c)?7:12),0);
+function fitText(s:string,max:number){if(textWidth(s)<=max)return s;let value='';for(const c of s){if(textWidth(value+c+'…')>max)break;value+=c;}return value+'…';}
+
 export function mountGantt(host:HTMLElement,m:ComputedRecipe,layout:GanttLayout='inline',interaction:Interaction=createInteraction(),options:InteractionOptions={}){
- const theme=resolveTheme(m.recipe),actions=[...m.actions].sort((a,b)=>a.start-b.start||m.actions.indexOf(a)-m.actions.indexOf(b)),ingredients=m.scaledIngredients.filter(i=>m.ingredientOrder.includes(i.id)),total=Math.max(0,...actions.map(a=>a.end)),step=Math.max(1,Math.ceil(total/10)),scale=Math.max(5,Math.min(36,650/Math.max(total,1))),left=220,w=Math.max(420,total*scale+36),row=68,lanes=layout==='lanes'?ingredients.length:0,top=36,h=top+(lanes+actions.length)*row;
- const root=document.createElement('div');root.style.cssText='overflow:auto;max-width:100%;position:relative';host.replaceChildren(root);
- const ingredient=(i:typeof ingredients[number])=>{const d=resolveIngredient(i,m.recipe),el=document.createElement('span');el.style.cssText='display:inline-flex;align-items:center;box-sizing:border-box;height:42px;flex-shrink:0;gap:7px;padding:6px 8px;border:1px solid '+theme.border+';border-radius:6px;background:'+theme.ingredient+';color:'+theme.text+';font-size:12px';if(iconsEnabled(m.recipe,'ingredient')){if(d.image){const img=document.createElement('img');img.alt='';img.style.cssText='width:28px;height:28px;min-width:28px;min-height:28px;max-width:28px;max-height:28px;flex:0 0 28px;object-fit:contain';el.append(img);setArtworkSource(img,d.image,()=>{if(d.fallbackEmoji)img.replaceWith(document.createTextNode(d.fallbackEmoji));else img.remove();});}else if(d.emoji)el.append(d.emoji);}const name=document.createElement('span');name.textContent=d.label;name.style.whiteSpace='nowrap';el.append(name);const quantity=formatQuantity(i.quantity);if(quantity){const amount=document.createElement('span');amount.textContent=quantity;amount.style.cssText='border-left:1px solid '+theme.border+';padding-left:7px;margin-left:2px;white-space:nowrap';el.append(amount);}markNode(el,'ingredient',i.id,[i.id],d.label);return el;};
+ const theme=resolveTheme(m.recipe),actions=[...m.actions].sort((a,b)=>a.start-b.start||m.actions.indexOf(a)-m.actions.indexOf(b)),ingredients=m.scaledIngredients.filter(i=>m.ingredientOrder.includes(i.id));
+ const compact=(host.clientWidth||host.ownerDocument.defaultView?.innerWidth||800)<600;
+ const total=Math.max(0,...actions.map(a=>a.end)),step=Math.max(1,Math.ceil(total/10)),scale=Math.max(5,Math.min(compact?18:36,(compact?360:650)/Math.max(total,1))),left=compact?190:220,w=Math.max(compact?300:420,total*scale+36),top=36,laneHeight=52,lanes=layout==='lanes'?ingredients.length:0;
+ const showIngredients=iconsEnabled(m.recipe,'ingredient'),showActions=iconsEnabled(m.recipe,'action');
+ const resolved=new Map(ingredients.map(i=>[i.id,{...resolveIngredient(i,m.recipe),quantity:formatQuantity(i.quantity)}]));
+ const chipWidth=(i:typeof ingredients[number])=>{const d=resolved.get(i.id)!;return Math.max(textWidth(d.label),textWidth(d.quantity))+16+(showIngredients&&(d.image||d.emoji)?22:0);};
+ let cursor=top+lanes*laneHeight;
+ const rows=actions.map(a=>{
+  const items=layout==='inline'?ingredients.filter(i=>a.direct.includes(i.id)):[];
+  const packed=packGanttChips(left-12,items.map(chipWidth));
+  const row={top:cursor,center:cursor+25,height:Math.max(56,48+packed.height+6),items,packed};cursor+=row.height;return row;
+ });
+ const h=cursor,chartWidth=left+w;
+ const root=document.createElement('div');root.className='rv-gantt';root.style.cssText='overflow:auto;max-width:100%;position:relative';host.replaceChildren(root);
+ const ingredient=(i:typeof ingredients[number])=>{const d=resolved.get(i.id)!,el=document.createElement('span');el.style.cssText='display:inline-flex;align-items:center;box-sizing:border-box;min-height:42px;max-width:100%;gap:7px;padding:6px 8px;border:1px solid '+theme.border+';border-radius:6px;background:'+theme.ingredient+';color:'+theme.text+';font-size:12px';if(showIngredients){if(d.image){const img=document.createElement('img');img.alt='';img.style.cssText='width:28px;height:28px;flex:0 0 28px;object-fit:contain';el.append(img);setArtworkSource(img,d.image,()=>{if(d.fallbackEmoji)img.replaceWith(document.createTextNode(d.fallbackEmoji));else img.remove();});}else if(d.emoji)el.append(d.emoji);}const name=document.createElement('span');name.textContent=d.label;name.style.overflowWrap='anywhere';el.append(name);if(d.quantity){const amount=document.createElement('span');amount.textContent=d.quantity;amount.style.cssText='border-left:1px solid '+theme.border+';padding-left:7px;margin-left:2px;white-space:nowrap';el.append(amount);}markNode(el,'ingredient',i.id,[i.id],d.label);return el;};
  if(layout==='overview'){const cards=document.createElement('div');cards.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px';ingredients.forEach(i=>cards.append(ingredient(i)));root.append(cards);}
- const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('width',String(left+w));svg.setAttribute('height',String(h));svg.setAttribute('viewBox','0 0 '+(left+w)+' '+h);root.append(svg);
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('width',String(chartWidth));svg.setAttribute('height',String(h));svg.setAttribute('viewBox','0 0 '+chartWidth+' '+h);
+ // Native width keeps labels legible on phones. The host scrolls horizontally instead of shrinking the chart.
+ svg.style.cssText='display:block;width:100%;min-width:'+chartWidth+'px;height:auto;max-width:none;flex-shrink:0';root.append(svg);
  function shape<K extends keyof SVGElementTagNameMap>(tag:K,attrs:Record<string,string|number>,parent:SVGElement=svg){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));parent.append(e);return e;}
- function label(x:number,y:number,value:string,parent:SVGElement=svg){const t=shape('text',{x,y,fill:'currentColor','font-size':12},parent);t.textContent=value;return t;}
- const x=(t:number)=>left+12+t*scale,y=(i:number)=>top+(lanes+i)*row+row/2;
+ function label(x:number,y:number,value:string,parent:SVGElement=svg,fill='currentColor',size=12){const t=shape('text',{x,y,fill,'font-size':size},parent);t.textContent=value;return t;}
+ function title(parent:SVGElement,value:string){shape('title',{},parent).textContent=value;}
+ function artwork(parent:SVGElement,x:number,y:number,size:number,url?:string,emoji?:string,fallback?:string){
+  const showEmoji=(value:string)=>label(x+1,y+size-2,value,parent,'currentColor',size-2);
+  if(url){const img=shape('image',{x,y,width:size,height:size,preserveAspectRatio:'xMidYMid meet'},parent);setArtworkSource(img,url,()=>{img.remove();if(fallback&&parent.isConnected)showEmoji(fallback);});}
+  else if(emoji)showEmoji(emoji);
+ }
+ function cardAt(i:typeof ingredients[number],xx:number,yy:number,ww:number,hh:number){
+  const d=resolved.get(i.id)!,g=shape('g',{'data-gantt-chip':'true'});markNode(g,'ingredient',i.id,[i.id],d.label+(d.quantity?' '+d.quantity:''));title(g,d.label+(d.quantity?' · '+d.quantity:''));
+  shape('rect',{x:xx,y:yy,width:ww,height:hh,rx:5,fill:theme.ingredient,stroke:theme.border},g);
+  const hasArt=showIngredients&&!!(d.image||d.emoji),size=hh===CHIP_HEIGHT?18:26;
+  if(hasArt)artwork(g,xx+5,yy+(hh-size)/2,size,d.image,d.emoji,d.fallbackEmoji);
+  const tx=xx+7+(hasArt?size+5:0),available=xx+ww-tx-6;
+  label(tx,yy+(d.quantity?14:hh/2+4),fitText(d.label,available),g,theme.text,11);
+  if(d.quantity)label(tx,yy+hh-6,fitText(d.quantity,available),g,theme.text,11);
+ }
+ const x=(t:number)=>left+12+t*scale,y=(i:number)=>rows[i].center;
  for(let t=0;t<=total;t+=step){shape('line',{x1:x(t),x2:x(t),y1:top-8,y2:h,stroke:'currentColor',opacity:.12});label(x(t),20,t+'m');}
- for(let i=0;i<lanes+actions.length;i++)shape('line',{x1:0,x2:left+w,y1:top+i*row,y2:top+i*row,stroke:'currentColor',opacity:.12});
- function cardAt(i:typeof ingredients[number],yy:number,xx=4,ww=left-12){const fo=shape('foreignObject',{x:xx,y:yy,width:ww,height:42});const wrapper=document.createElement('div');wrapper.style.cssText='display:flex;align-items:center;height:42px;width:100%;margin:0;padding:0;box-sizing:border-box';const el=ingredient(i);el.style.setProperty('height','42px','important');el.style.setProperty('min-height','42px','important');el.style.setProperty('max-height','42px','important');el.style.setProperty('display','flex','important');el.style.flex='0 0 auto';el.style.lineHeight='16px';wrapper.append(el);fo.append(wrapper);}
- if(layout==='lanes')ingredients.forEach((i,j)=>{const yy=top+j*row+row/2;cardAt(i,yy-21);actions.forEach((a,k)=>{if(!a.direct.includes(i.id))return;const p=shape('path',{d:'M'+x(a.start)+' '+yy+' V'+y(k),stroke:theme.palette[k%theme.palette.length],fill:'none','stroke-dasharray':'4 3'});p.setAttribute('data-recipe-edge',a.id);p.setAttribute('data-recipe-ingredients',JSON.stringify([i.id]));shape('circle',{cx:x(a.start),cy:yy,r:5,fill:theme.palette[k%theme.palette.length]});});});
+ for(let i=0;i<lanes;i++)shape('line',{x1:0,x2:chartWidth,y1:top+i*laneHeight,y2:top+i*laneHeight,stroke:'currentColor',opacity:.12});
+ for(const row of rows)shape('line',{x1:0,x2:chartWidth,y1:row.top,y2:row.top,stroke:'currentColor',opacity:.12});
+ if(layout==='lanes')ingredients.forEach((i,j)=>{const yy=top+j*laneHeight+laneHeight/2;cardAt(i,4,yy-21,left-12,42);actions.forEach((a,k)=>{if(!a.direct.includes(i.id))return;const p=shape('path',{d:'M'+x(a.start)+' '+yy+' V'+y(k),stroke:theme.palette[k%theme.palette.length],fill:'none','stroke-dasharray':'4 3'});p.setAttribute('data-recipe-edge',a.id);p.setAttribute('data-recipe-ingredients',JSON.stringify([i.id]));shape('circle',{cx:x(a.start),cy:yy,r:5,fill:theme.palette[k%theme.palette.length]});});});
  actions.forEach((a,i)=>a.after.forEach(id=>{const j=actions.findIndex(p=>p.id===id);if(j<0)return;const p=shape('path',{d:'M'+x(actions[j].end)+' '+y(j)+' H'+(x(a.start)-5)+' V'+y(i)+' H'+x(a.start),stroke:theme.palette[j%theme.palette.length],fill:'none','stroke-width':1.5});p.setAttribute('data-recipe-edge',a.id);p.setAttribute('data-recipe-from',id);p.setAttribute('data-recipe-ingredients',JSON.stringify(actions[j].ingredients));}));
- actions.forEach((a,i)=>{const g=shape('g',{});markNode(g,'action',a.id,a.ingredients,a.label);const artX=iconsEnabled(m.recipe,'action')?42:5;label(artX,y(i)-14,a.label.length>25?a.label.slice(0,24)+'…':a.label,g);if(iconsEnabled(m.recipe,'action')){const fo=shape('foreignObject',{x:4,y:y(i)-30,width:34,height:34},g);const art=document.createElement('div');art.style.cssText='display:flex;align-items:center;gap:2px;width:34px;height:34px';fo.append(art);void resolveStepArt(a).then(items=>{if(!root.isConnected)return;for(const item of items.slice(0,2)){if(item.url){const img=document.createElement('img');img.alt=item.label;img.style.cssText='width:'+ (items.length>1?16:32)+'px;height:32px;object-fit:contain';art.append(img);setArtworkSource(img,item.url,()=>{if(item.fallbackEmoji)img.replaceWith(document.createTextNode(item.fallbackEmoji));else img.remove();});}else if(item.emoji)art.append(item.emoji);}}).catch(()=>{});}if(a.duration>0)label(artX,y(i)+2,a.duration+' min',g);const color=theme.palette[m.actions.indexOf(a)%theme.palette.length];if(a.duration===0)shape('path',{d:'M'+x(a.start)+' '+(y(i)-9)+' l9 9 -9 9 -9 -9 z',fill:color},g);else{shape('rect',{x:x(a.start),y:y(i)-13,width:a.duration*scale,height:26,rx:4,fill:color},g);if(a.duration*scale>35){const t=label(x(a.start)+5,y(i)+4,a.duration+'m',g);t.setAttribute('fill','#fff');}}if(layout==='inline'){const fo=shape('foreignObject',{x:4,y:y(i)+5,width:left-8,height:29});const strip=document.createElement('div');strip.style.cssText='display:flex;gap:4px;overflow:auto;white-space:nowrap';ingredients.filter(v=>a.direct.includes(v.id)).forEach(v=>{const e=ingredient(v);e.style.padding='2px 5px';e.style.height='26px';e.style.gap='5px';const img=e.querySelector('img');if(img)img.style.cssText='width:18px;height:18px;min-width:18px;min-height:18px;max-width:18px;max-height:18px;flex:0 0 18px;object-fit:contain';strip.append(e);});fo.append(strip);}});
- const unbind=bindInteraction(root,interaction,{...options,highlightScale:1,actions:m.actions});const details=mountDetails(host,m,interaction,options);return ()=>{unbind();details.dispose();root.remove();};
+ actions.forEach((a,i)=>{
+  const row=rows[i],g=shape('g',{});markNode(g,'action',a.id,a.ingredients,a.label);title(g,a.label);
+  const artX=showActions?42:5;
+  shape('rect',{x:0,y:row.top,width:left-4,height:44,fill:'transparent'},g);
+  label(artX,y(i)-7,fitText(a.label,left-artX-8),g);
+  if(showActions)void resolveStepArt(a).then(items=>{if(!root.isConnected)return;const shown=items.slice(0,2);const size=shown.length===2?16:30;shown.forEach((item,j)=>artwork(g,4+j*(size+2),y(i)-size/2,size,item.url,item.emoji,item.fallbackEmoji));}).catch(()=>{});
+  if(a.duration>0)label(artX,y(i)+9,a.duration+' min',g);
+  const color=theme.palette[m.actions.indexOf(a)%theme.palette.length];
+  if(a.duration===0)shape('path',{d:'M'+x(a.start)+' '+(y(i)-9)+' l9 9 -9 9 -9 -9 z',fill:color},g);
+  else{shape('rect',{x:x(a.start),y:y(i)-13,width:a.duration*scale,height:26,rx:4,fill:color},g);if(a.duration*scale>35)label(x(a.start)+5,y(i)+4,a.duration+'m',g,'#fff');}
+  row.items.forEach((v,j)=>{const c=row.packed.chips[j];cardAt(v,4+c.x,row.top+48+c.y,c.w,c.h);});
+ });
+ const unbind=bindInteraction(root,interaction,{dimOpacity:.55,...options,highlightScale:1,actions:m.actions});const details=mountDetails(host,m,interaction,options);
+ const clearBackground=(event:MouseEvent)=>{if(event.target instanceof Element&&!event.target.closest('[data-recipe-kind]'))interaction.select(null);};
+ root.addEventListener('click',clearBackground);
+ return ()=>{root.removeEventListener('click',clearBackground);unbind();details.dispose();root.remove();};
 }

@@ -65,6 +65,9 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/main' && vars.NPM_PUBLISH_ENABLED == 'true'
     needs: build
+    outputs:
+      published: ${{ steps.version.outputs.publish }}
+      version: ${{ steps.version.outputs.version }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: npm
@@ -94,3 +97,29 @@ jobs:
       - name: Report published version
         if: steps.version.outputs.publish == 'true'
         run: echo "Published @kumo-hq/recipe-visualizer@${{ steps.version.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+
+  dispatch-obsidian:
+    if: needs.publish.outputs.published == 'true' && vars.OBSIDIAN_DISPATCH_ENABLED == 'true'
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: obsidian-dispatch
+    permissions:
+      contents: read
+    steps:
+      - name: Create scoped installation token
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.OBSIDIAN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.OBSIDIAN_APP_PRIVATE_KEY }}
+          owner: Kumo-HQ
+          repositories: recipe-visualizer-obsidian
+          permission-contents: write
+      - name: Dispatch exact published version
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          VERSION: ${{ needs.publish.outputs.version }}
+        run: |
+          jq -n --arg version "$VERSION" '{event_type:"recipe-visualizer-published",client_payload:{version:$version}}' |
+            gh api --method POST repos/Kumo-HQ/recipe-visualizer-obsidian/dispatches --input -

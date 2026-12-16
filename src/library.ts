@@ -22,7 +22,7 @@ export {normalizeRecipeUrl,loadRecipeUrl,encodeRecipe,decodeRecipe,makeEmbedUrl}
 
 export {resolveTheme,themePresets} from './schema';export type {RecipeTheme,ThemeColors,ThemePreset} from './schema';
 
-export {createRecipeController,viewSwitcher,iconSwitcher,servingControl,mountRecipeView} from './recipe-controller';
+export {createRecipeController,viewSwitcher,iconSwitcher,embedIconControls,servingControl,mountRecipeView} from './recipe-controller';
 export type {RecipeController,RecipeView,RecipeViewState} from './recipe-controller';
 
 export {mountGantt} from './gantt';export type {GanttLayout} from './gantt';export {ganttLayoutSwitcher} from './recipe-controller';

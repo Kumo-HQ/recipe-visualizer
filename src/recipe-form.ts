@@ -3,7 +3,7 @@ import type {Recipe} from './schema';
 import {resolveIngredient} from './ingredient-catalog';
 import {formatQuantity} from './schema';
 import {enhanceSelect} from './frontend/shared/select';
-export function mountRecipeForm(host:HTMLElement,recipe:Recipe,onChange:(r:Recipe)=>void){
+export function mountRecipeForm(host:HTMLElement,recipe:Recipe,onChange:(r:Recipe)=>void,options:{separateDisplay?:boolean}={}){
  const draft=structuredClone(recipe);
  type CatalogEntry={id:string;name:string;translations?:Record<string,string>;images?:Record<string,string>};
  let catalog:{ingredients?:CatalogEntry[];techniques?:CatalogEntry[]}={};
@@ -54,7 +54,7 @@ export function mountRecipeForm(host:HTMLElement,recipe:Recipe,onChange:(r:Recip
  button(body,'Remove step',()=>{draft.actions=draft.actions.filter(x=>x!==a);for(const x of draft.actions)x.after=x.after.filter(id=>id!==a.id);if(draft.final===a.id)draft.final=draft.actions.at(-1)?.id??'';});
  }
  button(steps,'Add step',()=>{const id=unique('step-',draft.actions.map(a=>a.id));draft.actions.push({id,label:'New step',duration:5,uses:[],after:draft.final?[draft.final]:[]});draft.final=id;});
- host.append(ingredients.parentElement!);const advancedSettings=node('details');advancedSettings.className='rv-form-section rv-advanced';advancedSettings.dataset.advancedSettings='true';if(advancedOpen)advancedSettings.setAttribute('open','');advancedSettings.append(sectionHeader('Advanced settings'));host.append(advancedSettings);
+ host.append(ingredients.parentElement!);const advancedSettings=node('details');advancedSettings.className='rv-form-section rv-advanced';advancedSettings.dataset.advancedSettings='true';if(advancedOpen)advancedSettings.setAttribute('open','');advancedSettings.append(sectionHeader('Advanced settings'));if(!options.separateDisplay)host.append(advancedSettings);
  field(advancedSettings,'Icon visibility',draft.iconMode??(draft.showIcons===false?'none':'all'),v=>{draft.iconMode=v as 'all'|'ingredients'|'steps'|'none';},['all','ingredients','steps','none']);
  field(advancedSettings,'Ingredient images',draft.ingredientImages?.source??'catalog',v=>draft.ingredientImages={...draft.ingredientImages,source:v as 'catalog'|'emoji'|'none'},['catalog','emoji','none']);
  field(advancedSettings,'Artwork style',draft.ingredientImages?.style??'cute-cel',v=>draft.ingredientImages={...draft.ingredientImages,style:v});

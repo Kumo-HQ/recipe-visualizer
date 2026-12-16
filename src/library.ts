@@ -18,7 +18,7 @@ export type {GraphFit} from './viewport';
 
 export {responsiveGraph,mountResponsiveGraph,mountDetails} from './responsive-graph';
 
-export {normalizeRecipeUrl,loadRecipeUrl,encodeRecipe,decodeRecipe,makeEmbedUrl} from './embed-source';
+export {normalizeRecipeUrl,loadRecipeUrl,encodeRecipe,decodeRecipe,makeEmbedUrl,encodeDisplay,decodeDisplay,loadDisplayUrl,readDisplaySource} from './embed-source';
 
 export {resolveTheme,themePresets} from './schema';export type {RecipeTheme,ThemeColors,ThemePreset} from './schema';
 
@@ -32,3 +32,6 @@ export {displaySettings,ganttLayoutControl} from './recipe-controller';
 export {graphLayoutControl} from './recipe-controller';export type {GraphLayout} from './recipe-controller';
 
 export {prepareCatalog,parseCatalogPRs,loadPublicCatalog} from './catalog-preview';
+export {DISPLAY_SCHEMA_VERSION,validateDisplay,importDisplay,exportDisplay,applyDisplay,legacyDisplay,mergeDisplay,displayFromQuery} from './display';
+export type {DisplayConfig,VersionedDisplay,DisplayControls} from './display';
+export {themeSwitcher,artworkStyleSwitcher,mountRecipeControls} from './recipe-controller';

@@ -19,3 +19,35 @@ Initial development; recipe examples are illustrative until verified.
 The default npm renderer automatically loads the public [cooking-catalog](https://github.com/Kumo-HQ/cooking-catalog) index when mounted. Catalog artwork uses jsDelivr first and retries raw GitHub on failure; if both fail, ingredient artwork falls back to an emoji (unless disabled). Built-in ingredient metadata remains available offline. No catalog URL or credentials are required from consumers. For low-level rendering APIs, call `await loadPublicCatalog(recipe)` before rendering to refresh catalog entries. Custom URL artwork is not rewritten.
 
 Cooking-technique artwork can load directly from the public catalog’s canonical WebP paths even when catalog JSON requests are unavailable. Step and ingredient artwork both retry the mirror and fall back to emoji unless disabled. Technique descriptions and video links still require metadata access.
+
+## Separate display configuration (schema 1.0)
+
+Recipe JSON is still the same schema and remains the source of cooking data. Optional display JSON controls the initial view, graph/Gantt layout, icon visibility, serving target, recipe color theme, artwork style, nutrition visibility, interaction mode, and optional toolbar controls. Existing recipes and integrations remain compatible; legacy recipe-level appearance is used when no explicit override is provided.
+
+```js
+import { createRecipeController, mountRecipeView, mountRecipeControls, exportDisplay } from '@kumo-hq/recipe-visualizer';
+import '@kumo-hq/recipe-visualizer/style.css';
+
+const display = {
+  schemaVersion: '1.0',
+  view: 'graph',
+  graphLayout: 'compact',
+  icons: 'all',
+  theme: { preset: 'forest' },
+  artworkStyle: 'cute-cel',
+  ingredientDetails: { showNutrition: true },
+  interaction: 'hover-pin',
+  controls: { viewSwitcher: true, servingControl: true, themeSwitcher: true }
+};
+const controller = createRecipeController(recipe, display);
+mountRecipeControls(toolbar, controller);
+mountRecipeView(container, controller);
+// Save the current presentation independently of the recipe.
+const displayJSON = exportDisplay(controller.display);
+```
+
+Use `importDisplay` / `validateDisplay` to validate settings and `controller.setDisplay(display)` to replace them, or `controller.set(patch)` to patch them. Existing `createRecipeController(recipe, {view, icons, servings, graphLayout, ganttLayout})` calls still work. Hosts can continue mounting their own controls, including their existing style selector; `themeSwitcher` and `artworkStyleSwitcher` are separately reusable components. The latter accepts a list of available catalog style IDs. Custom per-item URL artwork stays unchanged.
+
+The Playground has distinct Recipe JSON and Display JSON editors. View/layout/serving/interaction and display controls update the display document, not the recipe. Import/export in the Display JSON tab handles only display settings. Studio saves both documents separately and accepts old backups.
+
+For web embeds use `makeEmbedUrl(base, {recipe}, options, display)` to encode independent `#recipe=...&display=...` payloads. Alternatively use `?src=<public recipe HTTPS URL>&displaySrc=<public display HTTPS URL>`. The normal 8 KB combined URL limit and 1 MB JSON limit still apply. Existing recipe-only links and query options (including `pr`, `view`, `tabs`, `icons`, `iconControls`, `theme`) remain supported. Explicit legacy query options override display settings; the recipe's legacy appearance supplies the remaining defaults. For AFFiNE's style selector, use `controls.themeSwitcher: true` if mounting the shared toolbar, or retain the existing host-owned selector.

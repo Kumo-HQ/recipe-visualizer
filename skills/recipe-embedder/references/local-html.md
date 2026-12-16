@@ -13,7 +13,12 @@ Use `@kumo-hq/recipe-visualizer` from npm, version **0.1.3 or later** (0.1.3 inc
 - `mountRecipeView` automatically loads the public catalog. It also handles view updates and interactions. For pending public catalog contributions, call `prepareCatalog(recipe, "42,43")` with the actual verified PR numbers before mounting (numbers here are examples only). Report warnings. For direct low-level APIs, load catalog data when needed with `loadPublicCatalog(recipe)`.
 - Use the official controller, viewSwitcher, displaySettings, iconSwitcher and servingControl rather than manually drawing a static table. The serving control automatically hides for generic recipes. Include host layout CSS for readable cells and scrolling.
 
-## Complete working HTML example
+
+## Separate display JSON (schema 1.0)
+
+When the verified published renderer exports `validateDisplay` and `mountRecipeControls`, prefer a separate display document for presentation: `{"schemaVersion":"1.0","view":"graph","graphLayout":"compact","icons":"all","theme":{"preset":"forest"},"artworkStyle":"cute-cel","controls":{"viewSwitcher":true,"servingControl":true,"themeSwitcher":true}}`. Set icon visibility, layout, theme, catalog artwork style and nutrition visibility in this document, rather than changing the recipe's semantic JSON. Preserve per-item custom image references. Pass `createRecipeController(recipe, display)`, optionally use `mountRecipeControls(toolbar, controller)`, and deliver/export both JSON documents if requested. For URLs use `makeEmbedUrl(base, {recipe}, options, display)` or separate public `src` and `displaySrc` URLs. Old recipe-level display fields and old links remain supported. For an older published renderer without the new exports, retain the legacy instructions below and disclose the fallback; never invent a package version.
+
+## Complete working HTML example (legacy-compatible baseline)
 
 Use this template as the baseline; replace the sample recipe with the user's full validated JSON and preserve preferences, nutrition, tutorial references and image overrides. The sample intentionally has both an ingredient icon and a technique icon. Escape literal less-than characters in serialized JSON as `\\u003c` before embedding it in the JSON script element. Never interpolate untrusted HTML; use textContent for labels.
 

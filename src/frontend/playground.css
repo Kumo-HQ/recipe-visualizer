@@ -61,3 +61,7 @@
 
 /* Gantt fits width, not height: keep rows readable and scroll vertically. */
 .pg-viewport #gantt:not([hidden]){display:block;overflow:auto;min-height:0}.pg-viewport #gantt>div{display:block;width:100%;max-height:none;overflow:visible!important}.pg-viewport #gantt>div>svg{display:block;width:100%;height:auto;max-height:none;max-width:none;min-width:0;object-fit:initial}@media(max-width:600px){.pg-viewport #gantt>div>svg{min-width:540px}}
+#display-editor{flex-direction:column;gap:12px}
+.pg-display-fields{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pg-display-fields label{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.pg-display-fields input:not([type=checkbox]){width:120px;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:8px;border-radius:8px}

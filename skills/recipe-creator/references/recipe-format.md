@@ -14,3 +14,7 @@ Example:
 ```json
 {"schemaVersion":"1.0","title":"Scrambled eggs","servings":{"mode":"adjustable","base":1},"ingredients":[{"id":"eggs","label":"Eggs","catalogId":"egg","quantity":{"amount":2,"unit":"pc"}}],"actions":[{"id":"whisk","label":"Whisk eggs","after":[],"uses":["eggs"],"duration":1,"techniques":["whisk"]},{"id":"cook","label":"Cook gently until set","after":["whisk"],"uses":[],"duration":4}],"final":"cook"}
 ```
+
+## Separate display JSON (schema 1.0)
+
+When the verified published renderer exports `validateDisplay` and `mountRecipeControls`, prefer a separate display document for presentation: `{"schemaVersion":"1.0","view":"graph","graphLayout":"compact","icons":"all","theme":{"preset":"forest"},"artworkStyle":"cute-cel","controls":{"viewSwitcher":true,"servingControl":true,"themeSwitcher":true}}`. Set icon visibility, layout, theme, catalog artwork style and nutrition visibility in this document, rather than changing the recipe's semantic JSON. Preserve per-item custom image references. Pass `createRecipeController(recipe, display)`, optionally use `mountRecipeControls(toolbar, controller)`, and deliver/export both JSON documents if requested. For URLs use `makeEmbedUrl(base, {recipe}, options, display)` or separate public `src` and `displaySrc` URLs. Old recipe-level display fields and old links remain supported. For an older published renderer without the new exports, retain the legacy instructions below and disclose the fallback; never invent a package version.

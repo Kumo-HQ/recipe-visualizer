@@ -89,3 +89,4 @@
 .rv-embed .rv-serving-label {
   line-height: 16px;
 }
+.rv-embed header [hidden] { display: none !important; }

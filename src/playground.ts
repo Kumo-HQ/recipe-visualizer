@@ -22,6 +22,7 @@ app.innerHTML=`<div class="pg-mobile-tabs" role="group" aria-label="Playground s
 <details class="rv-form-section rv-section-accordion" open><summary>Layout</summary><div class="rv-section-body">
 <label class="rv-form-field">View<select id="display-view"><option value="graph">Dependency graph</option><option value="table">Table</option><option value="gantt">Gantt</option></select></label>
 <label class="rv-form-field" id="display-graph-field">Graph layout<select id="display-graph"><option value="compact">Compact</option><option value="timeline">Timeline</option></select></label>
+<label class="rv-form-check" id="display-ingredient-overlay-field"><input id="display-ingredient-overlay" type="checkbox" checked> Show ingredients near focused steps</label>
 <label class="rv-form-field" id="display-gantt-field" hidden>Gantt layout<select id="display-gantt"><option value="inline">Inline</option><option value="overview">Overview</option><option value="lanes">Ingredient lanes</option></select></label>
 </div></details>
 <details class="rv-form-section rv-section-accordion"><summary>Theme</summary><div class="rv-section-body"><label class="rv-form-field">Color theme<select id="display-theme"></select></label></div></details>
@@ -30,7 +31,6 @@ app.innerHTML=`<div class="pg-mobile-tabs" role="group" aria-label="Playground s
 <label class="rv-form-field">Icons<select id="display-icons"><option value="all">Ingredients and steps</option><option value="ingredients">Ingredients only</option><option value="steps">Steps only</option><option value="none">None</option></select></label>
 </div></details>
 <details class="rv-form-section rv-section-accordion"><summary>Details and interaction</summary><div class="rv-section-body">
-<label class="rv-form-check"><input id="display-ingredient-overlay" type="checkbox" checked> Show ingredients near focused graph steps</label>
 <label class="rv-form-check"><input id="display-details" type="checkbox" checked> Show details</label>
 <label class="rv-form-check"><input id="display-nutrition" type="checkbox" checked> Show nutrition</label>
 <label class="rv-form-field">Interaction<select id="display-interaction"><option value="hover-pin">Hover + pin</option><option value="hover">Hover only</option><option value="click">Click only</option><option value="none">Disabled</option></select></label>
@@ -76,7 +76,7 @@ function syncDisplayWidgets(d:DisplayConfig){
  selectedTheme=effective.theme;themePicker.value=effective.theme?.preset??'default';themeSelect.refresh();iconsPicker.value=effective.icons??'all';ensureStyle(effective.artworkStyle??effective.ingredientImages?.style??'cute-cel');nutritionPicker.checked=effective.ingredientDetails?.showNutrition!==false;detailsPicker.checked=effective.ingredientDetails?.enabled!==false;ingredientOverlayPicker.checked=d.ingredientOverlay!==false;
  graphControl.setValue(d.view==='timeline'?'timeline':d.graphLayout??'compact');ganttControl.setValue(d.ganttLayout??'inline');
  mode.value=d.interaction??'hover-pin';previewInteractionSelect.refresh();displayInteraction.value=mode.value;const view=d.view==='timeline'?'graph':d.view??'graph';
- displayView.value=view;displayGraph.value=graphControl.value;displayGantt.value=ganttControl.value;app.querySelector<HTMLElement>('#display-graph-field')!.hidden=view!=='graph';app.querySelector<HTMLElement>('#display-gantt-field')!.hidden=view!=='gantt';
+ displayView.value=view;displayGraph.value=graphControl.value;displayGantt.value=ganttControl.value;app.querySelector<HTMLElement>('#display-graph-field')!.hidden=view!=='graph';app.querySelector<HTMLElement>('#display-ingredient-overlay-field')!.hidden=view!=='graph';app.querySelector<HTMLElement>('#display-gantt-field')!.hidden=view!=='gantt';
  for(const select of displaySelects)select.refresh();
  for(const field of controlFields){const key=field.dataset.displayControl as keyof NonNullable<DisplayConfig['controls']>;field.checked=d.controls?.[key]??(key!=='artworkStyleSwitcher');}
  for(const b of Array.from(app.querySelectorAll<HTMLButtonElement>('[data-view]'))){const active=b.dataset.view===view;b.setAttribute('aria-pressed',String(active));app.querySelector<HTMLElement>('#'+b.dataset.view)!.hidden=!active;}

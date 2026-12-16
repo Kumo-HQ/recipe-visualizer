@@ -1,7 +1,7 @@
 import {getRecipe,saveRecipe} from './collection';
 import {makeEmbedUrl,readDisplaySource} from './embed-source';
 import {applyDisplay,importDisplay,exportDisplay,mergeDisplay,legacyDisplay,type DisplayConfig} from './display';
-import {themePresets} from './schema';
+import {themePresets,resolveTheme,type RecipeTheme,type ThemePreset} from './schema';
 import {fetchCatalogJson,MAIN_ROOT} from './catalog-source';
 import {mountRecipeForm} from './recipe-form';
 import {mountHeader} from './frontend/shared/header';
@@ -52,6 +52,14 @@ const editor=app.querySelector<HTMLTextAreaElement>('#json-editor textarea')!;
 const displayEditor=app.querySelector<HTMLTextAreaElement>('#display-editor textarea')!;
 const themePicker=app.querySelector<HTMLSelectElement>('#display-theme')!,iconsPicker=app.querySelector<HTMLSelectElement>('#display-icons')!,artPicker=app.querySelector<HTMLSelectElement>('#display-artwork')!,nutritionPicker=app.querySelector<HTMLInputElement>('#display-nutrition')!;
 for(const preset of themePresets)themePicker.add(new Option(preset[0].toUpperCase()+preset.slice(1),preset));
+let selectedTheme:RecipeTheme|undefined;
+const themeSelect=enhanceSelect(themePicker,{label:'Color theme',preview:(option,selected)=>{
+ const theme=resolveTheme({theme:selected&&selectedTheme?selectedTheme:{preset:option.value as ThemePreset}});
+ const swatches=document.createElement('span');swatches.className='rv-theme-swatches rv-theme-swatches-compact';
+ for(const color of [theme.ingredient,theme.action,theme.final,theme.palette[0]]){const chip=document.createElement('span');chip.style.backgroundColor=color;swatches.append(chip);}
+ return swatches;
+}});
+
 const displayView=app.querySelector<HTMLSelectElement>('#display-view')!,displayGraph=app.querySelector<HTMLSelectElement>('#display-graph')!,displayGantt=app.querySelector<HTMLSelectElement>('#display-gantt')!,displayInteraction=app.querySelector<HTMLSelectElement>('#display-interaction')!,detailsPicker=app.querySelector<HTMLInputElement>('#display-details')!;
 const controlFields=Array.from(app.querySelectorAll<HTMLInputElement>('[data-display-control]'));
 function ensureStyle(value:string){if(!Array.from(artPicker.options).some(o=>o.value===value))artPicker.add(new Option(value,value));artPicker.value=value;}
@@ -62,7 +70,7 @@ let editingDisplay=false;
 function currentDisplay(){return importDisplay(displayEditor.value);}
 function syncDisplayWidgets(d:DisplayConfig){
  const effective=mergeDisplay(legacyDisplay(importRecipe(editor.value)),d);
- themePicker.value=effective.theme?.preset??'default';iconsPicker.value=effective.icons??'all';ensureStyle(effective.artworkStyle??effective.ingredientImages?.style??'cute-cel');nutritionPicker.checked=effective.ingredientDetails?.showNutrition!==false;detailsPicker.checked=effective.ingredientDetails?.enabled!==false;
+ selectedTheme=effective.theme;themePicker.value=effective.theme?.preset??'default';themeSelect.refresh();iconsPicker.value=effective.icons??'all';ensureStyle(effective.artworkStyle??effective.ingredientImages?.style??'cute-cel');nutritionPicker.checked=effective.ingredientDetails?.showNutrition!==false;detailsPicker.checked=effective.ingredientDetails?.enabled!==false;
  graphControl.setValue(d.view==='timeline'?'timeline':d.graphLayout??'compact');ganttControl.setValue(d.ganttLayout??'inline');
  mode.value=d.interaction??'hover-pin';displayInteraction.value=mode.value;const view=d.view==='timeline'?'graph':d.view??'graph';
  displayView.value=view;displayGraph.value=graphControl.value;displayGantt.value=ganttControl.value;app.querySelector<HTMLElement>('#display-graph-field')!.hidden=view!=='graph';app.querySelector<HTMLElement>('#display-gantt-field')!.hidden=view!=='gantt';
@@ -73,7 +81,7 @@ function syncDisplayWidgets(d:DisplayConfig){
 }
 function setDisplay(d:DisplayConfig){if(d.view==='timeline')d={...d,view:'graph',graphLayout:'timeline'};displayEditor.value=exportDisplay(d);syncDisplayWidgets(d);persist();}
 function patchDisplay(patch:DisplayConfig){try{setDisplay(mergeDisplay(currentDisplay(),patch));void render(true);}catch(e){error.textContent=String(e);}}
-themePicker.onchange=()=>patchDisplay({theme:{preset:themePicker.value as typeof themePresets[number]}});
+themePicker.onchange=()=>patchDisplay({theme:{preset:themePicker.value as ThemePreset}});
 iconsPicker.onchange=()=>patchDisplay({icons:iconsPicker.value as DisplayConfig['icons']});
 artPicker.onchange=()=>patchDisplay({artworkStyle:artPicker.value.trim()});
 nutritionPicker.onchange=()=>patchDisplay({ingredientDetails:{showNutrition:nutritionPicker.checked}});

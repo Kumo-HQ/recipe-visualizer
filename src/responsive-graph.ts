@@ -5,6 +5,7 @@ import type {ComputedRecipe} from './core';
 import {resolveIngredient} from './ingredient-catalog';
 import {formatQuantity,iconsEnabled} from './schema';
 import {markNode,bindInteraction} from './interaction';
+import {mountGraphIngredientOverlay} from './graph-ingredient-overlay';
 import type {Interaction,InteractionOptions} from './interaction';
 const ns='http://www.w3.org/2000/svg';
 function el<K extends keyof SVGElementTagNameMap>(tag:K,attrs:Record<string,string|number>){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;}
@@ -103,6 +104,6 @@ export function mountDetails(host:HTMLElement,model:ComputedRecipe,interaction:I
 }
 export function mountResponsiveGraph(host:HTMLElement,model:ComputedRecipe,timed:boolean,interaction:Interaction,options?:InteractionOptions){
  const details=mountDetails(host,model,interaction,options);const position=details.position;
- let cleanup=()=>{},lastWidth=0;const render=()=>{const style=getComputedStyle(host);const width=Math.floor(host.clientWidth-parseFloat(style.paddingLeft||'0')-parseFloat(style.paddingRight||'0'));if(width<=0||width===lastWidth)return;lastWidth=width;cleanup();const svg=responsiveGraph(model,width,timed);host.replaceChildren(svg);cleanup=bindInteraction(svg,interaction,{...options,actions:model.actions});position();};
+ let cleanup=()=>{},lastWidth=0;const render=()=>{const style=getComputedStyle(host);const width=Math.floor(host.clientWidth-parseFloat(style.paddingLeft||'0')-parseFloat(style.paddingRight||'0'));if(width<=0||width===lastWidth)return;lastWidth=width;cleanup();const svg=responsiveGraph(model,width,timed);host.replaceChildren(svg);const unbind=bindInteraction(svg,interaction,{...options,actions:model.actions});const overlay=mountGraphIngredientOverlay(host,svg,model,interaction,options);cleanup=()=>{overlay();unbind();};position();};
  let frame=0;let settle:ReturnType<typeof setTimeout>;const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(render);};const rotate=()=>{schedule();clearTimeout(settle);settle=setTimeout(schedule,250);};const observer=new ResizeObserver(schedule);observer.observe(host);window.addEventListener('resize',schedule);window.addEventListener('orientationchange',rotate);window.visualViewport?.addEventListener('resize',schedule);render();return ()=>{details.dispose();observer.disconnect();cancelAnimationFrame(frame);clearTimeout(settle);window.removeEventListener('resize',schedule);window.removeEventListener('orientationchange',rotate);window.visualViewport?.removeEventListener('resize',schedule);cleanup();};
 }

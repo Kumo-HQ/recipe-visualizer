@@ -1,5 +1,5 @@
 export type Selection={kind:'ingredient'|'action';id:string}|null;
-export interface InteractionOptions {mode?:'hover-pin'|'hover'|'click'|'none';highlightScale?:number;dimOpacity?:number;transitionMs?:number;actions?:{id:string;after:string[];ingredients:string[]}[]}
+export interface InteractionOptions {mode?:'hover-pin'|'hover'|'click'|'none';/** Show nearby ingredient copies in dependency graphs (default true). */ ingredientOverlay?:boolean;highlightScale?:number;dimOpacity?:number;transitionMs?:number;actions?:{id:string;after:string[];ingredients:string[]}[]}
 const same=(a:Selection,b:Selection)=>a?.kind===b?.kind&&a?.id===b?.id;
 export function createInteraction(){
  let pinned:Selection=null,hovered:Selection=null;const listeners=new Set<(s:Selection)=>void>();

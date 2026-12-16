@@ -24,6 +24,16 @@ describe('separate display configuration',()=>{
   expect(importDisplay(exportDisplay(display))).toEqual(display);
   for(const bad of [{schemaVersion:'2.0'},{controls:{themeSwitcher:'yes'}},{servings:-1},{theme:{colors:{text:'red'}}},{artworkStyle:'../oops'},{view:'bogus'}])expect(()=>validateDisplay(bad)).toThrow();
  });
+ it('round trips and disables graph ingredient overlays independently of recipes',async()=>{
+  const c=createRecipeController(example,{view:'graph',ingredientOverlay:false});
+  expect(c.state.ingredientOverlay).toBe(false);
+  expect(importDisplay(exportDisplay(c.display)).ingredientOverlay).toBe(false);
+  expect(applyDisplay(example,c.display)).not.toHaveProperty('ingredientOverlay');
+  c.set({ingredientOverlay:true});expect(c.state.ingredientOverlay).toBe(true);
+  expect(()=>validateDisplay({ingredientOverlay:'false'})).toThrow();
+  const u=new URL(await makeEmbedUrl('https://example.com/embed/',{recipe:example},{ingredientOverlay:'false'},{ingredientOverlay:true}));
+  expect((await readDisplaySource(u.searchParams,new URLSearchParams(u.hash.slice(1)))).ingredientOverlay).toBe(false);
+ });
  it('can change artwork style without replacing custom images',()=>{
   const recipe={...example,ingredients:example.ingredients.map((i,n)=>n===0?{...i,image:{source:'url' as const,value:'https://example.com/image.png'}}:i)};
   const visual=applyDisplay(recipe,{artworkStyle:'test-style'});

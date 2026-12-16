@@ -12,7 +12,7 @@ export interface DisplayConfig {
  schemaVersion?:typeof DISPLAY_SCHEMA_VERSION;
  view?:RecipeView; graphLayout?:GraphLayout; ganttLayout?:GanttLayout; icons?:IconMode; servings?:number;
  theme?:RecipeTheme; artworkStyle?:string; ingredientImages?:ImageConfig;
- ingredientDetails?:Recipe['ingredientDetails']; interaction?:InteractionOptions['mode'];
+ ingredientDetails?:Recipe['ingredientDetails']; interaction?:InteractionOptions['mode']; ingredientOverlay?:boolean;
  colorScheme?:'auto'|'light'|'dark'; controls?:DisplayControls;
 }
 export type VersionedDisplay=DisplayConfig & {schemaVersion:typeof DISPLAY_SCHEMA_VERSION};
@@ -26,13 +26,14 @@ export function validateDisplay(input:unknown):VersionedDisplay{
  check(d.schemaVersion===undefined||d.schemaVersion===DISPLAY_SCHEMA_VERSION,'schemaVersion');
  const choices={view:['table','graph','timeline','gantt'],graphLayout:['compact','timeline'],ganttLayout:['inline','overview','lanes'],icons:['all','ingredients','steps','none'],interaction:['hover-pin','hover','click','none'],colorScheme:['auto','light','dark']};
  for(const [k,values] of Object.entries(choices))check(d[k]===undefined||oneOf(d[k],values),k);
+ check(d.ingredientOverlay===undefined||typeof d.ingredientOverlay==='boolean','ingredientOverlay');
  check(d.servings===undefined||(typeof d.servings==='number'&&Number.isFinite(d.servings)&&d.servings>0),'servings');
  check(d.theme===undefined||isRecordTheme(d.theme),'theme');
  check(d.artworkStyle===undefined||(typeof d.artworkStyle==='string'&&/^[a-zA-Z0-9_-]+$/.test(d.artworkStyle)),'artworkStyle');
  check(d.ingredientImages===undefined||(object(d.ingredientImages)&&Object.entries(d.ingredientImages).every(([k,v])=>k==='source'?oneOf(v,['catalog','emoji','url','none']):k==='fallback'?oneOf(v,['emoji','none']):['style','value'].includes(k)&&typeof v==='string'&&!!v.trim())),'ingredientImages');
  check(d.ingredientDetails===undefined||boolKeys(d.ingredientDetails,['enabled','showNutrition']),'ingredientDetails');
  check(d.controls===undefined||boolKeys(d.controls,['title','viewSwitcher','displaySettings','servingControl','iconSwitcher','themeSwitcher','artworkStyleSwitcher']),'controls');
- check(Object.keys(d).every(k=>['schemaVersion','servings','theme','artworkStyle','ingredientImages','ingredientDetails','controls',...Object.keys(choices)].includes(k)),'unknown field');
+ check(Object.keys(d).every(k=>['schemaVersion','servings','theme','artworkStyle','ingredientImages','ingredientDetails','controls','ingredientOverlay',...Object.keys(choices)].includes(k)),'unknown field');
  return {...structuredClone(d),schemaVersion:DISPLAY_SCHEMA_VERSION} as VersionedDisplay;
 }
 export const importDisplay=(json:string)=>validateDisplay(JSON.parse(json));
@@ -60,6 +61,7 @@ export function applyDisplay(recipe:Recipe,display:DisplayConfig):Recipe{
 export function displayFromQuery(q:Pick<URLSearchParams,'get'>):DisplayConfig{
  const d:DisplayConfig={}; const controls:DisplayControls={};
  for(const [k,values] of Object.entries({view:['table','graph','timeline','gantt'],graphLayout:['compact','timeline'],ganttLayout:['inline','overview','lanes'],icons:['all','ingredients','steps','none']}) as [keyof DisplayConfig,string[]][]){const v=q.get(k);if(v&&values.includes(v))Object.assign(d,{[k]:v});}
+ const overlay=q.get('ingredientOverlay');if(overlay==='true'||overlay==='false')d.ingredientOverlay=overlay==='true';
  const theme=q.get('theme');if(theme==='light'||theme==='dark'||theme==='auto')d.colorScheme=theme;
  for(const [query,key] of [['title','title'],['tabs','viewSwitcher'],['tabs','displaySettings'],['servings','servingControl'],['iconControls','iconSwitcher'],['themeControls','themeSwitcher'],['styleControls','artworkStyleSwitcher']] as const){const v=q.get(query);if(v==='true'||v==='false')controls[key]=v==='true';}
  if(Object.keys(controls).length)d.controls=controls;

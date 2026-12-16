@@ -14,7 +14,6 @@
 .rv-form-field{display:flex!important;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--muted);margin:0!important;min-width:0}
 .rv-form-field>input,.rv-form-field>.rv-select{width:100%;min-width:0}
 .rv-form-field>input{box-sizing:border-box;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--text);font:inherit;font-size:14px}
-.rv-form-field .rv-select-trigger{width:100%;text-align:left;border-radius:10px;background:var(--surface)}
 .rv-ingredient-card,.rv-step-card{border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)!important}
 .rv-ingredient-card>summary,.rv-step-card>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:12px;font-size:14px;font-weight:600}
 .rv-ingredient-card>summary::-webkit-details-marker,.rv-step-card>summary::-webkit-details-marker{display:none}
@@ -69,7 +68,6 @@
 /* Document navigation is separate from each document's editing mode. */
 #display-form{flex-direction:column;gap:12px;min-height:0}
 #display-form [hidden]{display:none!important}
-#display-form select{width:100%;max-width:100%;font:inherit;font-size:14px}
 .pg-editor-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:10px;border-top:1px solid var(--border);min-width:0}
 #editor-filename{font:12px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
 .pg-editor-switch{display:inline-flex;align-items:center;flex-shrink:0;gap:2px;padding:3px;background:var(--bg);border:1px solid var(--border);border-radius:9px}

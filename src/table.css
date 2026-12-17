@@ -9,7 +9,9 @@
   text-align: center;
 }
 
-.recipe-table .active {
+.recipe-table td.active {
+  /* Table cell height is a minimum; longer instructions can still wrap. */
+  height: 56px;
   background: #d1fae5;
   color: #064e3b;
 }

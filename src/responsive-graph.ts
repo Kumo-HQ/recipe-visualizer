@@ -11,13 +11,17 @@ const ns='http://www.w3.org/2000/svg';
 function el<K extends keyof SVGElementTagNameMap>(tag:K,attrs:Record<string,string|number>){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;}
 type Rect={x:number;y:number;w:number;h:number};
 export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed=false){
- const parallel=model.actions.filter(a=>a.duration>0).reduce((max,a)=>Math.max(max,model.actions.filter(b=>b.duration>0&&b.start<=a.start&&b.end>a.start).length),1);
- const width=Math.max(260,parallel*180+52,Math.floor(availableWidth)),left=44,gap=12,usable=width-left-8;
- 
+ const actions=model.actions;
+ const scheduled=actions.filter(a=>a.duration>0).sort((a,b)=>a.start-b.start||a.end-b.end);
+ const milestones=new Map<number,typeof actions>();
+ for(const a of actions)if(a.duration===0){const group=milestones.get(a.start)??[];group.push(a);milestones.set(a.start,group);}
+ // A timed card crossing a milestone's timestamp needs a separate horizontal lane.
+ const separateMilestones=[...milestones.keys()].some(t=>scheduled.some(a=>a.start<t&&t<a.end));
+ const parallel=scheduled.reduce((max,a)=>Math.max(max,scheduled.filter(b=>b.start<=a.start&&b.end>a.start).length),1);
+ const width=Math.max(260,(parallel+Number(separateMilestones))*180+52,Math.floor(availableWidth)),left=44,gap=12,usable=width-left-8;
  const svg=el('svg',{width,height:1,role:'img','aria-label':model.recipe.title});svg.style.display='block';svg.style.width='100%';svg.style.height='auto';if(width>availableWidth){svg.style.minWidth=width+'px';svg.style.maxWidth='none';}
  const edges=el('g',{}),nodes=el('g',{});svg.append(edges,nodes);
  const boxes=new Map<string,Rect>(),inputs=new Map<string,Rect>();
- const actions=model.actions;
  const theme=resolveTheme(model.recipe);const palette=theme.palette;
  const stepIndex=new Map(actions.map((a,i)=>[a.id,i]));
  const color=(id:string)=>palette[(stepIndex.get(id)??0)%palette.length];
@@ -35,20 +39,30 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
 
  {
  const origin=y+16+actions.filter(a=>a.direct.length>0).length*8;
- const lanes:number[]=[];const scheduled=[...actions].filter(a=>a.duration>0).sort((a,b)=>a.start-b.start||a.end-b.end);
+ const lanes:number[]=[];
  const assigned=new Map<string,number>();
  for(const a of scheduled){let lane=lanes.findIndex(end=>end<=a.start);if(lane<0)lane=lanes.length;lanes[lane]=a.end;assigned.set(a.id,lane);}
- const count=Math.max(1,lanes.length),pitch=usable/count,w=Math.min(156,pitch-48);
- const finish=Math.max(0,...actions.map(a=>a.end));
+ const count=Math.max(1,lanes.length)+Number(separateMilestones),pitch=usable/count,w=Math.min(156,pitch-48);
+ const x=(lane:number)=>left+lane*pitch+(pitch-w)/2;
  const times=[...new Set(actions.flatMap(a=>[a.start,a.end]))].sort((a,b)=>a-b);
- const scale=Math.max(8,48/Math.min(...actions.filter(a=>a.duration>0).map(a=>a.duration),6));
- const compact=new Map<number,number>();let cursor=origin;for(const t of times){compact.set(t,cursor);cursor+=72;}
- const pos=(t:number)=>timed?origin+t*scale:compact.get(t)!;
- if(timed)for(const t of times){const ty=pos(t);const label=el('text',{x:38,y:ty+4,'text-anchor':'end','font-size':11,fill:'var(--rv-time-text,#64748b)'});label.textContent=t+'m';edges.append(label,el('line',{x1:left,y1:ty,x2:width-8,y2:ty,stroke:'var(--rv-time-grid,#cbd5e1)','stroke-dasharray':'4 4'}));}
- for(const a of scheduled){const r={x:left+assigned.get(a.id)!*pitch+(pitch-w)/2,y:pos(a.start),w,h:timed?a.duration*scale-4:48};boxes.set(a.id,r);box(r,a.label,'action',a.id,a.ingredients,timed?a.start+'–'+a.end+' min':a.duration+' min',a.id===model.recipe.final);}
- let milestoneY=pos(finish)+20;
- for(const a of actions.filter(a=>a.duration===0)){const r={x:left+(usable-w)/2,y:milestoneY,w,h:48};boxes.set(a.id,r);box(r,a.label,'action',a.id,a.ingredients,'',a.id===model.recipe.final);milestoneY+=68;}
- y=Math.max(pos(finish)+16,milestoneY);
+ const scale=Math.max(8,48/Math.min(...scheduled.map(a=>a.duration),6));
+ const before=new Map<number,number>(),after=new Map<number,number>();
+ let cursor=origin;
+ for(const [i,t] of times.entries()){
+  if(i>0)cursor+=timed?(t-times[i-1])*scale:72;
+  before.set(t,cursor);
+  // Add display space only; timestamps and computed durations stay unchanged.
+  cursor+=(milestones.get(t)?.length??0)*68;
+  after.set(t,cursor);
+ }
+ if(timed)for(const t of times){const ty=before.get(t)!;const label=el('text',{x:38,y:ty+4,'text-anchor':'end','font-size':11,fill:'var(--rv-time-text,#64748b)'});label.textContent=t+'m';edges.append(label,el('line',{x1:left,y1:ty,x2:width-8,y2:ty,stroke:'var(--rv-time-grid,#cbd5e1)','stroke-dasharray':'4 4'}));}
+ for(const a of scheduled){const start=after.get(a.start)!;boxes.set(a.id,{x:x(assigned.get(a.id)!),y:start,w,h:timed?before.get(a.end)!-start-4:48});}
+ for(const [t,group] of milestones)group.forEach((a,i)=>boxes.set(a.id,{x:separateMilestones?x(count-1):left+(usable-w)/2,y:before.get(t)!+8+i*68,w,h:48}));
+ for(const a of [...actions].sort((a,b)=>boxes.get(a.id)!.y-boxes.get(b.id)!.y)){
+  const sub=a.duration===0?'':timed?a.start+'–'+a.end+' min':a.duration+' min';
+  box(boxes.get(a.id)!,a.label,'action',a.id,a.ingredients,sub,a.id===model.recipe.final);
+ }
+ y=cursor+16;
  }
  const obstacles=[...inputs.values(),...boxes.values()];
  const occupied:number[][][]=[];

@@ -1,9 +1,22 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createRecipeController, embedIconControls } from '../src/library';
+import { createRecipeController, embedIconControls, viewSwitcher } from '../src/library';
 
 const recipe = { title: 'Example', ingredients: [], actions: [], final: 'serve' };
 
 afterEach(() => vi.unstubAllGlobals());
+
+it('orders the shared view buttons Graph, Gantt, Table without changing the initial view', () => {
+  const nodes=Array.from({length:4},()=>({textContent:'',type:'',style:{},setAttribute:vi.fn(),append:vi.fn(),onclick:()=>{}}));
+  const [, ...buttons]=nodes;
+  vi.stubGlobal('document',{createElement:vi.fn(()=>nodes.shift())});
+  const c=createRecipeController(recipe,{view:'table'});
+  const controls=viewSwitcher(c);
+  expect(buttons.map(b=>b.textContent)).toEqual(['Graph','Gantt','Table']);
+  expect(buttons[2].setAttribute).toHaveBeenCalledWith('aria-pressed','true');
+  buttons[0].onclick();
+  expect(c.state).toMatchObject({view:'graph',graphLayout:'timeline'});
+  controls.dispose();
+});
 
 describe('embed icon controls', () => {
   it.each(['', 'iconControls=false', 'iconControls=1', 'icons=steps'])(

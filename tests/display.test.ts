@@ -14,6 +14,11 @@ describe('separate display configuration',()=>{
   expect(c.recipe).toEqual(original);
   expect(recipe).toEqual(original);
  });
+ it('defaults Graph to Timeline without overriding explicit choices',()=>{
+  expect(createRecipeController(example,{view:'graph'}).state).toMatchObject({view:'graph',graphLayout:'timeline'});
+  const c=createRecipeController(example,{view:'table',graphLayout:'compact'});
+  c.set({view:'graph'});expect(c.state).toMatchObject({view:'graph',graphLayout:'compact'});
+ });
  it('keeps old controller options and handles timeline alias',()=>{
   const c=createRecipeController(example,{view:'timeline',icons:'ingredients',servings:3});
   expect(c.state).toMatchObject({view:'graph',graphLayout:'timeline',icons:'ingredients',servings:3});

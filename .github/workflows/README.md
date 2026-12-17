@@ -21,3 +21,14 @@ Package: `@kumo-hq/recipe-visualizer`. The root project stays private; only `dis
 The version baseline is `package-release.json`. With baseline `0.1`, the registry determines the next unused patch (e.g. 0.1.1, 0.1.2); set the baseline to `0.2` for the next minor series. Older releases remain available. The release skips duplicate or superseded source commits; a registry error or outdated baseline fails closed. GitHub concurrency serializes runs; if many pushes arrive quickly, GitHub can replace pending runs, so not every commit necessarily gets a separate npm version. Website-only and plugin-only changes do not trigger npm publishing; package README changes do.
 
 Unset `NPM_PUBLISH_ENABLED` to pause publishing without stopping validation. Do not manually republish a version already present in npm.
+
+## Obsidian release dispatch (optional)
+
+The Obsidian adapter is distributed from `Kumo-HQ/recipe-visualizer-obsidian`. Its main-only release workflow pins the exact engine version, validates and bundles it, and creates a GitHub release. It also reconciles with npm on a schedule so a lost dispatch does not prevent updates.
+
+1. Create/install a dedicated organization GitHub App on **only** the adapter repository, with repository Contents: write (Metadata read is implicit); no webhook or additional access is needed.
+2. In this core repository, create the `obsidian-dispatch` Actions environment, restricted to main. Add environment variable `OBSIDIAN_APP_CLIENT_ID` with the App client ID and environment secret `OBSIDIAN_APP_PRIVATE_KEY` with its generated private key. Never commit or log the private key.
+3. Set repository Actions variable `OBSIDIAN_DISPATCH_ENABLED=true` only after the adapter and its release workflow are ready.
+4. On the next successful new npm publish, the separate job sends `recipe-visualizer-published` with the exact version to the adapter. Check both repositories' Actions runs. An app/dispatch failure does not roll back the npm release; run the adapter workflow manually or wait for its periodic check.
+
+Leave the enable variable unset to keep the original npm OIDC publishing independent of the adapter. No changes to npm authentication are required.

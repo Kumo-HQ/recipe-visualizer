@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createRecipeController, embedIconControls, viewSwitcher } from '../src/library';
+import { createRecipeController, embedIconControls, graphLayoutControl, viewSwitcher } from '../src/library';
 
 const recipe = { title: 'Example', ingredients: [], actions: [], final: 'serve' };
 
@@ -16,6 +16,19 @@ it('orders the shared view buttons Graph, Gantt, Table without changing the init
   buttons[0].onclick();
   expect(c.state).toMatchObject({view:'graph',graphLayout:'timeline'});
   controls.dispose();
+});
+
+it('puts Timeline before Compact and selects Timeline by default', () => {
+  const nodes=Array.from({length:5},()=>({textContent:'',type:'',style:{},setAttribute:vi.fn(),append:vi.fn(),onclick:()=>{}}));
+  const buttons=nodes.slice(3);
+  vi.stubGlobal('document',{createElement:vi.fn(()=>nodes.shift())});
+  const onChange=vi.fn();
+  const control=graphLayoutControl(onChange);
+  expect(buttons.map(b=>b.textContent)).toEqual(['Timeline','Compact']);
+  expect(buttons[0].setAttribute).toHaveBeenCalledWith('aria-pressed','true');
+  buttons[1].onclick();
+  expect(control.value).toBe('compact');
+  expect(onChange).toHaveBeenCalledWith('compact');
 });
 
 describe('embed icon controls', () => {

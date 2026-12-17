@@ -4,8 +4,10 @@ import type {GanttLayout} from './gantt';
 export const DISPLAY_SCHEMA_VERSION='1.0' as const;
 export type RecipeView='table'|'graph'|'timeline'|'gantt';
 export type GraphLayout='compact'|'timeline';
-export const DEFAULT_GRAPH_LAYOUT: GraphLayout='timeline';
+export const GRAPH_LAYOUT_ORDER=['timeline','compact'] as const;
 export const RECIPE_VIEW_ORDER=['graph','gantt','table'] as const;
+export const DEFAULT_GRAPH_LAYOUT=GRAPH_LAYOUT_ORDER[0];
+export const DEFAULT_RECIPE_VIEW=RECIPE_VIEW_ORDER[0];
 export interface DisplayControls {
  title?:boolean; viewSwitcher?:boolean; displaySettings?:boolean; servingControl?:boolean;
  iconSwitcher?:boolean; themeSwitcher?:boolean; artworkStyleSwitcher?:boolean;

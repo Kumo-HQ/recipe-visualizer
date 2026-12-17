@@ -3,7 +3,7 @@ import {mountGantt} from './gantt';
 import type {GanttLayout} from './gantt';
 import {compute} from './core';
 import {themePresets,type Recipe,type IconMode} from './schema';
-import {applyDisplay,legacyDisplay,mergeDisplay,DEFAULT_GRAPH_LAYOUT,RECIPE_VIEW_ORDER,type DisplayConfig,type VersionedDisplay,type RecipeView,type GraphLayout} from './display';
+import {applyDisplay,legacyDisplay,mergeDisplay,DEFAULT_GRAPH_LAYOUT,DEFAULT_RECIPE_VIEW,GRAPH_LAYOUT_ORDER,RECIPE_VIEW_ORDER,type DisplayConfig,type VersionedDisplay,type RecipeView,type GraphLayout} from './display';
 import {servingStepper} from './serving-stepper';
 import {table} from './table';
 import {createInteraction,bindInteraction} from './interaction';
@@ -12,7 +12,7 @@ export type {RecipeView,GraphLayout} from './display';
 export interface RecipeViewState extends VersionedDisplay{view:RecipeView;icons:IconMode;servings:number;ganttLayout:GanttLayout;graphLayout:GraphLayout}
 export function createRecipeController(recipe:Recipe,initial:DisplayConfig={}){
  const adjustable=recipe.servings?.mode==='adjustable';
- const base=():DisplayConfig=>({view:'table',graphLayout:DEFAULT_GRAPH_LAYOUT,ganttLayout:'inline',servings:recipe.servings?.mode==='adjustable'?recipe.servings.base:1,...legacyDisplay(recipe)});
+ const base=():DisplayConfig=>({view:DEFAULT_RECIPE_VIEW,graphLayout:DEFAULT_GRAPH_LAYOUT,ganttLayout:'inline',servings:recipe.servings?.mode==='adjustable'?recipe.servings.base:1,...legacyDisplay(recipe)});
  function normalize(d:DisplayConfig):RecipeViewState{const next=mergeDisplay(base(),d) as RecipeViewState;if(next.view==='timeline'){next.view='graph';next.graphLayout='timeline';}return next;}
  function canonical(d:DisplayConfig):VersionedDisplay{const v=mergeDisplay({},d);if(v.view==='timeline'){v.view='graph';v.graphLayout='timeline';}return v;}
  let overrides=canonical(initial);let state=normalize(overrides);
@@ -42,7 +42,7 @@ function layoutControl<T extends string>(name:string,values:readonly T[],labels:
  function setValue(v:T){value=v;buttons.forEach((b,i)=>{const active=values[i]===v;b.setAttribute('aria-pressed',String(active));b.style.background=active?'var(--rv-stepper-border,#94a3b8)':'transparent';});}setValue(initial);return {element,get value(){return value;},setValue};
 }
 export function ganttLayoutControl(onChange:(layout:GanttLayout)=>void,initial:GanttLayout='inline'){return layoutControl('Gantt layout',['inline','overview','lanes'] as const,['Inline','Overview','Lanes'],onChange,initial);}
-export function graphLayoutControl(onChange:(layout:GraphLayout)=>void,initial:GraphLayout=DEFAULT_GRAPH_LAYOUT){return layoutControl('Graph layout',['compact','timeline'] as const,['Compact','Timeline'],onChange,initial);}
+export function graphLayoutControl(onChange:(layout:GraphLayout)=>void,initial:GraphLayout=DEFAULT_GRAPH_LAYOUT){return layoutControl('Graph layout',GRAPH_LAYOUT_ORDER,['Timeline','Compact'],onChange,initial);}
 export function displaySettings(c:RecipeController){const element=document.createElement('div');const g=graphLayoutControl(graphLayout=>c.set({graphLayout}),c.state.graphLayout),a=ganttLayoutControl(ganttLayout=>c.set({ganttLayout}),c.state.ganttLayout);element.append(g.element,a.element);const dispose=c.subscribe(s=>{g.setValue(s.graphLayout);a.setValue(s.ganttLayout);g.element.style.display=s.view==='graph'?'inline-flex':'none';a.element.style.display=s.view==='gantt'?'inline-flex':'none';element.style.display=s.view==='table'?'none':'inline-flex';});return {element,dispose};}
 
 /** Theme selection updates presentation only. Existing integrations can keep their own selectors. */

@@ -50,3 +50,20 @@ it('keeps a milestone clear of a parallel timed step that spans its timestamp',(
  expect(milestone.x).toBeGreaterThan(long.x+long.w);
  expect(boxes.get('next')!.y).toBeGreaterThan(milestone.y+milestone.h);
 });
+
+it.each([true,false])('shows a labeled overnight break without skipping the parallel step (timeline=%s)',timed=>{
+ const actions:(Step&{rest?:{kind:'overnight';label?:string;minMinutes?:number}})[]=[
+  {id:'mix',label:'Mix dough',duration:5,after:[],uses:[]},
+  {id:'rest',label:'Chill',duration:0,rest:{kind:'overnight',label:'Refrigerate dough',minMinutes:480},after:['mix'],uses:[]},
+  {id:'line',label:'Line tray',duration:2,after:[],uses:[]},
+  {id:'bake',label:'Bake',duration:12,after:['rest','line'],uses:[]},
+ ];
+ const {svg,boxes}=render(actions,timed,330);
+ const rest=svg.children[1].children.find(node=>node.attrs.get('data-recipe-rest')==='overnight')!;
+ expect(rest.children.map(node=>node.textContent)).toContain('Overnight · ≥ 8 h');
+ const mix=boxes.get('mix')!,chill=boxes.get('rest')!,line=boxes.get('line')!,bake=boxes.get('bake')!;
+ expect(chill.y).toBeGreaterThan(mix.y+mix.h);
+ expect(line.x).not.toBe(chill.x);
+ expect(bake.y).toBeGreaterThan(Math.max(chill.y+chill.h,line.y+line.h));
+ expect(Number(svg.attrs.get('height'))).toBeLessThan(1000);
+});

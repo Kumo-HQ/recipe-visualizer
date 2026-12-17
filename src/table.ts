@@ -1,3 +1,4 @@
+import {displaySchedule,overnightLabel} from './core';
 import {setArtworkSource} from './catalog-source';
 import {resolveTheme} from './schema';
 import {resolveStepArt} from './technique-catalog';
@@ -8,12 +9,12 @@ import type {ComputedRecipe} from './core';
 export function table(model:ComputedRecipe):HTMLTableElement {
  const t=document.createElement('table'); t.className='recipe-table';t.style.borderCollapse='collapse';
  const h=t.createTHead().insertRow(); const heading=document.createElement('th');heading.textContent='Ingredient';heading.style.border='2px solid var(--rv-table-border, #64748b)';h.append(heading);
- const actions=model.actions;const theme=resolveTheme(model.recipe);const themed=!!model.recipe.theme; if(themed)t.style.setProperty('--rv-table-border',theme.border);
+ const {actions,hasBreaks}=displaySchedule(model);const theme=resolveTheme(model.recipe);const themed=!!model.recipe.theme; if(themed)t.style.setProperty('--rv-table-border',theme.border);
  const times=[...new Set(actions.flatMap(a=>[a.start,a.end]))].sort((a,b)=>a-b);
  const intervals=times.slice(0,-1).map((start,i)=>({start,end:times[i+1]}));
  const finish=times[times.length-1];
  const columns=[...intervals,{start:finish,end:finish}];
- for(const c of columns){const th=document.createElement('th');th.textContent=c.start===c.end?c.start+' min':c.start+'–'+c.end+' min';th.style.border='2px solid var(--rv-table-border, #64748b)';h.append(th);}
+ for(const [index,c] of columns.entries()){const th=document.createElement('th');th.textContent=hasBreaks?'Phase '+(index+1):c.start===c.end?c.start+' min':c.start+'–'+c.end+' min';th.style.border='2px solid var(--rv-table-border, #64748b)';h.append(th);}
  const body=t.createTBody();const ids=model.ingredientOrder;
  const rows=ids.map(id=>{const row=body.insertRow();const ingredient=model.scaledIngredients.find(i=>i.id===id);const cell=row.insertCell();cell.style.border='2px solid var(--rv-table-border, #64748b)';const d=ingredient?resolveIngredient(ingredient,model.recipe):undefined;const label=d?.label??id;const wrap=document.createElement('div');wrap.style.cssText='display:flex;align-items:center;gap:8px;text-align:left;min-width:120px';if(iconsEnabled(model.recipe,'ingredient')&&d?.image){const img=document.createElement('img');img.alt='';img.width=44;img.height=44;img.style.cssText='width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;max-height:44px;flex:0 0 44px;object-fit:contain;object-position:center';wrap.append(img);setArtworkSource(img,d.image,()=>{if(!d.fallbackEmoji){img.remove();return;}const art=document.createElement('span');art.textContent=d.fallbackEmoji;art.style.cssText='width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;font-size:26px';img.replaceWith(art);});}else if(iconsEnabled(model.recipe,'ingredient')&&d?.emoji){const art=document.createElement('span');art.textContent=d.emoji;art.style.cssText='width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;font-size:26px';wrap.append(art);}const info=document.createElement('div');const name=document.createElement('strong');name.textContent=label;info.append(name);const qty=document.createElement('div');qty.textContent=formatQuantity(ingredient?.quantity);info.append(qty);if(model.recipe.ingredientDetails?.enabled!==false&&model.recipe.ingredientDetails?.showNutrition!==false){const n=d?.nutrition;const nutrition=document.createElement('small');nutrition.style.cssText='display:block;opacity:.8;line-height:1.4';nutrition.textContent=n?['Per '+n.basis.amount+' '+n.basis.unit,n.energyKcal!==undefined?n.energyKcal+' kcal':null,n.proteinG!==undefined?'P '+n.proteinG+' g':null,n.fatG!==undefined?'F '+n.fatG+' g':null,n.carbohydrateG!==undefined?'C '+n.carbohydrateG+' g':null].filter(Boolean).join(' · '):'Nutrition unavailable';if(n?.source)nutrition.title=n.source;info.append(nutrition);}wrap.append(info);if(themed){cell.style.backgroundColor=theme.ingredient;cell.style.color=theme.text;}cell.append(wrap);markNode(cell,'ingredient',id,[id],label);return row;});
  const states=ids.map(id=>columns.map(c=>{
@@ -22,6 +23,21 @@ export function table(model:ComputedRecipe):HTMLTableElement {
  const a=active.at(-1)??candidates.at(-1);
  return {key:a?.id??'',active:!!a&&active.includes(a),label:a?.label??'',note:a?.note};
  }));
+ // Dedicated rows keep rests visible even in recipes without an ingredient lane.
+ for(const a of actions.filter(a=>a.rest)){
+  const row=body.insertRow();row.dataset.recipeRest='overnight';
+  const title=document.createElement('th');title.scope='row';title.textContent=a.rest?.label??a.label;
+  title.style.border='2px solid var(--rv-table-border, #64748b)';row.append(title);
+  const start=columns.findIndex(c=>c.start===a.start),end=columns.findIndex(c=>c.start===a.end);
+  const blank=(n:number)=>{if(n>0){const cell=row.insertCell();cell.colSpan=n;}};
+  blank(start);
+  const cell=row.insertCell();cell.className='active';cell.colSpan=end-start;
+  cell.style.border='2px dashed var(--rv-table-border, #64748b)';
+  const label=overnightLabel(a);cell.textContent=label;
+  if(a.note)cell.append(' · '+a.note);
+  markNode(cell,'action',a.id,a.ingredients,label);
+  blank(columns.length-end);
+ }
  const used=ids.map(()=>columns.map(()=>false));
  for(let i=0;i<rows.length;i++)for(let c=0;c<columns.length;c++){
  if(used[i][c])continue;

@@ -1,3 +1,4 @@
+import {displaySchedule,overnightLabel} from './core';
 import {setArtworkSource} from './catalog-source';
 import {resolveStepArt} from './technique-catalog';
 import type {ComputedRecipe} from './core';
@@ -23,7 +24,8 @@ const textWidth=(s:string)=>Array.from(s).reduce((w,c)=>w+(/[\u0000-\u00ff]/.tes
 function fitText(s:string,max:number){if(textWidth(s)<=max)return s;let value='';for(const c of s){if(textWidth(value+c+'…')>max)break;value+=c;}return value+'…';}
 
 export function mountGantt(host:HTMLElement,m:ComputedRecipe,layout:GanttLayout='inline',interaction:Interaction=createInteraction(),options:InteractionOptions={}){
- const theme=resolveTheme(m.recipe),actions=[...m.actions].sort((a,b)=>a.start-b.start||m.actions.indexOf(a)-m.actions.indexOf(b)),ingredients=m.scaledIngredients.filter(i=>m.ingredientOrder.includes(i.id));
+ const {actions:projected,hasBreaks}=displaySchedule(m),order=new Map(m.actions.map((a,i)=>[a.id,i]));
+ const theme=resolveTheme(m.recipe),actions=[...projected].sort((a,b)=>a.start-b.start||order.get(a.id)!-order.get(b.id)!),ingredients=m.scaledIngredients.filter(i=>m.ingredientOrder.includes(i.id));
  const compact=(host.clientWidth||host.ownerDocument.defaultView?.innerWidth||800)<600;
  const total=Math.max(0,...actions.map(a=>a.end)),step=Math.max(1,Math.ceil(total/10)),scale=Math.max(5,Math.min(compact?18:36,(compact?360:650)/Math.max(total,1))),left=compact?190:220,w=Math.max(compact?300:420,total*scale+36),top=36,laneHeight=52,lanes=layout==='lanes'?ingredients.length:0;
  const showIngredients=iconsEnabled(m.recipe,'ingredient'),showActions=iconsEnabled(m.recipe,'action');
@@ -60,7 +62,8 @@ export function mountGantt(host:HTMLElement,m:ComputedRecipe,layout:GanttLayout=
   if(d.quantity)label(tx,yy+hh-6,fitText(d.quantity,available),g,theme.text,11);
  }
  const x=(t:number)=>left+12+t*scale,y=(i:number)=>rows[i].center;
- for(let t=0;t<=total;t+=step){shape('line',{x1:x(t),x2:x(t),y1:top-8,y2:h,stroke:'currentColor',opacity:.12});label(x(t),20,t+'m');}
+ if(hasBreaks)label(left+12,20,'Overnight breaks are not to scale',svg,'currentColor',11);
+ if(!hasBreaks)for(let t=0;t<=total;t+=step){shape('line',{x1:x(t),x2:x(t),y1:top-8,y2:h,stroke:'currentColor',opacity:.12});label(x(t),20,t+'m');}
  for(let i=0;i<lanes;i++)shape('line',{x1:0,x2:chartWidth,y1:top+i*laneHeight,y2:top+i*laneHeight,stroke:'currentColor',opacity:.12});
  for(const row of rows)shape('line',{x1:0,x2:chartWidth,y1:row.top,y2:row.top,stroke:'currentColor',opacity:.12});
  if(layout==='lanes')ingredients.forEach((i,j)=>{const yy=top+j*laneHeight+laneHeight/2;cardAt(i,4,yy-21,left-12,42);actions.forEach((a,k)=>{if(!a.direct.includes(i.id))return;const p=shape('path',{d:'M'+x(a.start)+' '+yy+' V'+y(k),stroke:theme.palette[k%theme.palette.length],fill:'none','stroke-dasharray':'4 3'});p.setAttribute('data-recipe-edge',a.id);p.setAttribute('data-recipe-ingredients',JSON.stringify([i.id]));shape('circle',{cx:x(a.start),cy:yy,r:5,fill:theme.palette[k%theme.palette.length]});});});
@@ -69,12 +72,13 @@ export function mountGantt(host:HTMLElement,m:ComputedRecipe,layout:GanttLayout=
   const row=rows[i],g=shape('g',{});markNode(g,'action',a.id,a.ingredients,a.label);title(g,a.label);
   const artX=showActions?42:5;
   shape('rect',{x:0,y:row.top,width:left-4,height:44,fill:'transparent'},g);
-  label(artX,y(i)-7,fitText(a.label,left-artX-8),g);
+  label(artX,y(i)-7,fitText(a.rest?.label??a.label,left-artX-8),g);
   if(showActions)void resolveStepArt(a).then(items=>{if(!root.isConnected)return;const shown=items.slice(0,2);const size=shown.length===2?16:30;shown.forEach((item,j)=>artwork(g,4+j*(size+2),y(i)-size/2,size,item.url,item.emoji,item.fallbackEmoji));}).catch(()=>{});
-  if(a.duration>0)label(artX,y(i)+9,a.duration+' min',g);
-  const color=theme.palette[m.actions.indexOf(a)%theme.palette.length];
-  if(a.duration===0)shape('path',{d:'M'+x(a.start)+' '+(y(i)-9)+' l9 9 -9 9 -9 -9 z',fill:color},g);
-  else{shape('rect',{x:x(a.start),y:y(i)-13,width:a.duration*scale,height:26,rx:4,fill:color},g);if(a.duration*scale>35)label(x(a.start)+5,y(i)+4,a.duration+'m',g,'#fff');}
+  if(a.rest){g.setAttribute('data-recipe-rest','overnight');label(artX,y(i)+9,overnightLabel(a),g);}
+  else if(a.duration>0)label(artX,y(i)+9,a.duration+' min',g);
+  const color=theme.palette[order.get(a.id)!%theme.palette.length];
+  if(a.span===0)shape('path',{d:'M'+x(a.start)+' '+(y(i)-9)+' l9 9 -9 9 -9 -9 z',fill:color},g);
+  else{shape('rect',{x:x(a.start),y:y(i)-13,width:a.span*scale,height:26,rx:4,fill:a.rest&&!a.duration?'none':color,...(a.rest?{stroke:color,'stroke-width':2,'stroke-dasharray':a.duration?'none':'5 3'}:{})},g);if(!a.rest&&a.span*scale>35)label(x(a.start)+5,y(i)+4,a.duration+'m',g,'#fff');}
   row.items.forEach((v,j)=>{const c=row.packed.chips[j];cardAt(v,4+c.x,row.top+48+c.y,c.w,c.h);});
  });
  const unbind=bindInteraction(root,interaction,{dimOpacity:.55,...options,highlightScale:1,actions:m.actions});const details=mountDetails(host,m,interaction,options);

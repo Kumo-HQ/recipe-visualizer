@@ -53,3 +53,20 @@ Dependency graphs show a floating ingredient preview next to the hovered or pinn
 The Playground has distinct Recipe JSON and Display JSON editors. View/layout/serving/interaction and display controls update the display document, not the recipe. Import/export in the Display JSON tab handles only display settings. Studio saves both documents separately and accepts old backups.
 
 For web embeds use `makeEmbedUrl(base, {recipe}, options, display)` to encode independent `#recipe=...&display=...` payloads. Alternatively use `?src=<public recipe HTTPS URL>&displaySrc=<public display HTTPS URL>`. The normal 8 KB combined URL limit and 1 MB JSON limit still apply. Existing recipe-only links and query options (including `pr`, `view`, `tabs`, `icons`, `iconControls`, `theme`) remain supported. Explicit legacy query options override display settings; the recipe's legacy appearance supplies the remaining defaults. For AFFiNE's style selector, use `controls.themeSwitcher: true` if mounting the shared toolbar, or retain the existing host-owned selector.
+
+## Overnight rests
+
+In the recipe form, choose **Cooking steps → Step timing → Overnight rest**. For JSON, add the optional `rest` field to a step:
+
+```json
+{
+  "id": "chill",
+  "label": "Chill dough",
+  "after": ["mix"],
+  "uses": [],
+  "duration": 0,
+  "rest": { "kind": "overnight", "label": "Refrigerate overnight" }
+}
+```
+
+Set `rest.minMinutes` only for a stated minimum, or use a positive `duration` for an exact time. For an unspecified overnight rest, keep `duration: 0` and omit `minMinutes`. Add `"chill"` to the next dependent step’s `after` array. The views compress the break without turning an unspecified overnight rest into a fixed number of minutes.

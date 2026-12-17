@@ -1,3 +1,4 @@
+import {standaloneHtml,fetchStandaloneAssets} from './frontend/standalone-html';
 import {getRecipe,saveRecipe} from './collection';
 import {makeEmbedUrl,readDisplaySource} from './embed-source';
 import {applyDisplay,importDisplay,exportDisplay,mergeDisplay,legacyDisplay,type DisplayConfig} from './display';
@@ -118,9 +119,26 @@ recipeButton.onclick=()=>switchEditor(!jsonView,false);displayButton.onclick=()=
 function reset(){editor.value=exportRecipe(examples[Number(picker.value)]??examples[0]);setDisplay({view:'graph'});refreshForm();void render();}
 picker.addEventListener('change',()=>{savedId=null;incomingDraft=null;catalogPR=undefined;catalogNotice='';history.replaceState(null,'',location.pathname);syncSave();reset();persist();});enhanceSelect(picker);
 
-app.querySelector('#export')!.addEventListener('click',()=>{try{const url=URL.createObjectURL(new Blob([editingDisplay?exportDisplay(currentDisplay()):exportRecipe(importRecipe(editor.value))],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=editingDisplay?'visualizer.json':'recipe.recipe.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){error.textContent=String(e);}});
+function downloadExport(content:string,type:string,name:string){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+app.querySelector('#export')!.addEventListener('click',()=>{
+ const dialog=document.createElement('dialog');dialog.className='pg-embed-dialog';dialog.setAttribute('aria-labelledby','export-heading');
+ dialog.innerHTML='<header class="pg-embed-head"><div><h2 id="export-heading">Export recipe</h2><p>Choose a portable format.</p></div><button type="button" id="export-close" aria-label="Close">×</button></header><div class="pg-export-options"><button data-export="recipe">Recipe JSON</button><button data-export="display">Visualizer JSON</button><button data-export="combined">Combined JSON</button><button data-export="html">Standalone HTML</button></div><p id="export-status" role="status"></p>';
+ document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove());dialog.querySelector<HTMLButtonElement>('#export-close')!.onclick=()=>dialog.close();
+ const status=dialog.querySelector<HTMLElement>('#export-status')!;
+ for(const button of Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-export]')))button.onclick=async()=>{
+  try{const format=button.dataset.export;const recipe=importRecipe(editor.value);const display=currentDisplay();
+   if(format==='recipe')downloadExport(exportRecipe(recipe),'application/json','recipe.recipe.json');
+   else if(format==='display')downloadExport(exportDisplay(display),'application/json','visualizer.json');
+   else if(format==='combined')downloadExport(JSON.stringify({recipe,display},null,2),'application/json','recipe-and-display.json');
+   else{button.disabled=true;status.textContent='Preparing standalone HTML…';const assets=await fetchStandaloneAssets(import.meta.env.BASE_URL,import.meta.url);const html=standaloneHtml(recipe,display,assets.script,assets.css,catalogPR);if(dialog.open)downloadExport(html,'text/html','recipe-visualizer.html');}
+   if(dialog.open)dialog.close();
+  }catch(e){status.textContent=String(e);}finally{button.disabled=false;}
+ };
+ dialog.showModal();
+});
+
 const fileInput=app.querySelector<HTMLInputElement>('#import')!;
-fileInput.addEventListener('change',async()=>{try{const file=fileInput.files?.[0];if(file){const text=await file.text();if(editingDisplay)setDisplay(importDisplay(text));else{editor.value=exportRecipe(importRecipe(text));syncDisplayWidgets(currentDisplay());refreshForm();}persist();await render();}}catch(e){error.textContent=String(e);}finally{fileInput.value='';}});
+fileInput.addEventListener('change',async()=>{try{const file=fileInput.files?.[0];if(file){const text=await file.text();const parsed=JSON.parse(text);if(parsed&&typeof parsed==='object'&&'recipe' in parsed&&'display' in parsed){const recipe=importRecipe(JSON.stringify(parsed.recipe));const display=importDisplay(JSON.stringify(parsed.display));editor.value=exportRecipe(recipe);setDisplay(display);refreshForm();}else if(editingDisplay)setDisplay(importDisplay(text));else{editor.value=exportRecipe(importRecipe(text));syncDisplayWidgets(currentDisplay());refreshForm();}persist();await render();}}catch(e){error.textContent=String(e);}finally{fileInput.value='';}});
 function syncSave(){app.querySelector('#save-collection')!.textContent=savedId?'Save changes':'Add to collection';app.querySelector<HTMLElement>('#example-picker')!.hidden=!!savedId;app.querySelector<HTMLElement>('#editing-recipe')!.hidden=!savedId;}
 async function restore(){try{if(incoming){savedId=null;syncSave();const input=app.querySelector<HTMLElement>('.pg-workspace')!;input.inert=true;error.textContent='Loading shared recipe…';try{const recipe=incomingSource!==null?await loadRecipeUrl(incomingSource):await decodeRecipe(incomingInline!);editor.value=exportRecipe(recipe);setDisplay(mergeDisplay({view:'graph'},await readDisplaySource(incomingQuery,new URLSearchParams(location.hash.slice(1)))));refreshForm();switchEditor(true,false);await render();app.querySelector<HTMLButtonElement>('[data-screen="preview"]')?.click();}catch(e){reset();error.textContent='Unable to load shared recipe: '+String(e);error.classList.add('invalid');}finally{input.inert=false;}return;}const stored=savedId?await getRecipe(savedId):undefined;if(savedId&&!stored)throw Error('Saved recipe not found');let draft:string|null=null;try{draft=localStorage.getItem(draftKey());}catch{}editor.value=draft??exportRecipe(stored?.recipe??examples[0]);let displayDraft:string|null=null;try{displayDraft=localStorage.getItem(draftKey()+':display');}catch{}try{setDisplay(displayDraft?importDisplay(displayDraft):stored?.display??{view:'graph'});}catch{displayEditor.value=exportDisplay(stored?.display??{view:'graph'});}try{refreshForm();}catch{switchEditor(false);}syncSave();await render();}catch(e){savedId=null;syncSave();reset();error.textContent=String(e);}}
 async function save(){const button=app.querySelector<HTMLButtonElement>('#save-collection')!;button.disabled=true;try{const oldKey=draftKey();const id=await saveRecipe(importRecipe(editor.value),savedId??undefined,currentDisplay());try{localStorage.removeItem(oldKey);localStorage.removeItem(oldKey+':display');}catch{}location.assign(import.meta.env.BASE_URL+'studio/?recipe='+encodeURIComponent(id));}catch(e){error.textContent=String(e);button.disabled=false;}}

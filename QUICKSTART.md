@@ -119,3 +119,7 @@ If image generation fails or exhausts the bounded retries, continue with complet
 During customization, unless already specified, ask: Would you like an interactive npm-powered HTML file (recommended), portable recipe JSON, an editable Playground link, a read-only Embed link, or a combination? Default to HTML if file creation is supported, otherwise JSON. Use URL-based links for short recipes only; preserve identical validated recipe data and verified PR references across outputs. Do not ask again at delivery.
 
 For approved contributions, inspect authenticated connector capabilities before uploads. Use supported GitHub connector operations first; do not require CLI. Never send binary WebP or its base64 representation through a text-only file writer. If binary upload is unsupported, use an available authorized binary-capable method or deliver actual files separately, create a valid metadata draft PR where permitted, and continue recipe delivery.
+
+
+## Notion integration
+When the user selects Notion, follow the [Notion HTML and embed guide](https://github.com/Kumo-HQ/recipe-visualizer/blob/main/skills/recipe-embedder/references/notion.md). Use the same recipe and display JSON, preserve them as editable source documents, and regenerate or replace the HTML snapshot for edits. Do not require a Notion plugin or Worker. If HTML upload or rendering is unavailable, offer a short direct embed or downloadable HTML and JSON; report what was actually verified.

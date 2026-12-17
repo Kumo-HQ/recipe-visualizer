@@ -104,3 +104,7 @@ If image generation fails or exhausts the bounded retries, continue with complet
 
 ## Delivery choice
 During customization, unless already specified, ask: Would you like interactive HTML (recommended), portable recipe JSON, a Playground link, an Embed link, or a combination? Respect the selection; both links must encode the same validated recipe and preserve identical verified PR references, artwork overrides and relevant view settings. If the user delegates the choice, default to HTML if file creation is supported, otherwise JSON. Do not ask again at delivery.
+
+
+## Notion integration
+When the user selects Notion, follow the [Notion HTML and embed guide](https://github.com/Kumo-HQ/recipe-visualizer/blob/main/skills/recipe-embedder/references/notion.md). Use the same recipe and display JSON, preserve them as editable source documents, and regenerate or replace the HTML snapshot for edits. Do not require a Notion plugin or Worker. If HTML upload or rendering is unavailable, offer a short direct embed or downloadable HTML and JSON; report what was actually verified.

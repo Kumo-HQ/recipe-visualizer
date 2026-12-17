@@ -79,3 +79,5 @@
 .rv-theme-swatches.rv-theme-swatches-compact{flex:none;min-width:0;gap:3px}
 .rv-theme-swatches-compact span{width:16px;min-width:0;height:16px;flex:none;border-radius:4px;border-color:var(--border)}
 @media(max-width:380px){.rv-theme-swatches-compact span{width:13px;height:13px}}
+
+.pg-export-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.pg-export-options button{text-align:left;min-height:44px}#export-status{margin:0;font-size:13px;color:var(--muted)}#export-status:empty{display:none}

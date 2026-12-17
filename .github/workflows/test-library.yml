@@ -18,6 +18,7 @@ jobs:
       - run: npm pack ./dist-package --dry-run
       - run: npm run build -- --base=/recipe-visualizer/
       - run: test -s dist/library/recipe-visualizer.js
+      - run: node --test scripts/standalone-template-check.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: recipe-visualizer-library-${{ github.run_attempt }}

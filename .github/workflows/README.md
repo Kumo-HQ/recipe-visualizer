@@ -24,9 +24,9 @@ Unset `NPM_PUBLISH_ENABLED` to pause publishing without stopping validation. Do 
 
 ## Obsidian release dispatch (optional)
 
-The Obsidian adapter is distributed from `Kumo-HQ/recipe-visualizer-obsidian`. Its main-only release workflow pins the exact engine version, validates and bundles it, and creates a GitHub release. It also reconciles with npm on a schedule so a lost dispatch does not prevent updates.
+The Obsidian adapter is distributed from `Walter0697/recipe-visualizer-plugin-obsidian`. Its main-only release workflow pins the exact engine version, validates and bundles it, and creates a GitHub release. It also reconciles with npm on a schedule so a lost dispatch does not prevent updates.
 
-1. Create/install a dedicated organization GitHub App on **only** the adapter repository, with repository Contents: write (Metadata read is implicit); no webhook or additional access is needed.
+1. Create/install a dedicated GitHub App installed under Walter0697 on **only** the adapter repository, with repository Contents: write (Metadata read is implicit); no webhook or additional access is needed.
 2. In this core repository, create the `obsidian-dispatch` Actions environment, restricted to main. Add environment variable `OBSIDIAN_APP_CLIENT_ID` with the App client ID and environment secret `OBSIDIAN_APP_PRIVATE_KEY` with its generated private key. Never commit or log the private key.
 3. Set repository Actions variable `OBSIDIAN_DISPATCH_ENABLED=true` only after the adapter and its release workflow are ready.
 4. On the next successful new npm publish, the separate job sends `recipe-visualizer-published` with the exact version to the adapter. Check both repositories' Actions runs. An app/dispatch failure does not roll back the npm release; run the adapter workflow manually or wait for its periodic check.

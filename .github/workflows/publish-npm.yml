@@ -113,8 +113,8 @@ jobs:
         with:
           client-id: ${{ vars.OBSIDIAN_APP_CLIENT_ID }}
           private-key: ${{ secrets.OBSIDIAN_APP_PRIVATE_KEY }}
-          owner: Kumo-HQ
-          repositories: recipe-visualizer-obsidian
+          owner: Walter0697
+          repositories: recipe-visualizer-plugin-obsidian
           permission-contents: write
       - name: Dispatch exact published version
         env:
@@ -122,4 +122,4 @@ jobs:
           VERSION: ${{ needs.publish.outputs.version }}
         run: |
           jq -n --arg version "$VERSION" '{event_type:"recipe-visualizer-published",client_payload:{version:$version}}' |
-            gh api --method POST repos/Kumo-HQ/recipe-visualizer-obsidian/dispatches --input -
+            gh api --method POST repos/Walter0697/recipe-visualizer-plugin-obsidian/dispatches --input -

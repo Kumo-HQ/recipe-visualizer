@@ -4,6 +4,13 @@ import {resolveIngredient} from './ingredient-catalog';
 import type {Interaction,InteractionOptions} from './interaction';
 import {formatQuantity,iconsEnabled,resolveTheme} from './schema';
 
+const overlayOwners=new WeakMap<Element,HTMLElement>();
+/** Clicking a portalled ingredient card is still an interaction inside its graph. */
+export function isGraphIngredientOverlayTarget(host:HTMLElement,target:EventTarget|null){
+ const panel=target instanceof Element?target.closest('.rv-graph-ingredient-overlay'):null;
+ return !!panel&&overlayOwners.get(panel)===host;
+}
+
 /** A floating copy of the ingredients. Original graph nodes and edges never move. */
 export function mountGraphIngredientOverlay(host:HTMLElement,svg:SVGSVGElement,model:ComputedRecipe,interaction:Interaction,options?:InteractionOptions){
  if(options?.ingredientOverlay===false||options?.mode==='none')return ()=>{};
@@ -12,7 +19,14 @@ export function mountGraphIngredientOverlay(host:HTMLElement,svg:SVGSVGElement,m
  const panel=doc.createElement('section');panel.className='rv-graph-ingredient-overlay';panel.hidden=true;
  panel.setAttribute('aria-label','Ingredients for focused step');
  panel.style.cssText='position:fixed;z-index:999;box-sizing:border-box;width:max-content;max-width:420px;overflow:auto;overscroll-behavior:contain;padding:8px;border:1px solid var(--border,#94a3b8);border-radius:12px;background:var(--surface,'+theme.action+');color:var(--text,'+theme.text+');box-shadow:0 5px 20px #0003;font:12px/1.35 system-ui,sans-serif;pointer-events:none';
- host.append(panel);
+ // Fixed positioning uses viewport coordinates; an embedded host may establish its
+ // own containing block (e.g. Obsidian's scrollable, contained Markdown pane).
+ // Portal to the document body just like the pinned details panel.
+ const colors=['--surface','--text','--border'];
+ const syncColors=()=>{const style=win.getComputedStyle(host);for(const name of colors){const value=style.getPropertyValue(name).trim();if(value)panel.style.setProperty(name,value);else panel.style.removeProperty(name);}};
+ syncColors();
+ doc.body.append(panel);
+ overlayOwners.set(panel,host);
  const nodes=Array.from(svg.querySelectorAll<SVGGElement>('[data-recipe-kind]'));
  const find=(kind:string,id:string)=>nodes.find(n=>n.dataset.recipeKind===kind&&n.dataset.recipeId===id);
  let active:string|undefined,anchor:SVGGElement|undefined,frame=0,animateNext=false;
@@ -31,7 +45,7 @@ export function mountGraphIngredientOverlay(host:HTMLElement,svg:SVGSVGElement,m
   if(!anchor||!host.getClientRects().length||host.hidden||!svg.getClientRects().length){panel.hidden=true;return;}
   const r=anchor.getBoundingClientRect(),v=bounds();
   if(r.bottom<=v.top||r.top>=v.bottom||r.right<=v.left||r.left>=v.right||v.right-v.left<100||v.bottom-v.top<48){panel.hidden=true;return;}
-  panel.hidden=false;hint.hidden=true;
+  syncColors();panel.hidden=false;hint.hidden=true;
   const gap=10,wide=Math.min(420,v.right-v.left);
   panel.style.maxWidth=wide+'px';panel.style.maxHeight='none';
   // Prefer above the step, then below; allow a side placement for tall timeline nodes.
@@ -107,5 +121,5 @@ export function mountGraphIngredientOverlay(host:HTMLElement,svg:SVGSVGElement,m
  panel.addEventListener('keydown',key);
  const scroll=(event:Event)=>{if(!(event.target instanceof Node)||!panel.contains(event.target))schedule();};
  win.addEventListener('scroll',scroll,true);win.addEventListener('resize',schedule);win.visualViewport?.addEventListener('resize',schedule);
- return ()=>{unsubscribe();win.cancelAnimationFrame(frame);win.removeEventListener('scroll',scroll,true);win.removeEventListener('resize',schedule);win.visualViewport?.removeEventListener('resize',schedule);panel.remove();};
+ return ()=>{unsubscribe();win.cancelAnimationFrame(frame);win.removeEventListener('scroll',scroll,true);win.removeEventListener('resize',schedule);win.visualViewport?.removeEventListener('resize',schedule);overlayOwners.delete(panel);panel.remove();};
 }

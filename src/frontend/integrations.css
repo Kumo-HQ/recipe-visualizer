@@ -2,3 +2,18 @@
 @media(max-width:600px){#integrations{padding:20px 14px 48px}.integration-grid{grid-template-columns:1fr}.integration-card,.integration-guide section{padding:16px}.integration-hero h1{font-size:24px}}@media(prefers-reduced-motion:reduce){.integration-card{transition:none}}
 
 .integration-detail-heading{display:flex;align-items:center;gap:14px}.integration-detail-heading h1{margin:0 0 3px}.integration-help{color:var(--muted);font-size:13px;line-height:1.6;margin:10px 0 0}.integration-guide .integration-steps{margin:0 0 12px}.integration-guide .integration-steps li{margin:6px 0}.integration-detail-link{display:inline-block;margin-left:10px;font-size:13px}.integration-guide textarea:not([hidden]){display:block;margin-top:10px}.integration-guide textarea[hidden]{display:none}.integration-guide .rv-button.primary{background:var(--accent);color:var(--bg)}:root[data-theme=light] .integration-guide .rv-button.primary{color:white}@media(max-width:600px){.integration-detail-heading{align-items:flex-start;flex-wrap:wrap;gap:10px}.integration-detail-link{margin-left:4px}}
+
+.integration-method-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
+.integration-guide .integration-method-tabs button{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;min-height:48px;padding:9px 8px;border:1px solid transparent;border-radius:8px;cursor:pointer;font:inherit;font-size:14px;line-height:1.35;color:var(--muted)}
+.integration-guide .integration-method-tabs button:hover{color:var(--text);background:var(--surface)}
+.integration-guide .integration-method-tabs button[aria-selected=true]{background:var(--surface);border-color:var(--border);color:var(--text);font-weight:650}
+.integration-guide .integration-method-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.integration-recommended{font-size:11px;font-weight:600;color:var(--secondary)}
+.integration-install{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.integration-install>div{flex:1 1 280px}
+.integration-install p{color:var(--muted);margin:0;font-size:14px}
+.integration-prompt-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.integration-prompt-actions .integration-detail-link,.integration-install .integration-detail-link{margin-left:0}
+#integration-copy-status{font-size:13px;color:var(--muted)}
+#integration-copy-status:empty{display:none}
+@media(max-width:600px){.integration-guide .integration-method-tabs button{flex-direction:column;gap:2px;padding:8px 4px;font-size:13px}.integration-recommended{font-size:10px}.integration-install{align-items:flex-start}.integration-prompt-actions{gap:6px 8px}}

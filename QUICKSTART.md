@@ -1,5 +1,7 @@
 # Recipe Visualizer — use directly with AI
 
+For a requested Notion or Obsidian destination, use the [note-taking integration instructions](#note-taking-integrations) instead of generic HTML delivery.
+
 ## Conversation entry gate
 
 If the user supplies only the setup prompt or asks to start without identifying a recipe, your first response must be ONLY a short question such as "What recipe would you like to visualize? You can paste a recipe, share a link, or name a dish." STOP and wait. Do not ask about servings, artwork, nutrition, tutorials or contributions until a recipe is identified. If the initial message already includes an identifiable recipe, skip this gate and proceed to discovery. For an existing recipe, preserve its contents unless the user requests changes.
@@ -121,5 +123,12 @@ During customization, unless already specified, ask: Would you like an interacti
 For approved contributions, inspect authenticated connector capabilities before uploads. Use supported GitHub connector operations first; do not require CLI. Never send binary WebP or its base64 representation through a text-only file writer. If binary upload is unsupported, use an available authorized binary-capable method or deliver actual files separately, create a valid metadata draft PR where permitted, and continue recipe delivery.
 
 
-## Notion integration
-When the user selects Notion, follow the [Notion HTML and embed guide](https://github.com/Kumo-HQ/recipe-visualizer/blob/main/skills/recipe-embedder/references/notion.md). For Notion HTML, use only an actual Playground Standalone HTML export or the official bundled [template](https://kumo-hq.github.io/recipe-visualizer/library/recipe-visualizer-template.html); replace the JSON data blocks only. Never invent a page or use a CDN or dynamic import. If you cannot access the actual file, offer an Embed link or manual export. Preserve the editable recipe and display JSON and replace the snapshot for edits. Do not require a Notion plugin or Worker. If HTML upload or rendering is unavailable, offer a short direct embed or downloadable HTML and JSON; report what was actually verified.
+
+## Note-taking integrations
+
+When a user selects Notion or Obsidian, route to its platform-specific guide **before** the generic HTML/link delivery workflow. Prefer an existing authorized MCP connection to the destination; manual import and in-app AI are also supported. Inspect available connector capabilities, resolve the exact target, and never invent tool names or require a separate Recipe Visualizer MCP.
+
+- **Notion:** Follow the [Notion guide](https://github.com/Kumo-HQ/recipe-visualizer/blob/main/skills/recipe-embedder/references/notion.md). Use an actual Playground Standalone HTML export or the [official bundled template](https://kumo-hq.github.io/recipe-visualizer/library/recipe-visualizer-template.html), modifying only the JSON data blocks. Do not generate a custom renderer, use runtime imports or paste raw HTML into a code block as a substitute. Use a file-backed HTML block if supported; preserve editable recipe and display JSON and replace the existing snapshot on edits. If actual file editing/upload is unavailable, supply validated JSON for manual export or an appropriate short embed link if requested. No Notion plugin or Worker required.
+- **Obsidian:** Follow the [Obsidian guide](https://github.com/Kumo-HQ/recipe-visualizer/blob/main/skills/recipe-embedder/references/obsidian.md). With the installed community plugin, create or update an ordinary Markdown fence named `recipe-visualizer` containing JSON with separate `recipe` and `display` objects. Never generate HTML, JavaScript or a new renderer. If vault write tools are unavailable, return the fence or combined JSON for manual import.
+
+Read existing source data before editing, preserve unrelated content and display preferences, and avoid repeating research or artwork generation for valid supplied JSON. Report precisely which write/render operations were verified; never publish private recipes to get a URL.

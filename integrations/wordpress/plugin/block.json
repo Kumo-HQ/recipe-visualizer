@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "kumo-hq/recipe-visualizer",
+  "version": "0.1.0",
+  "title": "Recipe Visualizer",
+  "category": "widgets",
+  "icon": "food",
+  "description": "Interactive dependency graphs, tables and Gantt charts from recipe JSON.",
+  "textdomain": "recipe-visualizer",
+  "attributes": {
+    "recipeJSON": {
+      "type": "string",
+      "default": ""
+    },
+    "displayJSON": {
+      "type": "string",
+      "default": "{}"
+    },
+    "externalArtwork": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "supports": {
+    "html": false
+  },
+  "editorScript": "kumo-rv-editor",
+  "viewScript": "kumo-rv-view",
+  "style": "kumo-rv-style"
+}

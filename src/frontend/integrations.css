@@ -17,3 +17,5 @@
 #integration-copy-status{font-size:13px;color:var(--muted)}
 #integration-copy-status:empty{display:none}
 @media(max-width:600px){.integration-guide .integration-method-tabs button{flex-direction:column;gap:2px;padding:8px 4px;font-size:13px}.integration-recommended{font-size:10px}.integration-install{align-items:flex-start}.integration-prompt-actions{gap:6px 8px}}
+
+.integration-method-tabs-two{grid-template-columns:repeat(2,minmax(0,1fr))}

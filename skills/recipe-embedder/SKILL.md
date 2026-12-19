@@ -7,6 +7,8 @@ description: Generate private interactive HTML, clickable Recipe Visualizer link
 
 For Notion or Obsidian destinations, use the [note-taking integration instructions](#note-taking-integrations) before generic HTML/link delivery.
 
+For integrating the renderer into an existing JavaScript or TypeScript application, use the [npm application integration guide](references/npm.md) instead of generating a standalone HTML snapshot or a custom renderer.
+
 ## HTML-first delivery
 For AI chat users prefer an actual HTML file containing validated recipe JSON and the official renderer, following https://github.com/Kumo-HQ/recipe-visualizer/blob/main/skills/recipe-embedder/references/local-html.md. Use the official published npm package `@kumo-hq/recipe-visualizer` (minimum 0.1.3 for reliable ingredient and technique artwork). Verify the latest stable npm release and pin its exact version in the HTML; follow the HTML reference for the CDN import, same-version fallback, official controller and catalog setup. Do not use a hand-built renderer or the GitHub Pages library as the default. Offer portable JSON as well. Link-generation instructions apply only when links are requested; do not encode long recipes into URLs or publish private data. Preserve approved artwork and verified PR IDs.
 

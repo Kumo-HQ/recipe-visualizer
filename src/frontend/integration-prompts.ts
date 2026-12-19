@@ -30,3 +30,40 @@ export function integrationPrompt(platform:NoteIntegration,method:'mcp'|'native'
   'For edits locate the exact existing fence and replace only the requested JSON object or fields, preserving other Markdown and recipe settings. Do not duplicate the block. Verify the saved note and, if available, its Reading view or Live Preview. If there is no authorized vault write capability, return the Markdown block or validated combined JSON for manual import; do not claim a write or render occurred.'
  ].join('\n\n');
 }
+
+export const npmGuide=repo+'skills/recipe-embedder/references/npm.md';
+export type NpmIntegrationMethod='ai'|'manual';
+export const npmIntegrationMethods=[
+ {id:'ai',label:'Build with AI'},
+ {id:'manual',label:'Manual setup'}
+] as const satisfies readonly {id:NpmIntegrationMethod;label:string}[];
+export const DEFAULT_NPM_INTEGRATION_METHOD:NpmIntegrationMethod='ai';
+export const npmIntegrationPrompt=[
+ 'Integrate the official @kumo-hq/recipe-visualizer npm package into my existing application. Read '+npmGuide+' and inspect the current application architecture, package manager, existing components and dependency lockfile before editing. Ask only for missing integration requirements.',
+ 'Use the latest stable compatible release verified from the npm registry; install with the project’s existing package manager and preserve its lockfile. Verify exports against the installed version. Use createRecipeController, mountRecipeView, mountRecipeControls and @kumo-hq/recipe-visualizer/style.css. Do not recreate the dependency graph, Gantt chart, table, artwork system, or rendering engine. Use official controls or bind existing host controls to the same controller.',
+ 'Keep recipe JSON and display JSON separate and validate them with validateRecipe and validateDisplay. Reuse valid supplied data; for new recipes follow '+repo+'QUICKSTART.md. Preserve existing recipe content, catalog IDs, custom artwork and display preferences. The public Cooking Catalog is loaded by the engine; do not hard-code catalog artwork or require a new MCP endpoint. Never publish private recipes or assets.',
+ 'Mount browser-only rendering after the host DOM is ready, including client-side lifecycle handling for SSR frameworks. Dispose views, controls and subscriptions on cleanup, and recreate the controller when the recipe changes. Keep the app’s existing theme and navigation. Use controller.set or setDisplay for presentation changes without rewriting the recipe.',
+ 'Run the project’s build and relevant tests. Verify graph, Gantt, table, ingredient and technique artwork, serving controls, mobile layout and cleanup in the actual application where possible. Report any unsupported API, unavailable artwork or unverified behavior. Do not substitute a handwritten renderer or claim rendering you have not tested.'
+].join('\n\n');
+export const npmMountExample=`import {
+  validateRecipe, validateDisplay,
+  createRecipeController, mountRecipeControls, mountRecipeView
+} from '@kumo-hq/recipe-visualizer';
+import '@kumo-hq/recipe-visualizer/style.css';
+
+// Pass your existing DOM elements and JSON documents.
+export function mountRecipe(toolbar, host, recipeJSON, displayJSON = {}) {
+  const recipe = validateRecipe(recipeJSON);
+  const display = validateDisplay(displayJSON);
+  const controller = createRecipeController(recipe, display);
+  const disposeControls = mountRecipeControls(toolbar, controller);
+  const disposeView = mountRecipeView(host, controller);
+
+  return {
+    controller,
+    dispose() {
+      disposeControls();
+      disposeView();
+    }
+  };
+}`;

@@ -1,5 +1,5 @@
 === Recipe Visualizer ===
-Contributors: 
+Contributors: kumohq
 Tags: recipes, cooking, block, visualization
 Requires at least: 6.3
 Requires PHP: 7.4

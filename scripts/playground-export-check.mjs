@@ -57,5 +57,32 @@ try{
   await surface.getByRole('button',{name:'Graph',exact:true}).click();
   await surface.locator('svg [data-recipe-kind="action"]').first().waitFor({state:'visible'});
  }
+ // Web embedding instructions have one canonical home, with old docs links preserved.
+ const guide=await context.newPage();
+ await guide.goto(origin+base+'integrations/#web');
+ await guide.getByRole('heading',{name:'Web Component',exact:true}).waitFor();
+ assert.ok((await guide.getByRole('textbox',{name:'Web Component HTML example'}).inputValue()).includes(moduleURL));
+ assert.ok((await guide.getByRole('textbox',{name:'Iframe HTML example'}).inputValue()).includes('<iframe'));
+ assert.equal(await guide.getByRole('link',{name:'Developer documentation →',exact:true}).count(),1);
+ await context.grantPermissions(['clipboard-read','clipboard-write'],{origin});
+ await guide.locator('#copy-web-component').click();
+ await guide.locator('#web-component-status').filter({hasText:'Copied to clipboard.'}).waitFor();
+ assert.equal(await guide.evaluate(()=>navigator.clipboard.readText()),await guide.locator('#web-component-code').inputValue());
+ await guide.setViewportSize({width:390,height:844});
+ await guide.evaluate(()=>document.documentElement.dataset.theme='light');
+ assert.ok(await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Web integration should fit mobile viewport');
+ await guide.evaluate(()=>document.documentElement.dataset.theme='dark');
+ assert.ok(await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Dark web integration should fit mobile viewport');
+ await guide.goto(origin+base+'docs/');
+ await guide.getByRole('link',{name:'Web embeds integration',exact:true}).waitFor();
+ assert.equal(await guide.locator('.docs-sidebar a').filter({hasText:'Iframe'}).count(),0);
+ await guide.goto(origin+base+'docs/#quick');
+ await guide.getByRole('heading',{name:'1. Browser JavaScript'}).waitFor({state:'visible'});
+ for(const old of ['web-component','iframe']){
+  await guide.goto(origin+base+'docs/#'+old);
+  await guide.waitForURL(origin+base+'integrations/#web');
+  await guide.getByRole('heading',{name:'Web Component',exact:true}).waitFor();
+ }
+ console.log('Web integration: direct instructions, clipboard, mobile layout, developer docs and old anchor redirects passed.');
  console.log('Playground: both HTML downloads preserve identical recipe/display JSON and render interactive table and graph.');
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

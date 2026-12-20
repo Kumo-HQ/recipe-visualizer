@@ -11,6 +11,7 @@ on:
       - '!src/collection.ts'
       - 'tests/**'
       - 'scripts/stage-package.mjs'
+      - 'scripts/web-component-check.mjs'
       - 'scripts/release-version*.mjs'
       - 'package.json'
       - 'package-lock.json'
@@ -57,6 +58,11 @@ jobs:
           test -s dist-package/recipe-visualizer-element.js
           test -f dist-package/recipe-visualizer.css
           node --input-type=module -e "import {compute, mountRecipeView} from './dist-package/recipe-visualizer.js'; if (typeof compute !== 'function' || typeof mountRecipeView !== 'function') process.exit(1)"
+      - name: Test Web Component in Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node scripts/web-component-check.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: npm-package-${{ github.run_id }}

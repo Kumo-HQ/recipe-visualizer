@@ -24,7 +24,11 @@ The custom element uses the existing graph, Gantt, table, serving controls and c
 
 ## Shopify integration
 
-Use [Custom Liquid or the native development-store app block](integrations/shopify/README.md) to display recipes on Shopify. The native app is a development preview, not an App Store listing.
+Use [Custom Liquid with a Web Component or iframe](integrations/shopify/README.md) to display recipes on Shopify. No official Shopify app is currently available.
+
+## Webflow integration
+
+Use [Webflow Code Embed](integrations/webflow/README.md) with the Web Component or iframe. An eligible Webflow plan is required; there is no marketplace app.
 
 ## Design
 - Schedule backwards from final serving action.

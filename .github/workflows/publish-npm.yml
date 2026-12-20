@@ -17,6 +17,7 @@ on:
       - 'package-release.json'
       - 'tsconfig*.json'
       - 'vite.library.config.ts'
+      - 'vite.web-component.config.ts'
       - 'vitest.config.*'
       - '.npmrc'
       - 'README.md'
@@ -52,6 +53,8 @@ jobs:
         run: |
           test -s dist-package/recipe-visualizer.js
           test -s dist-package/types/library.d.ts
+          test -s dist-package/types/web-component.d.ts
+          test -s dist-package/recipe-visualizer-element.js
           test -f dist-package/recipe-visualizer.css
           node --input-type=module -e "import {compute, mountRecipeView} from './dist-package/recipe-visualizer.js'; if (typeof compute !== 'function' || typeof mountRecipeView !== 'function') process.exit(1)"
       - uses: actions/upload-artifact@v4

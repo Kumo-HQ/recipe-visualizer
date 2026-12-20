@@ -21,8 +21,18 @@ export default function Panel(){
     validateRecipe(data.recipe);validateDisplay(data.display);
    }
    await widget.setProp('recipe-json',value);
-   if((await widget.getProp('recipe-json')||'')!==value)throw Error('Wix did not confirm the saved settings.');
-   setStatus('Saved');
+   // The editor can render the update before getProp reflects it.
+   const expected=value.replaceAll('\r\n','\n');
+   for(let attempt=0;attempt<5;attempt++){
+    if(attempt>0)await new Promise(resolve=>setTimeout(resolve,200));
+    const saved=await widget.getProp('recipe-json');
+    const actual=typeof saved==='string'?saved.replaceAll('\r\n','\n'):saved==null?'':undefined;
+    if(actual===expected){
+     setStatus('Applied. Save the site to keep changes.');
+     return;
+    }
+   }
+   setStatus('Recipe sent to Wix. Save the site and reopen Settings to verify.');
   }catch(error){setStatus(error instanceof Error?error.message:String(error));}
   finally{setBusy(false);}
  }

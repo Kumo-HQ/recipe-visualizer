@@ -60,7 +60,7 @@ function renderSiteBuilderIntegration(platform:SiteBuilder){
  const setup=shopify?'In Shopify, open Online Store → Themes → Customize and select the intended page template.':'In Webflow Designer, open the intended page or CMS template.';
  const target=shopify?'Add a Custom Liquid section or block where your theme supports it.':'Open the Add panel and insert a Code Embed element (not a Code Block).';
  const finish=shopify?'Paste the snippet, preview the theme, and save when ready.':'Paste the snippet, save and close the editor, then test on a published staging page before publishing live.';
- const requirement=shopify?'No Recipe Visualizer Shopify app or App Store installation is required. A compatible Shopify theme and your normal store subscription are required.':'No Recipe Visualizer Webflow app is required. Webflow Code Embed requires an eligible Workspace or active Site plan; the embed has a 50,000-character limit.';
+ const requirement=shopify?'No official Recipe Visualizer Shopify app is published. These manual methods require only a compatible Shopify theme and your normal store subscription.':'No Recipe Visualizer Webflow app is required. Webflow Code Embed requires an eligible Workspace or active Site plan; the embed has a 50,000-character limit.';
  const guide=github+'integrations/'+platform+'/README.md';
  const official=shopify?'https://help.shopify.com/en/manual/online-store/themes/customizing-themes/theme-editor/customizing-sections':'https://help.webflow.com/hc/en-us/articles/33961332238611-Custom-code-embed';
  bindMethodTabs<SiteBuilderMethod>(siteBuilderMethods,defaultSiteBuilderMethod,(method,panel)=>{

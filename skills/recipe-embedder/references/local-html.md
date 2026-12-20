@@ -1,6 +1,35 @@
-# Private interactive HTML — npm-first
+# Interactive HTML — Web Component first
 
-Recommended for AI chat users, long recipes and private artwork. Create and return a real downloadable HTML file (or interactive artifact using the same engine) with the complete validated recipe JSON embedded. Check actual host file creation and JavaScript module capabilities. No plugin, npm installation, account or private API endpoint is required for CDN delivery.
+For normal browsers and websites, create a real downloadable HTML file using the official Web Component. This is the compact, version-pinned export available in Playground as **Web Component HTML (online)**; **Copy Web Component** provides a paste-ready fragment. The existing **Standalone HTML** export remains separate and bundles the engine and CSS locally, which is required for Notion, restricted hosts, and recipes with pending catalog PR artwork. External catalog images can still require internet access.
+
+## Preferred Web Component (0.1.20+)
+
+Verify the current stable npm release and pin an exact compatible version. If verification is unavailable, use the known published 0.1.20 release below. Include this module once per page, then one or more custom elements. The engine provides its own CSS, controls, catalog artwork, and rendering. Replace the sample with full validated recipe and display JSON. Escape each literal less-than character in JSON as `\u003c`; do not interpolate untrusted HTML.
+
+```html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipe Visualizer</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js"></script>
+</head>
+<body>
+<recipe-visualizer>
+  <script type="application/json" data-recipe>{"title":"Toast","ingredients":[{"id":"bread","label":"Bread","quantity":{"amount":2,"unit":"slices"}}],"actions":[{"id":"toast","label":"Toast bread","after":[],"uses":["bread"],"duration":3}],"final":"toast","servings":{"mode":"adjustable","base":2}}</script>
+  <script type="application/json" data-display>{"view":"graph","icons":"all"}</script>
+  <p>Recipe visualization requires JavaScript and access to the renderer CDN.</p>
+</recipe-visualizer>
+</body>
+</html>
+```
+
+For pending catalog PRs, use the actual Playground Standalone HTML export or the [bundled template](https://kumo-hq.github.io/recipe-visualizer/library/recipe-visualizer-template.html), fill its recipe-data, display-data and catalog-pr-data JSON blocks while preserving the bundled engine and CSS. For Notion follow [its platform guide](notion.md). If external modules are blocked, use the bundled template, not a custom replacement renderer.
+
+## Advanced controller integration (existing legacy-compatible path)
+
+Use the following advanced controller integration only when explicit host controls or existing low-level integrations require it. Create and return a real downloadable HTML file (or interactive artifact using the same engine) with the complete validated recipe JSON embedded. Check actual host file creation and JavaScript module capabilities. No plugin, npm installation, account or private API endpoint is required for CDN delivery.
 
 ## Official renderer and version
 

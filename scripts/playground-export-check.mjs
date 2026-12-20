@@ -62,17 +62,39 @@ try{
  await guide.goto(origin+base+'integrations/#web');
  await guide.getByRole('heading',{name:'Web Component',exact:true}).waitFor();
  assert.ok((await guide.getByRole('textbox',{name:'Web Component HTML example'}).inputValue()).includes(moduleURL));
- assert.ok((await guide.getByRole('textbox',{name:'Iframe HTML example'}).inputValue()).includes('<iframe'));
+ const componentTab=guide.getByRole('tab',{name:'Web Component Recommended'}),iframeTab=guide.getByRole('tab',{name:'Iframe',exact:true}),htmlTab=guide.getByRole('tab',{name:'HTML File',exact:true});
+ assert.equal(await componentTab.getAttribute('aria-selected'),'true');
+ assert.equal(await guide.getByRole('textbox',{name:'Iframe HTML example'}).count(),0);
+ assert.equal(await guide.getByRole('tabpanel').getAttribute('aria-labelledby'),'method-component');
  assert.equal(await guide.getByRole('link',{name:'Developer documentation →',exact:true}).count(),1);
  await context.grantPermissions(['clipboard-read','clipboard-write'],{origin});
  await guide.locator('#copy-web-component').click();
  await guide.locator('#web-component-status').filter({hasText:'Copied to clipboard.'}).waitFor();
  assert.equal(await guide.evaluate(()=>navigator.clipboard.readText()),await guide.locator('#web-component-code').inputValue());
+ await componentTab.focus();
+ await componentTab.press('ArrowRight');
+ assert.equal(await iframeTab.getAttribute('aria-selected'),'true');
+ assert.ok((await guide.getByRole('textbox',{name:'Iframe HTML example'}).inputValue()).includes('<iframe'));
+ assert.equal(await guide.getByRole('textbox',{name:'Web Component HTML example'}).count(),0);
+ await guide.locator('#copy-web-iframe').click();
+ await guide.locator('#web-iframe-status').filter({hasText:'Copied to clipboard.'}).waitFor();
+ assert.equal(await guide.evaluate(()=>navigator.clipboard.readText()),await guide.locator('#web-iframe-code').inputValue());
+ await htmlTab.click();
+ assert.equal(await htmlTab.getAttribute('aria-selected'),'true');
+ await guide.getByRole('heading',{name:'HTML file',exact:true}).waitFor({state:'visible'});
+ assert.ok((await guide.getByRole('tabpanel').textContent()).includes('Standalone HTML'));
+ assert.equal(await guide.getByRole('textbox').count(),0);
+ await htmlTab.press('Home');
+ assert.equal(await componentTab.getAttribute('aria-selected'),'true');
  await guide.setViewportSize({width:390,height:844});
  await guide.evaluate(()=>document.documentElement.dataset.theme='light');
  assert.ok(await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Web integration should fit mobile viewport');
  await guide.evaluate(()=>document.documentElement.dataset.theme='dark');
  assert.ok(await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Dark web integration should fit mobile viewport');
+ for(const tab of [iframeTab,htmlTab,componentTab]){
+  await tab.click();
+  assert.ok(await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'All integration tabs fit mobile viewport');
+ }
  await guide.goto(origin+base+'docs/');
  await guide.getByRole('link',{name:'Web embeds integration',exact:true}).waitFor();
  assert.equal(await guide.locator('.docs-sidebar a').filter({hasText:'Iframe'}).count(),0);
@@ -83,6 +105,6 @@ try{
   await guide.waitForURL(origin+base+'integrations/#web');
   await guide.getByRole('heading',{name:'Web Component',exact:true}).waitFor();
  }
- console.log('Web integration: direct instructions, clipboard, mobile layout, developer docs and old anchor redirects passed.');
+ console.log('Web integration: default recommended tab, keyboard navigation, all panels, both copy buttons, mobile layout and legacy redirects passed.');
  console.log('Playground: both HTML downloads preserve identical recipe/display JSON and render interactive table and graph.');
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

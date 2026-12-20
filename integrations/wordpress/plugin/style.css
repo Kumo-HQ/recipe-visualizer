@@ -3,6 +3,24 @@
 .kumo-rv-toolbar [hidden]{display:none!important}
 .kumo-rv-view{overflow:auto;max-width:100%;min-width:0}
 .kumo-rv-view .recipe-table{border-collapse:collapse}
+[data-kumo-rv-scheme] {
+  color: var(--recipe-visualizer-text, inherit);
+  background: var(--recipe-visualizer-background, transparent);
+  --rv-table-border: color-mix(in srgb, currentColor 65%, transparent);
+  --rv-stepper-border: var(--rv-table-border);
+  --rv-control-active: color-mix(in srgb, var(--recipe-visualizer-accent, currentColor) 18%, transparent);
+  --rv-control-active-text: currentColor;
+}
+[data-kumo-rv-scheme='light'] {
+  color-scheme: light;
+  --recipe-visualizer-background: #fff;
+  --recipe-visualizer-text: #172554;
+}
+[data-kumo-rv-scheme='dark'] {
+  color-scheme: dark;
+  --recipe-visualizer-background: #182232;
+  --recipe-visualizer-text: #e2e8f0;
+}
 .kumo-rv-editor{display:grid;gap:12px;padding:16px;border:1px solid #94a3b8;border-radius:8px;margin-bottom:16px}
 .kumo-rv-editor textarea{font-family:monospace}
 .kumo-rv-editor input[type=file]{display:block;max-width:100%;margin-top:6px}

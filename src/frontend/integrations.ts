@@ -1,6 +1,6 @@
 import {mountHeader} from './shared/header';
 import './integrations.css';
-import {WEB_COMPONENT_URL} from './web-component-html';
+import {WEB_COMPONENT_SCRIPT,WEB_COMPONENT_HOST_STYLE} from './web-component-html';
 import {DEFAULT_INTEGRATION_METHOD,integrationMethods,integrationPrompt,notionGuide,obsidianGuide,obsidianListing,npmGuide,npmIntegrationMethods,DEFAULT_NPM_INTEGRATION_METHOD,npmIntegrationPrompt,npmMountExample,type NpmIntegrationMethod,type IntegrationMethod,type NoteIntegration} from './integration-prompts';
 mountHeader('Integrations');
 const base=import.meta.env.BASE_URL;
@@ -42,9 +42,9 @@ function bindPromptCopy(panel:HTMLElement,prompt:string){
  bindTextCopy(panel.querySelector<HTMLTextAreaElement>('#integration-prompt')!,panel.querySelector<HTMLButtonElement>('#copy-integration')!,panel.querySelector<HTMLElement>('#integration-copy-status')!,prompt,'Copy prompt');
 }
 function renderWebIntegration(){
- const component='<script type="module" src="'+WEB_COMPONENT_URL+'"></script>\n<recipe-visualizer\n  recipe-src="https://example.com/recipe.json"\n  display-src="https://example.com/display.json">\n</recipe-visualizer>';
+ const component=WEB_COMPONENT_SCRIPT+'\n'+WEB_COMPONENT_HOST_STYLE+'\n<recipe-visualizer data-rv-follow-host\n  recipe-src="https://example.com/recipe.json"\n  display-src="https://example.com/display.json">\n</recipe-visualizer>';
  const root=new URL(base,location.origin).href;
- const iframe='<iframe\n  src="'+root+'embed/?src=https%3A%2F%2Fexample.com%2Frecipe.json&view=graph"\n  width="100%" height="600" style="border:0"\n  title="Recipe visualization">\n</iframe>';
+ const iframe='<iframe\n  src="'+root+'embed/?src=https%3A%2F%2Fexample.com%2Frecipe.json&view=graph"\n  width="100%" height="600" style="border:0;color-scheme:inherit"\n  title="Recipe visualization">\n</iframe>';
  bindMethodTabs<WebMethod>(webMethods,defaultWebMethod,(method,panel)=>{
   panel.innerHTML=webPanels[method];
   if(method==='html')return;

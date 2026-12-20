@@ -1,5 +1,7 @@
 # Recipe Visualizer for Webflow
 
+New Web Component snippets follow the surrounding page's color scheme in Auto mode. Set `--recipe-visualizer-background`, `--recipe-visualizer-text`, and `--recipe-visualizer-accent` in the surrounding CSS for exact colors. Iframe embeds follow the parent `color-scheme` when the host exposes it.
+
 No native marketplace app or additional Recipe Visualizer fee is required. Webflow's Code Embed feature is available with an eligible Workspace (Core, Growth, Agency, Freelancer) or active Site plan. This is a manual integration, not a Webflow Marketplace listing.
 
 ## Web Component (recommended)

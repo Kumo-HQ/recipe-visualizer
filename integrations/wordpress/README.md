@@ -1,5 +1,7 @@
 # Recipe Visualizer WordPress adapter
 
+The block inherits the site's text and background in Auto mode. Use `display.colorScheme` to select `light` or `dark` explicitly.
+
 Development adapter in the core monorepo. A native dynamic Gutenberg block stores `recipeJSON` and `displayJSON` as strings, with an explicit `externalArtwork` flag (off by default). External agents can update these attributes through authorized WordPress editing tools, preserving surrounding post blocks. No private recipe upload or new service is needed.
 
 ## Build and try

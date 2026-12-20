@@ -29,6 +29,7 @@
       await loadEngine();
       if (!block.isConnected) return;
       const element = document.createElement('recipe-visualizer');
+      element.setAttribute('data-rv-follow-host', '');
       element.recipe = data.recipe;
       element.display = data.display;
       element.addEventListener('recipe-ready', () => {

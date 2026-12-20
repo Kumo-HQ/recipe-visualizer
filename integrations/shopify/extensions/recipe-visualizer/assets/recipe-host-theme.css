@@ -1,0 +1,11 @@
+recipe-visualizer[data-rv-follow-host][data-rv-scheme='auto'] {
+  color: var(--recipe-visualizer-text, inherit);
+  color-scheme: inherit;
+  --surface: var(--recipe-visualizer-background, Canvas);
+  --text: currentColor;
+  --border: color-mix(in srgb, currentColor 25%, transparent);
+  --rv-table-border: color-mix(in srgb, currentColor 65%, transparent);
+  --rv-stepper-border: var(--rv-table-border);
+  --rv-control-active: color-mix(in srgb, var(--recipe-visualizer-accent, currentColor) 18%, transparent);
+  --rv-control-active-text: currentColor;
+}

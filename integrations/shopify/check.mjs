@@ -7,6 +7,8 @@ test('Theme block targets a section, uses escaped merchant settings and loads on
  const schema=JSON.parse(liquid.match(/{% schema %}([\s\S]*?){% endschema %}/)[1]);
  assert.equal(schema.target,'section');
  assert.equal(schema.javascript,'recipe-loader.js');
+ assert.equal(schema.stylesheet,'recipe-host-theme.css');
+ assert.match(await read('./extensions/recipe-visualizer/assets/'+schema.stylesheet),/data-rv-follow-host/);
  assert.ok(schema.settings.some(s=>s.id==='recipe_json'&&s.type==='textarea'));
  assert.match(liquid,/block\.settings\.recipe_json \| escape/);
  assert.match(liquid,/request\.design_mode/);

@@ -1,5 +1,7 @@
 # Recipe Visualizer for Shopify — manual integration
 
+In Auto mode, newly copied Web Component snippets and the development app block follow the theme's color scheme. Set `--recipe-visualizer-background`, `--recipe-visualizer-text`, and `--recipe-visualizer-accent` in the surrounding CSS for exact colors. Combined JSON can select `light` or `dark` explicitly.
+
 **Supported now:** Web Component and iframe via Custom Liquid. There is no official Shopify App Store plugin. Native app development and deployment are paused; the prototype is retained for future development.
 
 Two independent paths share the existing Recipe Visualizer Web Component. No shopping cart, customer, product or order API permissions are requested.

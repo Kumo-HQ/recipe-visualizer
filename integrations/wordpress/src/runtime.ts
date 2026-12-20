@@ -8,6 +8,7 @@ export function mount(host:HTMLElement,recipeText:string,displayText:string,exte
  const {recipe,display}=parseDocuments(recipeText,displayText);
  const doc=runtimeDocuments(recipe,display,externalArtwork);
  const controller=createRecipeController(doc.recipe,doc.display);
+ host.dataset.kumoRvScheme=display.colorScheme??'auto';
  const toolbar=document.createElement('div');toolbar.className='kumo-rv-toolbar';
  const view=document.createElement('div');view.className='kumo-rv-view';
  if(display.controls?.title!==false){const title=document.createElement('h3');title.textContent=recipe.title;host.append(title);}

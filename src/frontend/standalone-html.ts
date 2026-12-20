@@ -22,7 +22,10 @@ body{font:15px/1.5 system-ui,sans-serif;margin:0;background:var(--page);color:va
  const lib=RecipeVisualizer;
  const recipe=lib.validateRecipe(JSON.parse(document.getElementById('recipe-data').textContent));
  const display=lib.validateDisplay(JSON.parse(document.getElementById('display-data').textContent));
- document.documentElement.dataset.theme=display.colorScheme==='dark'||(display.colorScheme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+ const media=matchMedia('(prefers-color-scheme: dark)');
+ const updateTheme=()=>{document.documentElement.dataset.theme=display.colorScheme==='dark'||(display.colorScheme!=='light'&&media.matches)?'dark':'light';};
+ updateTheme();
+ if(display.colorScheme!=='light'&&display.colorScheme!=='dark')media.addEventListener('change',updateTheme);
  const title=document.getElementById('title');title.textContent=recipe.title;title.hidden=display.controls?.title===false;
  const pr=JSON.parse(document.getElementById('catalog-pr-data').textContent);if(pr){try{const warnings=await lib.prepareCatalog(recipe,pr);if(warnings?.length)status.textContent=warnings.join('; ');}catch{status.textContent='Pending catalog artwork could not be loaded.';}}
  const controller=lib.createRecipeController(recipe,display);lib.mountRecipeControls(document.getElementById('toolbar'),controller);lib.mountRecipeView(visual,controller);

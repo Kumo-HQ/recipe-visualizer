@@ -1,0 +1,10 @@
+{
+  "name": "recipe-visualizer-shopify",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "shopify app dev",
+    "build": "shopify app build",
+    "deploy": "shopify app deploy --allow-updates"
+  }
+}

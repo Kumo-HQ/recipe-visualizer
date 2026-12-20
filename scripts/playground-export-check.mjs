@@ -158,9 +158,11 @@ try{
  await wix.goto(origin+'/wix.html');
  const widgets=wix.locator('wix-recipe-visualizer');
  await widgets.nth(0).getByRole('status').filter({hasText:'Open Settings'}).waitFor();
+ const artwork=origin+base+'brand.svg';
  const wixData={
-  recipe:{...storefrontData.recipe,servings:{mode:'adjustable',base:2}},
-  display:{...storefrontData.display,servings:2,controls:{...storefrontData.display.controls,servingControl:true}},
+  recipe:{...storefrontData.recipe,servings:{mode:'adjustable',base:2},ingredients:storefrontData.recipe.ingredients.map((ingredient,index)=>
+   index===0?{...ingredient,image:{source:'url',value:artwork}}:ingredient)},
+  display:{...storefrontData.display,icons:'all',servings:2,controls:{...storefrontData.display.controls,servingControl:true}},
  };
  await widgets.nth(0).evaluate((el,data)=>el.setAttribute('recipe-json',JSON.stringify(data)),wixData);
  await widgets.nth(0).locator('recipe-visualizer table').waitFor({state:'visible'});
@@ -170,6 +172,7 @@ try{
  await widgets.nth(0).locator('.rv-gantt svg').waitFor({state:'visible'});
  await widgets.nth(0).getByRole('button',{name:'Graph',exact:true}).click();
  await widgets.nth(0).locator('svg [data-recipe-kind="action"]').first().waitFor({state:'visible'});
+ await widgets.nth(0).locator(`svg image[href="${artwork}"]`).first().waitFor({state:'visible'});
  const graphIngredient=widgets.nth(0).locator('svg [data-recipe-kind="ingredient"]').first();
  await graphIngredient.dispatchEvent('pointerover',{pointerType:'mouse'});
  assert.match(await graphIngredient.getAttribute('style'),/scale\(/);

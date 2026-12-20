@@ -1,10 +1,10 @@
 name: Wix native app
 on:
   pull_request:
-    paths: ['integrations/wix/**', '.github/workflows/wix.yml']
+    paths: ['integrations/wix/**', 'scripts/playground-export-check.mjs', '.github/workflows/wix.yml']
   push:
     branches: [main]
-    paths: ['integrations/wix/**', '.github/workflows/wix.yml']
+    paths: ['integrations/wix/**', 'scripts/playground-export-check.mjs', '.github/workflows/wix.yml']
   workflow_dispatch:
     inputs:
       release:

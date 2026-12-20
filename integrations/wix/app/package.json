@@ -1,0 +1,29 @@
+{
+  "name": "recipe-visualizer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "wix app build",
+    "dev": "wix app dev",
+    "env": "wix app env",
+    "generate": "wix app generate",
+    "preview": "wix app preview",
+    "release": "wix app release",
+    "typecheck": "tsc --noEmit",
+    "wix": "wix"
+  },
+  "dependencies": {
+    "@kumo-hq/recipe-visualizer": "0.1.20",
+    "@wix/editor": "1.1185.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.1",
+    "@wix/cli": "^1.2.10",
+    "@wix/custom-extensions": "^1.0.8",
+    "typescript": "~6.0.2"
+  }
+}

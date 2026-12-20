@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 const root=dirname(fileURLToPath(import.meta.url));
 const folder=resolve(root,'app/src/extensions/site/widgets/recipe-visualizer');
 const name=basename(folder);
-// Preserve Wix-generated extension ID, tag, thumbnail, and project registration.
+// Preserve extension configuration, including the distinct Wix wrapper tag.
 await Promise.all([resolve(folder,name+'.extension.ts'),resolve(folder,name+'.tsx'),resolve(folder,name+'.panel.tsx')].map(p=>access(p)));
 await copyFile(resolve(root,'widget/element.tsx'),resolve(folder,name+'.tsx'));
 await copyFile(resolve(root,'widget/element.panel.tsx'),resolve(folder,name+'.panel.tsx'));

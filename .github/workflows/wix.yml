@@ -20,19 +20,26 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: '24.22.1'
       - run: node --check integrations/wix/install-widget.mjs
       - run: npm ci
       - run: npm test
       - run: npm run build -- --base=/recipe-visualizer/
+      - name: Verify registered Wix project
+        working-directory: integrations/wix/app
+        run: |
+          node ../install-widget.mjs
+          npm ci
+          npm run typecheck
+          npm run build
       - name: Test Wix widget and browser exports
         run: |
           npm install --no-save --package-lock=false playwright@1.66.1
           npx playwright install --with-deps chromium
-          node scripts/playground-export-check.mjs
+          node scripts/playground-export-check.mjs --wix-package
   deploy:
     needs: check
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && vars.WIX_AUTO_DEPLOY == 'true'))
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment: wix-development
     concurrency:
@@ -42,10 +49,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
-      - name: Require registered Wix CLI project
-        run: |
-          test -f integrations/wix/app/package-lock.json || { echo "Create and commit the account-linked Wix CLI app first (see integrations/wix/README.md)."; exit 1; }
+          node-version: '24.22.1'
       - run: node integrations/wix/install-widget.mjs
       - run: npm ci
         working-directory: integrations/wix/app
@@ -57,7 +61,11 @@ jobs:
           test -n "$WIX_API_KEY" || { echo "Configure WIX_API_KEY in the wix-development environment."; exit 1; }
           npx --no-install wix login --api-key "$WIX_API_KEY"
           npx --no-install wix app build
+      - name: Upload Wix development preview
+        if: ${{ !inputs.release }}
+        working-directory: integrations/wix/app
+        run: npx --no-install wix app preview
       - name: Create Wix app version
-        if: (github.event_name == 'workflow_dispatch' && inputs.release) || (github.event_name == 'push' && vars.WIX_AUTO_RELEASE == 'true')
+        if: inputs.release
         working-directory: integrations/wix/app
         run: npx --no-install wix app release --version-type minor --comment "Recipe Visualizer automated revision $GITHUB_SHA"

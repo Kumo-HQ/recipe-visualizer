@@ -4,3 +4,5 @@ coverage/
 
 public/library/
 dist-package/
+
+.wix/debug.log

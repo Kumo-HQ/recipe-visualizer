@@ -1,0 +1,24 @@
+{% if block.settings.recipe_json != blank %}
+  <div data-rv-shopify data-rv-json="{{ block.settings.recipe_json | escape }}" {{ block.shopify_attributes }}>
+    <button type="button" data-rv-load>Show interactive recipe</button>
+    <p role="status" data-rv-status></p>
+    <div data-rv-mount></div>
+  </div>
+{% elsif request.design_mode %}
+  <p {{ block.shopify_attributes }}>Export Combined JSON from Recipe Visualizer Playground and paste it into the Recipe and display JSON setting.</p>
+{% endif %}
+{% schema %}
+{
+  "name": "Recipe Visualizer",
+  "target": "section",
+  "javascript": "recipe-loader.js",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "recipe_json",
+      "label": "Recipe and display JSON",
+      "info": "Paste the Combined JSON export from Recipe Visualizer Playground. Recipe content is public on the storefront."
+    }
+  ]
+}
+{% endschema %}

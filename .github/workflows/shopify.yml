@@ -1,10 +1,10 @@
 name: Shopify integration
 on:
   pull_request:
-    paths: ['integrations/shopify/**', 'src/frontend/web-component-html.ts', '.github/workflows/shopify.yml']
+    paths: ['integrations/shopify/**', 'src/frontend/web-component-html.ts', 'scripts/playground-export-check.mjs', '.github/workflows/shopify.yml']
   push:
     branches: [main]
-    paths: ['integrations/shopify/**', 'src/frontend/web-component-html.ts', '.github/workflows/shopify.yml']
+    paths: ['integrations/shopify/**', 'src/frontend/web-component-html.ts', 'scripts/playground-export-check.mjs', '.github/workflows/shopify.yml']
   workflow_dispatch:
     inputs:
       release:
@@ -23,6 +23,14 @@ jobs:
           node-version: 24
       - run: node --test integrations/shopify/check.mjs
       - run: node --check integrations/shopify/extensions/recipe-visualizer/assets/recipe-loader.js
+      - run: npm ci
+      - run: npm test
+      - run: npm run build -- --base=/recipe-visualizer/
+      - name: Test Shopify storefront and existing exports
+        run: |
+          npm install --no-save --package-lock=false playwright@1.66.1
+          npx playwright install --with-deps chromium
+          node scripts/playground-export-check.mjs
   deploy:
     needs: validate
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && vars.SHOPIFY_AUTO_DEPLOY == 'true'))

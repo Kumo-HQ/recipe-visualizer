@@ -1,4 +1,6 @@
-# Recipe Visualizer for Shopify (development preview)
+# Recipe Visualizer for Shopify — manual integration
+
+**Supported now:** Web Component and iframe via Custom Liquid. There is no official Shopify App Store plugin. Native app development and deployment are paused; the prototype is retained for future development.
 
 Two independent paths share the existing Recipe Visualizer Web Component. No shopping cart, customer, product or order API permissions are requested.
 
@@ -6,11 +8,11 @@ Two independent paths share the existing Recipe Visualizer Web Component. No sho
 
 1. Open [Playground](https://kumo-hq.github.io/recipe-visualizer/playground/), create a recipe, and choose Export → Copy Web Component.
 2. In Shopify Online Store → Themes → Customize, open the desired page template. Add a Custom Liquid section or block where supported by your theme. Paste the complete snippet and preview it before saving. A template can affect multiple pages.
-3. For a theme that restricts module scripts, use a Playground-generated iframe in Custom Liquid instead. Verify that the browser and theme allow embedding.
+3. For iframe embedding, select Embed → HTML iframe in Playground, generate and copy the iframe code, paste it into Custom Liquid, preview, and save. Use this option if module scripts are restricted; verify the theme allows iframes. Adjust height as needed.
 
 The recipe is visible to storefront visitors. Do not paste confidential data. This path requires no Recipe Visualizer Shopify app installation.
 
-## Native theme app block (development store only)
+## Archived development prototype (not a supported installation method)
 
 Sign in at [Shopify Dev Dashboard](https://dev.shopify.com/dashboard), create your organization and a free development store (Stores → Create store → Dev). Use Node 24 and the CLI:
 

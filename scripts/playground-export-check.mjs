@@ -1,4 +1,5 @@
 import {chromium} from 'playwright';
+import ts from 'typescript';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
@@ -8,6 +9,7 @@ const root=resolve('dist'), base='/recipe-visualizer/';
 const moduleURL='https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js';
 const bundle=await readFile(resolve(root,'library/recipe-visualizer-element.js'));
 const output=new Map();
+const wixWidget=ts.transpileModule((await readFile('integrations/wix/widget/element.tsx','utf8')).replace('@kumo-hq/recipe-visualizer/web-component',moduleURL),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const shopifyRoot=resolve('integrations/shopify/extensions/recipe-visualizer');
 const shopifyLoader=await readFile(resolve(shopifyRoot,'assets/recipe-loader.js'));
 const liquid=await readFile(resolve(shopifyRoot,'blocks/recipe-visualizer.liquid'),'utf8');
@@ -18,6 +20,7 @@ const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.json
 const server=createServer(async(req,res)=>{
  try{
   const path=new URL(req.url,'http://localhost').pathname;
+  if(path==='/wix-widget.js'){res.setHeader('Content-Type','text/javascript');res.end(wixWidget);return;}
   if(path==='/shopify-loader.js'){res.setHeader('Content-Type','text/javascript');res.end(shopifyLoader);return;}
   if(output.has(path)){res.setHeader('Content-Type','text/html');res.end(output.get(path));return;}
   if(!path.startsWith(base)){res.writeHead(404).end();return;}
@@ -143,6 +146,36 @@ try{
   assert.ok(prompt.includes('QUICKSTART'));assert.ok(prompt.includes('Do not install or claim a native marketplace app'));
   assert.ok(await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' tabs should fit mobile viewport');
  }
+ // Render the same native widget class Wix will register, without Wix account services.
+ output.set('/wix.html','<!doctype html><script type="module">import Widget from "/wix-widget.js";customElements.define("wix-recipe-widget",Widget);</script><wix-recipe-widget></wix-recipe-widget><wix-recipe-widget></wix-recipe-widget>');
+ const wix=await context.newPage();
+ await wix.goto(origin+'/wix.html');
+ const widgets=wix.locator('wix-recipe-widget');
+ await widgets.nth(0).getByRole('status').filter({hasText:'Open Settings'}).waitFor();
+ await widgets.nth(0).evaluate((el,data)=>el.setAttribute('recipe-json',JSON.stringify(data)),storefrontData);
+ await widgets.nth(0).locator('recipe-visualizer table').waitFor({state:'visible'});
+ await widgets.nth(0).getByRole('button',{name:'Graph',exact:true}).click();
+ await widgets.nth(0).locator('svg [data-recipe-kind="action"]').first().waitFor({state:'visible'});
+ await widgets.nth(1).evaluate(el=>el.setAttribute('recipe-json','{invalid'));
+ await widgets.nth(1).getByRole('status').filter({hasText:'Unable to load recipe'}).waitFor();
+ await widgets.nth(1).evaluate((el,data)=>el.setAttribute('recipe-json',JSON.stringify(data)),storefrontData);
+ await widgets.nth(1).locator('recipe-visualizer table').waitFor({state:'visible'});
+ assert.equal(await widgets.nth(0).locator('recipe-visualizer').evaluate(el=>el.currentDisplay.view),'graph');
+ await guide.goto(origin+base+'integrations/#wix');
+ await guide.getByRole('heading',{name:'Embed a recipe URL in Wix'}).waitFor();
+ assert.equal(await guide.getByRole('tab',{name:'Embed URL Recommended'}).getAttribute('aria-selected'),'true');
+ assert.match(await guide.getByRole('tabpanel').textContent(),/Direct link/);
+ await guide.getByRole('tab',{name:'Web Component',exact:true}).click();
+ await guide.getByRole('heading',{name:'Add a Web Component to Wix'}).waitFor();
+ assert.match(await guide.getByRole('tabpanel').textContent(),/Embed HTML/);
+ await guide.getByRole('tab',{name:'AI assisted',exact:true}).click();
+ const wixPrompt=await guide.getByRole('textbox',{name:'Wix integration prompt'}).inputValue();
+ assert.match(wixPrompt,/QUICKSTART/);assert.match(wixPrompt,/Do not recreate the renderer/);
+ await guide.getByRole('button',{name:'Copy prompt'}).click();
+ await guide.getByRole('status').filter({hasText:'Copied to clipboard.'}).waitFor();
+ assert.equal(await guide.evaluate(()=>navigator.clipboard.readText()),wixPrompt);
+ assert.ok(await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ console.log('Wix: widget registration, combined JSON, interaction, invalid input recovery, independent instances and integration tabs passed.');
  console.log('Shopify: actual loader, escaped data fixture, on-demand engine, malformed input, independent blocks and integration tabs passed.');
  console.log('Web integration: default recommended tab, keyboard navigation, all panels, both copy buttons, mobile layout and legacy redirects passed.');
  console.log('Playground: both HTML downloads preserve identical recipe/display JSON and render interactive table and graph.');

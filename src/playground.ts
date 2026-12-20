@@ -1,3 +1,4 @@
+import {webComponentHtml,webComponentSnippet} from './frontend/web-component-html';
 import {standaloneHtml,fetchStandaloneAssets} from './frontend/standalone-html';
 import {getRecipe,saveRecipe} from './collection';
 import {makeEmbedUrl,readDisplaySource} from './embed-source';
@@ -122,7 +123,7 @@ picker.addEventListener('change',()=>{savedId=null;incomingDraft=null;catalogPR=
 function downloadExport(content:string,type:string,name:string){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 app.querySelector('#export')!.addEventListener('click',()=>{
  const dialog=document.createElement('dialog');dialog.className='pg-embed-dialog';dialog.setAttribute('aria-labelledby','export-heading');
- dialog.innerHTML='<header class="pg-embed-head"><div><h2 id="export-heading">Export recipe</h2><p>Choose a portable format.</p></div><button type="button" id="export-close" aria-label="Close">×</button></header><div class="pg-export-options"><button data-export="recipe">Recipe JSON</button><button data-export="display">Visualizer JSON</button><button data-export="combined">Combined JSON</button><button data-export="html">Standalone HTML</button></div><p id="export-status" role="status"></p>';
+ dialog.innerHTML='<header class="pg-embed-head"><div><h2 id="export-heading">Export recipe</h2><p>Choose a portable format.</p></div><button type="button" id="export-close" aria-label="Close">×</button></header><div class="pg-export-options"><button data-export="recipe">Recipe JSON</button><button data-export="display">Visualizer JSON</button><button data-export="combined">Combined JSON</button><button data-export="component">Web Component HTML (online)</button><button data-export="component-copy">Copy Web Component</button><button data-export="html">Standalone HTML</button></div><p id="export-status" role="status"></p>';
  document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove());dialog.querySelector<HTMLButtonElement>('#export-close')!.onclick=()=>dialog.close();
  const status=dialog.querySelector<HTMLElement>('#export-status')!;
  for(const button of Array.from(dialog.querySelectorAll<HTMLButtonElement>('[data-export]')))button.onclick=async()=>{
@@ -130,6 +131,11 @@ app.querySelector('#export')!.addEventListener('click',()=>{
    if(format==='recipe')downloadExport(exportRecipe(recipe),'application/json','recipe.recipe.json');
    else if(format==='display')downloadExport(exportDisplay(display),'application/json','visualizer.json');
    else if(format==='combined')downloadExport(JSON.stringify({recipe,display},null,2),'application/json','recipe-and-display.json');
+   else if(format==='component'||format==='component-copy'){
+    if(catalogPR){status.textContent='Pending catalog PR artwork requires Standalone HTML. Choose that export instead.';return;}
+    if(format==='component-copy'){try{await navigator.clipboard.writeText(webComponentSnippet(recipe,display));button.textContent='Copied';status.textContent='Web Component copied.';}catch{status.textContent='Clipboard unavailable. Download Web Component HTML instead.';}return;}
+    downloadExport(webComponentHtml(recipe,display),'text/html','recipe-visualizer-web.html');
+   }
    else{button.disabled=true;status.textContent='Preparing standalone HTML…';const assets=await fetchStandaloneAssets(import.meta.env.BASE_URL,import.meta.url);const html=standaloneHtml(recipe,display,assets.script,assets.css,catalogPR);if(dialog.open)downloadExport(html,'text/html','recipe-visualizer.html');}
    if(dialog.open)dialog.close();
   }catch(e){status.textContent=String(e);}finally{button.disabled=false;}

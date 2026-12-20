@@ -6,7 +6,7 @@
     "dev": "npm run build:library && vite",
     "build": "tsc --noEmit && npm run build:library && vite build",
     "test": "vitest run",
-    "build:library": "vite build --config vite.library.config.ts",
+    "build:library": "vite build --config vite.library.config.ts && vite build --config vite.web-component.config.ts",
     "build:package": "npm run build:library && tsc -p tsconfig.package.json && node scripts/stage-package.mjs"
   },
   "dependencies": {

@@ -26,6 +26,9 @@ The custom element uses the existing graph, Gantt, table, serving controls and c
 
 Use [Custom Liquid with a Web Component or iframe](integrations/shopify/README.md) to display recipes on Shopify. No official Shopify app is currently available.
 
+## Wix integration
+Use [Wix Embed Site or Embed HTML](integrations/wix/README.md) to render recipes. A native Wix app is in development and not listed yet.
+
 ## Webflow integration
 
 Use [Webflow Code Embed](integrations/webflow/README.md) with the Web Component or iframe. An eligible Webflow plan is required; there is no marketplace app.

@@ -1,0 +1,63 @@
+name: Wix native app
+on:
+  pull_request:
+    paths: ['integrations/wix/**', '.github/workflows/wix.yml']
+  push:
+    branches: [main]
+    paths: ['integrations/wix/**', '.github/workflows/wix.yml']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Create a Wix app version (does not submit the marketplace listing)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --check integrations/wix/install-widget.mjs
+      - run: npm ci
+      - run: npm test
+      - run: npm run build -- --base=/recipe-visualizer/
+      - name: Test Wix widget and browser exports
+        run: |
+          npm install --no-save --package-lock=false playwright@1.66.1
+          npx playwright install --with-deps chromium
+          node scripts/playground-export-check.mjs
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && vars.WIX_AUTO_DEPLOY == 'true'))
+    runs-on: ubuntu-latest
+    environment: wix-development
+    concurrency:
+      group: recipe-visualizer-wix
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Require registered Wix CLI project
+        run: |
+          test -f integrations/wix/app/package-lock.json || { echo "Create and commit the account-linked Wix CLI app first (see integrations/wix/README.md)."; exit 1; }
+      - run: node integrations/wix/install-widget.mjs
+      - run: npm ci
+        working-directory: integrations/wix/app
+      - name: Build Wix app
+        working-directory: integrations/wix/app
+        env:
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+        run: |
+          test -n "$WIX_API_KEY" || { echo "Configure WIX_API_KEY in the wix-development environment."; exit 1; }
+          npx --no-install wix login --api-key "$WIX_API_KEY"
+          npx --no-install wix app build
+      - name: Create Wix app version
+        if: (github.event_name == 'workflow_dispatch' && inputs.release) || (github.event_name == 'push' && vars.WIX_AUTO_RELEASE == 'true')
+        working-directory: integrations/wix/app
+        run: npx --no-install wix app release --version-type minor --comment "Recipe Visualizer automated revision $GITHUB_SHA"

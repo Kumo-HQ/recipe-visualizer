@@ -20,6 +20,10 @@ npm install @kumo-hq/recipe-visualizer
 
 Use the equivalent command in projects using pnpm, yarn or another package manager. Import the exported stylesheet once at a location permitted by the framework. These examples target the modern package API; if the installed version lacks an export, use a verified compatible version or explain the limitation. Do not reimplement the engine.
 
+### Custom element (optional)
+
+For simple HTML sites or frameworks that accept custom elements, verify the installed package exports `./web-component`, then import `@kumo-hq/recipe-visualizer/web-component` client-side. Use `<recipe-visualizer>` with `recipe-src` and `display-src` HTTPS/CORS URLs or set its `recipe` and `display` JavaScript properties. CSS is included; no separate stylesheet or Pages runtime is required. For no-install websites use the [Web Component documentation](https://kumo-hq.github.io/recipe-visualizer/docs/#web-component). Pin the actual package version in production.
+
 ### Mount and dispose
 
 Pass separate DOM containers for the toolbar and visualization and supply validated JSON documents (not encoded URLs).

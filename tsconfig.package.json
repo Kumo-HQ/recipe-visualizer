@@ -9,6 +9,7 @@
   },
   "include": [
     "src/library.ts",
+    "src/web-component.ts",
     "src/core.ts"
   ]
 }

@@ -183,6 +183,22 @@ try{
  assert.equal(await widgets.nth(0).locator('recipe-visualizer').evaluate(el=>el.currentDisplay.view),'graph');
  await wix.setViewportSize({width:375,height:800});
  assert.ok(await wix.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await wix.emulateMedia({colorScheme:'dark'});
+ const shell=widgets.nth(0).locator('.rv-shell');
+ const shellColors=()=>shell.evaluate(el=>{
+  const {backgroundColor,color}=getComputedStyle(el);
+  return [backgroundColor,color];
+ });
+ assert.deepEqual(await shellColors(),['rgb(255, 255, 255)','rgb(23, 37, 84)']);
+ await wix.evaluate(()=>{
+  document.documentElement.style.setProperty('--wst-color-fill-background-primary','#27213b');
+  document.documentElement.style.setProperty('--wst-color-text-primary','#f8efd4');
+ });
+ assert.deepEqual(await shellColors(),['rgb(39, 33, 59)','rgb(248, 239, 212)']);
+ await widgets.nth(0).evaluate((el,data)=>el.setAttribute('recipe-json',JSON.stringify({
+  ...data,display:{...data.display,colorScheme:'light'},
+ })),wixData);
+ assert.deepEqual(await shellColors(),['rgb(255, 255, 255)','rgb(23, 37, 84)']);
  await guide.goto(origin+base+'integrations/#wix');
  await guide.getByRole('heading',{name:'Embed a recipe URL in Wix'}).waitFor();
  assert.equal(await guide.getByRole('tab',{name:'Embed URL Recommended'}).getAttribute('aria-selected'),'true');

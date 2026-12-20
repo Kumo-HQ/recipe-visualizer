@@ -34,6 +34,8 @@ In the CLI's browser flow, choose an existing Wix development site or create a f
 
 Edit the canonical widget and panel in `widget/`, then run `install-widget.mjs` and commit both source and installed copies. Keep Wix IDs and the `wix-recipe-visualizer` wrapper tag stable. Keep local Wix sessions and `.env` files out of Git.
 
+With `display.colorScheme` omitted or set to `auto`, the widget follows Wix's site background, text, divider, and action colors. Explicit `light` and `dark` selections keep the renderer's corresponding palettes. The editor can fall back to the light palette when its preview does not expose the site's theme variables.
+
 1. Create a GitHub environment **wix-development**, restrict it to main, and optionally require approval.
 2. Generate a Wix account API key authorized for CLI app deployment (not a site visitor token or app client secret). Wix CLI documents noninteractive login with --api-key, but the exact app-release permission must be verified in the account dashboard; do not grant broad permissions blindly. Save it as environment secret **WIX_API_KEY**; never paste it into chat.
 3. Run [Wix native app](https://github.com/Kumo-HQ/recipe-visualizer/actions/workflows/wix.yml) manually on main with release unchecked to verify API key authentication, build and preview upload. Once development-site testing passes, a separate run with release checked creates a minor app version.

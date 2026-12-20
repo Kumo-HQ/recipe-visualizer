@@ -130,13 +130,19 @@ try{
  await blocks.nth(2).getByRole('button',{name:'Show interactive recipe'}).click();
  await blocks.nth(2).locator('recipe-visualizer table').waitFor({state:'visible'});
  assert.equal(await blocks.nth(0).locator('recipe-visualizer').evaluate(el=>el.currentDisplay.view),'graph');
- await guide.goto(origin+base+'integrations/#shopify');
- await guide.getByRole('heading',{name:'Add a recipe to your Shopify theme'}).waitFor();
- await guide.getByRole('tab',{name:'Native app',exact:true}).click();
- await guide.getByRole('heading',{name:'Native Shopify app block'}).waitFor();
- await guide.getByRole('tab',{name:'AI assisted',exact:true}).click();
- assert.ok((await guide.getByRole('textbox',{name:'Shopify integration prompt'}).inputValue()).includes('Quickstart')||(await guide.getByRole('textbox',{name:'Shopify integration prompt'}).inputValue()).includes('QUICKSTART'));
- assert.ok(await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Shopify tabs should fit mobile viewport');
+ for(const [platform,name,target] of [['shopify','Shopify','Custom Liquid'],['webflow','Webflow','Code Embed']]){
+  await guide.goto(origin+base+'integrations/#'+platform);
+  await guide.getByRole('heading',{name:'Add a Web Component to '+name}).waitFor();
+  assert.match(await guide.getByRole('tabpanel').textContent(),new RegExp(target));
+  assert.equal(await guide.getByRole('tab',{name:'Native app',exact:true}).count(),0);
+  await guide.getByRole('tab',{name:'Iframe',exact:true}).click();
+  await guide.getByRole('heading',{name:'Embed an iframe to '+name}).waitFor();
+  assert.ok((await guide.getByRole('tabpanel').textContent()).includes('HTML iframe'));
+  await guide.getByRole('tab',{name:'AI assisted',exact:true}).click();
+  const prompt=await guide.getByRole('textbox',{name:name+' integration prompt'}).inputValue();
+  assert.ok(prompt.includes('QUICKSTART'));assert.ok(prompt.includes('Do not install or claim a native marketplace app'));
+  assert.ok(await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' tabs should fit mobile viewport');
+ }
  console.log('Shopify: actual loader, escaped data fixture, on-demand engine, malformed input, independent blocks and integration tabs passed.');
  console.log('Web integration: default recommended tab, keyboard navigation, all panels, both copy buttons, mobile layout and legacy redirects passed.');
  console.log('Playground: both HTML downloads preserve identical recipe/display JSON and render interactive table and graph.');

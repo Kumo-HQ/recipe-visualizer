@@ -25,7 +25,7 @@ export function mountGraphIngredientOverlay(host:HTMLElement,svg:SVGSVGElement,m
  const colors=['--surface','--text','--border'];
  const syncColors=()=>{const style=win.getComputedStyle(host);for(const name of colors){const value=style.getPropertyValue(name).trim();if(value)panel.style.setProperty(name,value);else panel.style.removeProperty(name);}};
  syncColors();
- doc.body.append(panel);
+ const portal=host.getRootNode();(portal instanceof ShadowRoot?portal:doc.body).append(panel);
  overlayOwners.set(panel,host);
  const nodes=Array.from(svg.querySelectorAll<SVGGElement>('[data-recipe-kind]'));
  const find=(kind:string,id:string)=>nodes.find(n=>n.dataset.recipeKind===kind&&n.dataset.recipeId===id);

@@ -22,6 +22,10 @@ Use HTTPS JSON URLs with CORS enabled. For inline data, put separate `<script ty
 
 The custom element uses the existing graph, Gantt, table, serving controls and catalog resolver inside a shadow root. Existing root exports and iframe/standalone HTML remain unchanged.
 
+## Shopify integration
+
+Use [Custom Liquid or the native development-store app block](integrations/shopify/README.md) to display recipes on Shopify. The native app is a development preview, not an App Store listing.
+
 ## Design
 - Schedule backwards from final serving action.
 - Distinguish direct ingredient inputs from inherited ingredients.

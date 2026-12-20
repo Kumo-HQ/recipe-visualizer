@@ -8,10 +8,17 @@ const root=resolve('dist'), base='/recipe-visualizer/';
 const moduleURL='https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js';
 const bundle=await readFile(resolve(root,'library/recipe-visualizer-element.js'));
 const output=new Map();
+const shopifyRoot=resolve('integrations/shopify/extensions/recipe-visualizer');
+const shopifyLoader=await readFile(resolve(shopifyRoot,'assets/recipe-loader.js'));
+const liquid=await readFile(resolve(shopifyRoot,'blocks/recipe-visualizer.liquid'),'utf8');
+const blockMarkup=liquid.split('{% if block.settings.recipe_json != blank %}')[1].split('{% elsif request.design_mode %}')[0];
+const escapeAttribute=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const renderBlock=raw=>blockMarkup.replace('{{ block.settings.recipe_json | escape }}',escapeAttribute(raw)).replace('{{ block.shopify_attributes }}','');
 const mime={'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{
  try{
   const path=new URL(req.url,'http://localhost').pathname;
+  if(path==='/shopify-loader.js'){res.setHeader('Content-Type','text/javascript');res.end(shopifyLoader);return;}
   if(output.has(path)){res.setHeader('Content-Type','text/html');res.end(output.get(path));return;}
   if(!path.startsWith(base)){res.writeHead(404).end();return;}
   const file=resolve(root,path.slice(base.length)+(path.endsWith('/')?'index.html':''));
@@ -105,6 +112,32 @@ try{
   await guide.waitForURL(origin+base+'integrations/#web');
   await guide.getByRole('heading',{name:'Web Component',exact:true}).waitFor();
  }
+ // A storefront fixture uses the actual Liquid block markup and theme asset, with
+ // the Shopify settings substituted and escaped. Live theme installation is a separate check.
+ const storefrontData={recipe:{...onlineData[0],title:'Storefront recipe <img src=x onerror=alert(1)>'},display:{...onlineData[1],view:'table',icons:'none'}};
+ output.set('/shopify.html','<!doctype html><script src="/shopify-loader.js" defer></script>'+renderBlock(JSON.stringify(storefrontData))+renderBlock('{invalid json')+renderBlock(JSON.stringify(storefrontData)));
+ const storefront=await context.newPage();
+ await storefront.goto(origin+'/shopify.html');
+ const blocks=storefront.locator('[data-rv-shopify]');
+ assert.equal(await storefront.locator('recipe-visualizer').count(),0,'No engine mounted before shopper interaction');
+ await blocks.nth(0).getByRole('button',{name:'Show interactive recipe'}).click();
+ await blocks.nth(0).locator('recipe-visualizer table').waitFor({state:'visible'});
+ assert.ok((await blocks.nth(0).locator('recipe-visualizer h2').textContent()).includes('<img src=x'));
+ await blocks.nth(0).getByRole('button',{name:'Graph',exact:true}).click();
+ await blocks.nth(0).locator('svg [data-recipe-kind="action"]').first().waitFor({state:'visible'});
+ await blocks.nth(1).getByRole('button',{name:'Show interactive recipe'}).click();
+ await blocks.nth(1).getByRole('status').filter({hasText:'Unable to load'}).waitFor();
+ await blocks.nth(2).getByRole('button',{name:'Show interactive recipe'}).click();
+ await blocks.nth(2).locator('recipe-visualizer table').waitFor({state:'visible'});
+ assert.equal(await blocks.nth(0).locator('recipe-visualizer').evaluate(el=>el.currentDisplay.view),'graph');
+ await guide.goto(origin+base+'integrations/#shopify');
+ await guide.getByRole('heading',{name:'Add a recipe to your Shopify theme'}).waitFor();
+ await guide.getByRole('tab',{name:'Native app',exact:true}).click();
+ await guide.getByRole('heading',{name:'Native Shopify app block'}).waitFor();
+ await guide.getByRole('tab',{name:'AI assisted',exact:true}).click();
+ assert.ok((await guide.getByRole('textbox',{name:'Shopify integration prompt'}).inputValue()).includes('Quickstart')||(await guide.getByRole('textbox',{name:'Shopify integration prompt'}).inputValue()).includes('QUICKSTART'));
+ assert.ok(await guide.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Shopify tabs should fit mobile viewport');
+ console.log('Shopify: actual loader, escaped data fixture, on-demand engine, malformed input, independent blocks and integration tabs passed.');
  console.log('Web integration: default recommended tab, keyboard navigation, all panels, both copy buttons, mobile layout and legacy redirects passed.');
  console.log('Playground: both HTML downloads preserve identical recipe/display JSON and render interactive table and graph.');
 }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

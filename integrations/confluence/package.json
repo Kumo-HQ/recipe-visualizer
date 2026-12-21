@@ -1,0 +1,16 @@
+{
+  "name": "recipe-visualizer-confluence",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test app.test.mjs",
+    "build": "vite build --base=./"
+  },
+  "dependencies": {
+    "@forge/bridge": "7.5.1"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

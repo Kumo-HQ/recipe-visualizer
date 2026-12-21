@@ -29,7 +29,7 @@ No provider account, API key, or Marketplace is needed. Use an existing Eleventy
 With Node and npm installed, run the shortcode tests and build:
 
 ```sh
-node --test recipe-visualizer.test.mjs
+node --test recipe-visualizer.checks.mjs
 cd fixture
 npx --yes @11ty/eleventy@3.1.8
 ```

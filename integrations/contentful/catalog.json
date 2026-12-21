@@ -1,0 +1,13 @@
+{
+  "name": "Contentful",
+  "category": "cms-commerce",
+  "description": "Manage recipe and display URLs as Contentful entries, then render interactive charts on your own site.",
+  "method": "Content model and frontend adapter · Not a marketplace app",
+  "availability": "Developer setup",
+  "setup": [
+    "Create the recipeVisualizer model and its title, recipeUrl, and displayUrl fields in a test environment, or apply the included migration.",
+    "Create a recipe entry and supply a public HTTPS recipe JSON URL and optional display JSON URL.",
+    "Add the shared Web Component script once to your frontend and render the entry with the included frontend adapter. Preview before deploying."
+  ],
+  "requirements": "Contentful account, space, model editing access, and a Content Delivery API token. Draft preview needs its own Preview token; the CLI migration needs management credentials. The free plan is for testing and learning, not commercial use. No App Framework registration or marketplace review."
+}

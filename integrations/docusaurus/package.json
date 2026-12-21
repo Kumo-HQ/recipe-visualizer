@@ -1,0 +1,21 @@
+{
+  "name": "example-recipe-visualizer-docusaurus",
+  "private": true,
+  "scripts": {
+    "dev": "docusaurus start",
+    "build": "docusaurus build",
+    "preview": "docusaurus serve",
+    "test:browser": "node smoke.mjs"
+  },
+  "dependencies": {
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/preset-classic": "3.10.2",
+    "@mdx-js/react": "3.1.1",
+    "@kumo-hq/recipe-visualizer": "0.1.25",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

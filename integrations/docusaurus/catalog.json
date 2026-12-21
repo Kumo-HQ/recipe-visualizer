@@ -1,0 +1,14 @@
+{
+  "name": "Docusaurus",
+  "description": "Add an interactive recipe to a Docusaurus MDX page using a React component.",
+  "method": "MDX React component + npm",
+  "setup": [
+    "Install the pinned @kumo-hq/recipe-visualizer package with npm.",
+    "Copy RecipeVisualizer.jsx and register-recipe-visualizer.mjs into the same folder in your project.",
+    "Import RecipeVisualizer in an MDX page. Pass a bundled recipe or a public HTTPS recipe URL, plus optional separate display JSON.",
+    "Build and preview the Docusaurus site. For external HTTPS files, configure CORS and keep each JSON file under 1 MiB."
+  ],
+  "requirements": "Node.js and npm with an existing Docusaurus project. No Docusaurus account, paid plan, API key, or marketplace listing required. Static hosting may have its own charges.",
+  "category": "developer-sites",
+  "availability": "Manual install"
+}

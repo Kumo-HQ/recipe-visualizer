@@ -1,0 +1,14 @@
+{
+  "name": "Astro",
+  "description": "Add an interactive recipe to an Astro page using a reusable Astro component.",
+  "method": "Astro component + npm",
+  "setup": [
+    "Install the pinned @kumo-hq/recipe-visualizer package with npm.",
+    "Copy RecipeVisualizer.astro into your Astro project and import it on the page.",
+    "Pass a bundled recipe or a public HTTPS recipe URL, plus optional separate display JSON.",
+    "Build and preview the Astro site. For external HTTPS files, configure CORS and keep each JSON file under 1 MiB."
+  ],
+  "requirements": "Node.js and npm with an existing Astro project. No Astro account, paid plan, API key, or marketplace listing required. Static hosting may have its own charges.",
+  "category": "developer-sites",
+  "availability": "Manual install"
+}

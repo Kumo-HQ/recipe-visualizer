@@ -1,0 +1,16 @@
+---
+import RecipeVisualizer from '../components/RecipeVisualizer.astro';
+import recipe from '../../fixtures/recipe.json';
+import display from '../../fixtures/display.json';
+import type { Recipe, DisplayConfig } from '@kumo-hq/recipe-visualizer';
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+  <body>
+    <main>
+      <h1>Recipe Visualizer for Astro</h1>
+      <RecipeVisualizer recipe={recipe as Recipe} display={display as DisplayConfig} />
+    </main>
+  </body>
+</html>

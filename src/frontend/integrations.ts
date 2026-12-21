@@ -1,30 +1,40 @@
 import {mountHeader} from './shared/header';
 import './integrations.css';
+import {integrationCategories,providerCatalog,type IntegrationCategory,type ProviderCatalog} from './integration-catalog';
 import {WEB_COMPONENT_SCRIPT,WEB_COMPONENT_HOST_STYLE} from './web-component-html';
 import {DEFAULT_INTEGRATION_METHOD,integrationMethods,integrationPrompt,notionGuide,obsidianGuide,obsidianListing,npmGuide,npmIntegrationMethods,DEFAULT_NPM_INTEGRATION_METHOD,npmIntegrationPrompt,npmMountExample,type NpmIntegrationMethod,type IntegrationMethod,type NoteIntegration} from './integration-prompts';
 mountHeader('Integrations');
 const base=import.meta.env.BASE_URL;
 const main=document.querySelector<HTMLElement>('#integrations')!;
 const github='https://github.com/Kumo-HQ/recipe-visualizer/blob/main/';
-const groups = [
- {id:'native',name:'Install an app or plugin',desc:'Use the platform’s own editor controls. Check the badge for how to install it.'},
- {id:'embed',name:'Embed a recipe',desc:'Use a hosted URL or paste a short HTML snippet. No Recipe Visualizer plugin required.'},
- {id:'developer',name:'Build or automate',desc:'Use the shared renderer in your own app or work with an AI assistant.'}
-] as const;
-type IntegrationGroup=typeof groups[number]['id'];
-type IntegrationCard={id:string;name:string;icons:readonly string[];desc:string;tag:string;group:IntegrationGroup;status:string;cta?:string};
-const cards:IntegrationCard[]=[
- {id:'obsidian',name:'Obsidian',icons:['obsidian'],desc:'Add an interactive recipe block to a Markdown note.',tag:'Community plugin · JSON import',group:'native',status:'Published',cta:'See install steps'},
- {id:'wix',name:'Wix',icons:['wix'],desc:'Add a recipe widget and edit its settings in Wix. Manual embedding is also available.',tag:'Native widget · Manual fallback',group:'native',status:'Direct install · Not in App Market',cta:'See setup options'},
- {id:'wordpress',name:'WordPress',icons:['wordpress'],desc:'Insert a Recipe Visualizer block in Gutenberg and import recipe JSON.',tag:'Native block · ZIP upload',group:'native',status:'ZIP available · Directory pending',cta:'See ZIP install steps'},
- {id:'web',name:'Any website',icons:['web'],desc:'Add an interactive recipe using a Web Component, iframe, or portable HTML file.',tag:'Hosted JSON supported',group:'embed',status:'Manual embed'},
- {id:'notion',name:'Notion',icons:['notion'],desc:'Use a hosted recipe link or upload a standalone HTML export to a page.',tag:'Embed link · HTML file · Optional MCP',group:'embed',status:'Manual embed'},
- {id:'ghost',name:'Ghost',icons:['ghost'],desc:'Add a recipe to a web article and use a static link in newsletters.',tag:'HTML card · Newsletter fallback',group:'embed',status:'Manual embed'},
- {id:'webflow',name:'Webflow',icons:['webflow'],desc:'Use a Code Embed today. A native Designer workflow is planned, not available yet.',tag:'Code Embed · Hosted JSON',group:'embed',status:'Manual now · Native planned'},
- {id:'shopify',name:'Shopify',icons:['shopify'],desc:'Add a recipe to a theme with Custom Liquid. The native extension is not publicly listed.',tag:'Custom Liquid · Hosted JSON',group:'embed',status:'Manual now · Native not listed'},
- {id:'npm',name:'npm package',icons:['npm'],desc:'Use the shared renderer in your own JavaScript app.',tag:'JavaScript library · Web Component',group:'developer',status:'Published package'},
- {id:'ai',name:'AI assistants',icons:['openai','claude','gemini'],desc:'Create or edit recipe JSON with a prompt or skill.',tag:'Quickstart · Skills',group:'developer',status:'Available'}
+type IntegrationCard={id:string;name:string;icons:readonly string[];desc:string;tag:string;group:IntegrationCategory;status:string;cta?:string;native?:boolean;guide?:ProviderCatalog};
+const builtinCards:IntegrationCard[]=[
+ {id:'obsidian',name:'Obsidian',icons:['obsidian'],desc:'Add an interactive recipe block to a Markdown note.',tag:'Community plugin · JSON import',group:'notes',native:true,status:'Published',cta:'See install steps'},
+ {id:'wix',name:'Wix',icons:['wix'],desc:'Add a recipe widget and edit its settings in Wix. Manual embedding is also available.',tag:'Native widget · Manual fallback',group:'website-builders',native:true,status:'Direct install · Not in App Market',cta:'See setup options'},
+ {id:'wordpress',name:'WordPress',icons:['wordpress'],desc:'Insert a Recipe Visualizer block in Gutenberg and import recipe JSON.',tag:'Native block · ZIP upload',group:'cms-commerce',native:true,status:'ZIP available · Directory pending',cta:'See ZIP install steps'},
+ {id:'web',name:'Any website',icons:['web'],desc:'Add an interactive recipe using a Web Component, iframe, or portable HTML file.',tag:'Hosted JSON supported',group:'website-builders',status:'Manual embed'},
+ {id:'notion',name:'Notion',icons:['notion'],desc:'Use a hosted recipe link or upload a standalone HTML export to a page.',tag:'Embed link · HTML file · Optional MCP',group:'notes',status:'Manual embed'},
+ {id:'ghost',name:'Ghost',icons:['ghost'],desc:'Add a recipe to a web article and use a static link in newsletters.',tag:'HTML card · Newsletter fallback',group:'cms-commerce',status:'Manual embed'},
+ {id:'webflow',name:'Webflow',icons:['webflow'],desc:'Use a Code Embed today. A native Designer workflow is planned, not available yet.',tag:'Code Embed · Hosted JSON',group:'website-builders',status:'Manual now · Native planned'},
+ {id:'shopify',name:'Shopify',icons:['shopify'],desc:'Add a recipe to a theme with Custom Liquid. The native extension is not publicly listed.',tag:'Custom Liquid · Hosted JSON',group:'cms-commerce',status:'Manual now · Native not listed'},
+ {id:'npm',name:'npm package',icons:['npm'],desc:'Use the shared renderer in your own JavaScript app.',tag:'JavaScript library · Web Component',group:'developer-sites',status:'Published package'},
+ {id:'ai',name:'AI assistants',icons:['openai','claude','gemini'],desc:'Create or edit recipe JSON with a prompt or skill.',tag:'Quickstart · Skills',group:'automation',status:'Available'}
 ];
+
+const cards:IntegrationCard[]=[...builtinCards];
+for(const guide of providerCatalog){
+ const existing=cards.findIndex(c=>c.id===guide.id);
+ const card:IntegrationCard={id:guide.id,name:guide.name,icons:guide.icon?[guide.icon]:existing<0?[]:cards[existing].icons,
+  desc:guide.description,tag:guide.method,group:guide.category,status:guide.availability,guide};
+ if(existing<0)cards.push(card);
+ else cards[existing]={...cards[existing],...card};
+}
+const groups=integrationCategories.filter(group=>cards.some(card=>card.group===group.id));
+const htmlEntities:Record<string,string>={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+const encode=(value:string)=>value.replace(/[&<>"']/g,char=>htmlEntities[char]);
+function providerGuide(guide:ProviderCatalog){
+ return `<section><h2>Set up ${encode(guide.name)}</h2><p><strong>Method:</strong> ${encode(guide.method)}</p><p><strong>Requirements:</strong> ${encode(guide.requirements)}</p><ol class="integration-steps">${guide.setup.map(step=>`<li>${encode(step)}</li>`).join('')}</ol><a class="rv-button primary" href="${github}${guide.readme}">Full setup guide ↗</a></section>`;
+}
 const wixNative=`<section class="integration-install" aria-labelledby="wix-native-title"><div><h2 id="wix-native-title">Native Wix app</h2><p>Use the direct install flow if you have an install link. The app is not listed in the Wix App Market.</p><ol class="integration-steps"><li>Install on your Wix test site, then add the Recipe Visualizer widget in the editor.</li><li>Open widget Settings. Paste Combined JSON exported from Playground, then choose <strong>Apply recipe</strong>.</li></ol><p class="integration-help">No HTML or iframe to paste. If you don’t have an install link, use the manual methods below.</p></div><a class="rv-button" href="${github}integrations/wix/README.md#native-app-not-listed-in-the-app-market">Native setup guide ↗</a></section><h2 class="integration-fallback-title">Manual fallback</h2>`;
 const details:Record<string,string>={
  wordpress:`<section><h2>Install the ZIP on a test site</h2><p>The native plugin can be uploaded manually. It is not available in the WordPress.org directory yet.</p><ol class="integration-steps"><li>Download a <strong>WordPress ZIP</strong> from GitHub Releases, not the repository source archive.</li><li>In WordPress, open <strong>Plugins → Add New → Upload Plugin</strong>, then install and activate the ZIP.</li><li>Insert the <strong>Recipe Visualizer</strong> block in Gutenberg. Import Combined JSON from Playground, click <strong>Apply JSON</strong>, then preview your draft.</li></ol><a class="rv-button primary" href="https://github.com/Kumo-HQ/recipe-visualizer/releases?q=wordpress">Find the WordPress ZIP ↗</a> <a class="rv-button" href="${github}integrations/wordpress/README.md">Read the plugin guide ↗</a></section>`,
@@ -133,14 +143,35 @@ function renderNoteIntegration(platform:NoteIntegration){
   bindPromptCopy(panel,integrationPrompt(platform,method));
  });
 }
-function cardIcons(icons:readonly string[]){return `<span class="integration-icons" aria-hidden="true">${icons.map(icon=>`<span class="integration-icon" data-icon="${icon}"><img src="${base}integration-icons/${icon}.svg" alt="" width="32" height="32"></span>`).join('')}</span>`;}
+function cardIcons(card:IntegrationCard){
+ if(!card.icons.length){
+  const monogram=Array.from(card.name.trim()).slice(0,2).join('').toLocaleUpperCase('en');
+  return `<span class="integration-icon integration-monogram" aria-hidden="true">${encode(monogram)}</span>`;
+ }
+ return `<span class="integration-icons" aria-hidden="true">${card.icons.map(icon=>`<span class="integration-icon" data-icon="${icon}"><img src="${base}integration-icons/${icon}.svg" alt="" width="32" height="32"></span>`).join('')}</span>`;
+}
+
 function render(){
- const selected=cards.find(c=>c.id===location.hash.slice(1));
+ const target=location.hash.slice(1);
+ const selected=cards.find(c=>c.id===target);
  if(!selected){
-  main.innerHTML=`<header class="integration-hero"><h1>Integrations</h1><p>Choose your platform, then find the setup method that’s available today.</p></header>`+groups.map(group=>`<section class="integration-group" aria-labelledby="integration-${group.id}"><header><h2 id="integration-${group.id}">${group.name}</h2><p>${group.desc}</p></header><div class="integration-grid">${cards.filter(c=>c.group===group.id).map(c=>`<a class="integration-card" href="#${c.id}"><div class="integration-card-top">${cardIcons(c.icons)}<span class="integration-status" data-group="${c.group}">${c.status}</span></div><h3>${c.name}</h3><p>${c.desc}</p><small>${c.tag}</small><span class="integration-link">${c.cta??'View guide'} →</span></a>`).join('')}</div></section>`).join('');
+  main.innerHTML=`<header class="integration-hero"><h1 tabindex="-1">Integrations</h1><p>Find your platform by how you work, then choose the setup available today.</p></header><nav class="integration-category-nav" aria-label="Integration categories">${groups.map(group=>`<a class="rv-button" href="#category-${group.id}">${group.name}</a>`).join('')}</nav>`+groups.map(group=>`<section class="integration-group" id="category-${group.id}" aria-labelledby="integration-${group.id}"><header><h2 tabindex="-1" id="integration-${group.id}">${group.name}</h2><p>${group.desc}</p></header><div class="integration-grid">${cards.filter(c=>c.group===group.id).map(c=>`<a class="integration-card" href="#${c.id}"><div class="integration-card-top">${cardIcons(c)}<span class="integration-status" data-native="${Boolean(c.native)}">${encode(c.status)}</span></div><h3>${encode(c.name)}</h3><p>${encode(c.desc)}</p><small>${encode(c.tag)}</small><span class="integration-link">${c.cta??'View guide'} →</span></a>`).join('')}</div></section>`).join('');
   return;
  }
- main.innerHTML=`<nav class="integration-crumb" aria-label="Breadcrumb"><a href="#">Integrations</a> / ${selected.name}</nav><article class="integration-guide"><header class="integration-hero integration-detail-heading">${cardIcons(selected.icons)}<div><h1>${selected.name}</h1><span class="integration-status" data-group="${selected.group}">${selected.status}</span><p>${selected.desc}</p></div></header>${selected.id==='notion'||selected.id==='obsidian'?noteIntegration(selected.id):selected.id==='npm'?methodTabs(npmIntegrationMethods,DEFAULT_NPM_INTEGRATION_METHOD):selected.id==='web'?methodTabs(webMethods,defaultWebMethod):(selected.id==='shopify'||selected.id==='webflow')?methodTabs(siteBuilderMethods,defaultSiteBuilderMethod):selected.id==='wix'?wixNative+methodTabs(wixMethods,'iframe'):details[selected.id]}</article>`;
+ main.innerHTML=`<nav class="integration-crumb" aria-label="Breadcrumb"><a href="#">Integrations</a> / ${encode(selected.name)}</nav><article class="integration-guide"><header class="integration-hero integration-detail-heading">${cardIcons(selected)}<div><h1 tabindex="-1">${encode(selected.name)}</h1><span class="integration-status" data-native="${Boolean(selected.native)}">${encode(selected.status)}</span><p>${encode(selected.desc)}</p></div></header>${selected.guide?providerGuide(selected.guide):''}${selected.id==='notion'||selected.id==='obsidian'?noteIntegration(selected.id):selected.id==='npm'?methodTabs(npmIntegrationMethods,DEFAULT_NPM_INTEGRATION_METHOD):selected.id==='web'?methodTabs(webMethods,defaultWebMethod):(selected.id==='shopify'||selected.id==='webflow')?methodTabs(siteBuilderMethods,defaultSiteBuilderMethod):selected.id==='wix'?wixNative+methodTabs(wixMethods,'iframe'):details[selected.id]??''}</article>`;
  if(selected.id==='notion'||selected.id==='obsidian'){renderNoteIntegration(selected.id);}else if(selected.id==='npm'){renderNpmIntegration();}else if(selected.id==='web'){renderWebIntegration();}else if(selected.id==='shopify'||selected.id==='webflow'){renderSiteBuilderIntegration(selected.id);}else if(selected.id==='wix'){renderWixIntegration();}
 }
-window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);});render();
+function moveToHash(focus=false){
+ const target=location.hash.slice(1);
+ const category=groups.find(group=>target==='category-'+group.id);
+ if(category){
+  document.getElementById(target)?.scrollIntoView();
+  if(focus)document.getElementById('integration-'+category.id)?.focus({preventScroll:true});
+ }else{
+  window.scrollTo(0,0);
+  if(focus)main.querySelector('h1')?.focus({preventScroll:true});
+ }
+}
+window.addEventListener('hashchange',()=>{render();moveToHash(true);});
+render();
+if(location.hash.startsWith('#category-'))requestAnimationFrame(()=>moveToHash());

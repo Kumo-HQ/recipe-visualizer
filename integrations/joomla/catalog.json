@@ -1,0 +1,14 @@
+{
+  "name": "Joomla",
+  "category": "cms-commerce",
+  "description": "Add a native Joomla module to a template position or an article using Joomla’s built-in Load Modules plugin.",
+  "method": "Native Joomla site module",
+  "availability": "Manual ZIP · Not in JED",
+  "setup": [
+    "Package the adapter as a ZIP with mod_recipe_visualizer.xml at the ZIP root, following the installation guide.",
+    "On a test site, open System → Install → Extensions and upload the ZIP.",
+    "In Content → Site Modules, create a Recipe Visualizer instance and enter the public HTTPS recipe JSON URL and optional display JSON URL.",
+    "Assign the module to a template position or insert it by ID using Joomla’s built-in Load Modules plugin, then preview the article or page."
+  ],
+  "requirements": "Joomla 5.4 or 6.x and a site administrator account. No API key, external account, or paid plan for local install. Joomla Extensions Directory submission is not included."
+}

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0",
+  "title": "Lemon tea",
+  "servings": {
+    "mode": "adjustable",
+    "base": 2
+  },
+  "ingredients": [
+    {
+      "id": "water",
+      "label": "Water",
+      "quantity": {
+        "amount": 500,
+        "unit": "ml"
+      }
+    },
+    {
+      "id": "tea",
+      "label": "Black tea",
+      "quantity": {
+        "amount": 2,
+        "unit": "bags"
+      }
+    },
+    {
+      "id": "lemon",
+      "label": "Lemon",
+      "quantity": {
+        "amount": 2,
+        "unit": "slices"
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "heat",
+      "label": "Heat water",
+      "after": [],
+      "uses": [
+        "water"
+      ],
+      "duration": 3
+    },
+    {
+      "id": "steep",
+      "label": "Steep the tea",
+      "after": [
+        "heat"
+      ],
+      "uses": [
+        "tea"
+      ],
+      "duration": 4
+    },
+    {
+      "id": "serve",
+      "label": "Add lemon and serve",
+      "after": [
+        "steep"
+      ],
+      "uses": [
+        "lemon"
+      ],
+      "duration": 0
+    }
+  ],
+  "final": "serve"
+}

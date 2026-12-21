@@ -5,7 +5,7 @@
   "scripts": {
     "build": "esbuild integration.tsx --bundle --format=esm --platform=browser --jsx=automatic --jsx-import-source=@gitbook/runtime --outfile=dist/integration.js",
     "typecheck": "tsc --noEmit --module esnext --moduleResolution bundler --target es2022 --jsx react-jsx --jsxImportSource @gitbook/runtime --allowJs --skipLibCheck --types @cloudflare/workers-types integration.tsx",
-    "test": "node --test normalize.test.mjs"
+    "test": "node --test normalize.checks.mjs"
   },
   "dependencies": {
     "@gitbook/runtime": "0.26.1"

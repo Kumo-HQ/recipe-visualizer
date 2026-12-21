@@ -11,6 +11,9 @@ on:
         description: Create a Wix app version (does not submit the marketplace listing)
         type: boolean
         default: false
+      diagnostic_account_id:
+        description: Optional Wix account ID for a read-only permission check. Forces preview mode.
+        type: string
 permissions:
   contents: read
 jobs:
@@ -61,11 +64,32 @@ jobs:
           test -n "$WIX_API_KEY" || { echo "Configure WIX_API_KEY in the wix-development environment."; exit 1; }
           npx --no-install wix login --api-key "$WIX_API_KEY"
           npx --no-install wix app build
+      - name: Check Wix API key app access
+        if: inputs.diagnostic_account_id != ''
+        env:
+          WIX_ACCOUNT_ID: ${{ inputs.diagnostic_account_id }}
+          WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
+        run: |
+          node --input-type=module <<'NODE'
+          const accountId = process.env.WIX_ACCOUNT_ID;
+          if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(accountId)) {
+            throw new Error('Enter the account GUID shown in Wix API Keys.');
+          }
+          const url = new URL('https://www.wixapis.com/apps/v1/app-permissions/v1/app-permissions');
+          url.searchParams.set('appId', 'ba590019-0449-483e-8e12-b37c6fba2225');
+          const response = await fetch(url, {
+            headers: { Authorization: process.env.WIX_API_KEY, 'wix-account-id': accountId },
+            redirect: 'error',
+            signal: AbortSignal.timeout(15000),
+          });
+          await response.body?.cancel();
+          console.log(`Wix List App Permissions returned HTTP ${response.status}.`);
+          NODE
       - name: Upload Wix development preview
-        if: ${{ !inputs.release }}
+        if: ${{ !inputs.release || inputs.diagnostic_account_id != '' }}
         working-directory: integrations/wix/app
         run: npx --no-install wix app preview
       - name: Create Wix app version
-        if: inputs.release
+        if: inputs.release && inputs.diagnostic_account_id == ''
         working-directory: integrations/wix/app
         run: npx --no-install wix app release --version-type minor --comment "Recipe Visualizer automated revision $GITHUB_SHA"

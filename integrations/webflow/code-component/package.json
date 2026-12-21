@@ -9,7 +9,7 @@
   "scripts": {
     "test": "node --test",
     "typecheck": "tsc --noEmit",
-    "check:devlink": "webflow devlink import --dry-run --no-input",
+    "check:devlink": "node scripts/check-devlink.mjs",
     "share": "webflow devlink import"
   },
   "dependencies": {

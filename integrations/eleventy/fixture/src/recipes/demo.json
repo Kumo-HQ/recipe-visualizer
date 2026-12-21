@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "1.0",
+  "title": "Lemon tea",
+  "ingredients": [{ "id": "tea", "label": "Tea bag" }, { "id": "lemon", "label": "Lemon" }],
+  "actions": [
+    { "id": "infuse", "label": "Steep tea", "after": [], "uses": ["tea"], "duration": 4 },
+    { "id": "finish", "label": "Add lemon", "after": ["infuse"], "uses": ["lemon"], "duration": 0 }
+  ],
+  "final": "finish"
+}

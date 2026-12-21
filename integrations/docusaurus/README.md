@@ -5,7 +5,7 @@ Use a React component imported by an MDX page to render the shared Recipe Visual
 ## Install in an existing site
 
 1. Run `npm install --save-exact @kumo-hq/recipe-visualizer@0.1.25`.
-2. Copy [`src/components/RecipeVisualizer.jsx`](./src/components/RecipeVisualizer.jsx) into your project.
+2. Copy [`RecipeVisualizer.jsx`](./src/components/RecipeVisualizer.jsx) and [`register-recipe-visualizer.mjs`](./src/components/register-recipe-visualizer.mjs) into the same component folder in your project.
 3. Import the component and pass a recipe source. For large recipes, pass browser-readable public HTTPS URLs with CORS if hosted on another origin:
 
 ```mdx

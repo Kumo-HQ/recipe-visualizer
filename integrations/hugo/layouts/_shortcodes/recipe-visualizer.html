@@ -1,0 +1,13 @@
+{{- /* Accept HTTPS or site-root public assets, respecting any deployment prefix. */ -}}
+{{- $recipe := .Get "src" | default "" -}}
+{{- $display := .Get "display" | default "" -}}
+{{- $valid := `^(https://[^/[:space:]]|/[^/\\[:space:]])` -}}
+{{- if or (not (findRE $valid $recipe)) (and $display (not (findRE $valid $display))) -}}
+  {{- errorf "recipe-visualizer at %s: use an HTTPS URL or /path for src and optional display" .Position -}}
+{{- else -}}
+  {{- if hasPrefix $recipe "/" -}}{{- $recipe = relURL (strings.TrimPrefix "/" $recipe) -}}{{- end -}}
+  {{- if hasPrefix $display "/" -}}{{- $display = relURL (strings.TrimPrefix "/" $display) -}}{{- end -}}
+<script type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js"></script>
+<recipe-visualizer recipe-src="{{ $recipe }}"{{ with $display }} display-src="{{ . }}"{{ end }}></recipe-visualizer>
+<noscript><p>The interactive recipe requires JavaScript. <a href="{{ $recipe }}">Open recipe source</a>.</p></noscript>
+{{- end -}}

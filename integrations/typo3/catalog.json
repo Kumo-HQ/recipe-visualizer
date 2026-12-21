@@ -1,0 +1,14 @@
+{
+  "name": "TYPO3",
+  "category": "cms-commerce",
+  "description": "Give editors a native Content Element for interactive recipes using TYPO3 Content Blocks.",
+  "method": "TYPO3 Content Element",
+  "availability": "Site package · Not in TER",
+  "setup": [
+    "In a Composer-managed TYPO3 site, install friendsoftypo3/content-blocks.",
+    "Copy the recipe-visualizer definition into your site package’s ContentBlocks/ContentElements/ directory.",
+    "On a test site, flush caches and run the TYPO3 extension setup command to apply schema changes.",
+    "Add the Recipe Visualizer Content Element to a page, paste the recipe JSON URL and optional display JSON URL, then preview the page over HTTPS."
+  ],
+  "requirements": "TYPO3 14.3, Composer access to an existing site package, and a TYPO3 backend account. No paid plan, TYPO3.org account, or API key for local use."
+}

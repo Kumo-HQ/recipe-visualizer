@@ -10,7 +10,7 @@ Alternatively, choose **Export → Copy Web Component** in Playground. Paste the
 
 [Wix embedding reference](https://support.wix.com/en/article/wix-editor-embedding-a-site-or-a-widget)
 
-## Native app (registered; not published)
+## Native app (not listed in the App Market)
 
 The source in widget/ is a Wix custom element and React editor panel. It uses the existing npm package, not an alternate renderer. The panel writes one combined JSON property; the recipe and display remain independent inputs for the inner engine. No store, customer or other business API permissions are needed. Wix Editor, Wix Studio and Wix Harmony support this extension type; Studio Two needs a different extension.
 
@@ -38,10 +38,13 @@ With `display.colorScheme` omitted or set to `auto`, the widget follows Wix's si
 
 1. Create a GitHub environment **wix-development**, restrict it to main, and optionally require approval.
 2. Generate a Wix account API key authorized for CLI app deployment (not a site visitor token or app client secret). Wix CLI documents noninteractive login with --api-key, but the exact app-release permission must be verified in the account dashboard; do not grant broad permissions blindly. Save it as environment secret **WIX_API_KEY**; never paste it into chat.
-3. Run [Wix native app](https://github.com/Kumo-HQ/recipe-visualizer/actions/workflows/wix.yml) manually on main with release unchecked to verify API key authentication, build and preview upload. Once development-site testing passes, a separate run with release checked creates a minor app version.
-4. Keep deployments manual while verifying the GitHub environment. The workflow serializes deployment runs on main and uses the lockfile. Update the pinned widget package and lockfile together.
+3. For a **read-only** permission check, run Wix native app on `main` with `diagnostic_account_id` set to the account GUID shown in Wix API Keys. Do not enable `preview_on_my_machine`. This mode skips every upload or release even if `release` was selected. Wix documents that [List App Permissions](https://dev.wix.com/docs/build-apps/develop-your-app/auth/permissions/configure-permissions-for-your-app) requires account-level **Manage Custom Apps** on the account that owns the app. A successful check does not prove the key can create preview links or release versions.
+4. Run [Wix native app](https://github.com/Kumo-HQ/recipe-visualizer/actions/workflows/wix.yml) manually on main with release unchecked to verify API key authentication, build and preview upload. Once development-site testing passes, a separate run with release checked creates a minor app version.
+5. Keep deployments manual while verifying the GitHub environment. The workflow serializes deployment runs on main and uses the lockfile. Update the pinned widget package and lockfile together.
 
 CI checks the widget in a browser fixture, checks website exports, and typechecks and builds the Wix project. Verify settings persistence and mobile layout in the Wix editor. The workflow does not submit an App Market listing.
+
+If Wix reports a preview upload succeeded and then returns `403 PERMISSION_DENIED` while creating the share URL, record the Wix request ID. Verify the key's owning account and app access with the read-only diagnostic before trying a fresh preview. If the read-only check passes but share links still fail, ask Wix about the denied operation using that request ID; don't broaden the key blindly. Don't retry any failed release until the Wix version list confirms no new version was created.
 
 ### Preview on your machine from GitHub Actions
 

@@ -1,0 +1,7 @@
+viewer:
+  js:
+    https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js:
+      type: external
+      minified: true
+      attributes:
+        type: module

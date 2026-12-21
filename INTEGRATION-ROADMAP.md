@@ -14,7 +14,7 @@ Goal: make Recipe Visualizer directly usable in popular note-taking, publishing,
 | Obsidian | Native plugin, Markdown JSON, MCP and manual | Published | Existing adapter GitHub release workflow; catalog review rules apply |
 | WordPress | Native Gutenberg plugin, JSON import, shortcode, AI editing | First adapter under development | Automated ZIP and GitHub release; WordPress.org SVN after initial approval and deployment setup |
 | Universal web component | Framework-independent custom element | Planned | npm and Pages; validate framework compatibility |
-| Ghost | HTML card, existing engine | Planned | Pages guide and embed/template; no separate plugin initially |
+| Ghost | Web HTML card; linked newsletter preview | Manual guide available | Pages guide; no separate plugin |
 | Wix | HTTPS embed, later App Market if valuable | Planned | Pages guide; marketplace automation only if supported/approved |
 | Squarespace | Code blocks (eligible plans) | Planned | Pages guide; no separate plugin initially |
 | Webflow | Custom HTML/JS embed | Planned | Pages guide; marketplace later if valuable |

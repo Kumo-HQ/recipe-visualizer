@@ -28,6 +28,5 @@
 .integration-category-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
 .integration-category-nav a{white-space:normal}
 .integration-group{scroll-margin-top:84px}
-.integration-icon.integration-monogram{color:var(--secondary);background:var(--bg);font:650 16px/1 system-ui,sans-serif}
 .integration-category-nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:600px){.integration-category-nav a.rv-button{padding:10px 11px;min-height:40px;font-size:13px}}

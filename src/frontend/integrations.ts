@@ -1,6 +1,6 @@
 import {mountHeader} from './shared/header';
 import './integrations.css';
-import {integrationCategories,providerCatalog,type IntegrationCategory,type ProviderCatalog} from './integration-catalog';
+import {integrationCardIcons,integrationCategories,providerCatalog,type IntegrationCategory,type ProviderCatalog} from './integration-catalog';
 import {WEB_COMPONENT_SCRIPT,WEB_COMPONENT_HOST_STYLE} from './web-component-html';
 import {DEFAULT_INTEGRATION_METHOD,integrationMethods,integrationPrompt,notionGuide,obsidianGuide,obsidianListing,npmGuide,npmIntegrationMethods,DEFAULT_NPM_INTEGRATION_METHOD,npmIntegrationPrompt,npmMountExample,type NpmIntegrationMethod,type IntegrationMethod,type NoteIntegration} from './integration-prompts';
 mountHeader('Integrations');
@@ -24,7 +24,7 @@ const builtinCards:IntegrationCard[]=[
 const cards:IntegrationCard[]=[...builtinCards];
 for(const guide of providerCatalog){
  const existing=cards.findIndex(c=>c.id===guide.id);
- const card:IntegrationCard={id:guide.id,name:guide.name,icons:guide.icon?[guide.icon]:existing<0?[]:cards[existing].icons,
+ const card:IntegrationCard={id:guide.id,name:guide.name,icons:integrationCardIcons(guide.id,guide.icon,cards[existing]?.icons),
   desc:guide.description,tag:guide.method,group:guide.category,status:guide.availability,guide};
  if(existing<0)cards.push(card);
  else cards[existing]={...cards[existing],...card};
@@ -144,10 +144,6 @@ function renderNoteIntegration(platform:NoteIntegration){
  });
 }
 function cardIcons(card:IntegrationCard){
- if(!card.icons.length){
-  const monogram=Array.from(card.name.trim()).slice(0,2).join('').toLocaleUpperCase('en');
-  return `<span class="integration-icon integration-monogram" aria-hidden="true">${encode(monogram)}</span>`;
- }
  return `<span class="integration-icons" aria-hidden="true">${card.icons.map(icon=>`<span class="integration-icon" data-icon="${icon}"><img src="${base}integration-icons/${icon}.svg" alt="" width="32" height="32"></span>`).join('')}</span>`;
 }
 

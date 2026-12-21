@@ -1,10 +1,23 @@
 export const integrationCategories = [
  {id:'notes',name:'Notes & knowledge',desc:'Keep the visualization alongside recipes in your notes and docs.'},
+ {id:'automation',name:'AI & automation',desc:'Create or update visual recipes with an AI assistant or automation.'},
  {id:'website-builders',name:'Website builders',desc:'Add a recipe in a visual site editor or embed it on a web page.'},
  {id:'cms-commerce',name:'CMS & commerce',desc:'Add an interactive recipe to a blog, publication, CMS, or store.'},
  {id:'developer-sites',name:'Developer sites',desc:'Use a component in a framework, docs site, or static-site build.'},
- {id:'automation',name:'AI & automation',desc:'Create or update visual recipes with an AI assistant or automation.'},
 ] as const;
+// Brand assets for discovered cards, including adapters not yet published.
+export const providerBrandIcons = [
+ 'astro','blogger','confluence','contentful','docusaurus','drupal','eleventy',
+ 'gitbook','hugo','jekyll','joomla','logseq','mkdocs','sanity','squarespace','typo3',
+] as const;
+const providerBrandIconIds = new Set<string>(providerBrandIcons);
+
+export function integrationCardIcons(id:string,icon?:string,existing?:readonly string[]):readonly string[]{
+ if(icon)return [icon];
+ if(existing?.length)return existing;
+ return providerBrandIconIds.has(id)?[id]:['web'];
+}
+
 export type IntegrationCategory = typeof integrationCategories[number]['id'];
 
 export interface ProviderCatalogEntry {

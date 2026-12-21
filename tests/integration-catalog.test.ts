@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {integrationCategories,providerCatalog,readProviderCatalog} from '../src/frontend/integration-catalog';
+import {integrationCardIcons,integrationCategories,providerBrandIcons,providerCatalog,readProviderCatalog} from '../src/frontend/integration-catalog';
 
 const manifest={
  name:'Example platform',
@@ -39,15 +39,24 @@ describe('independent integration manifests',()=>{
   expect(()=>parse(manifest,'category-notes')).toThrow(/integration ID/);
   expect(()=>readProviderCatalog({'../example/catalog.json':manifest,'../../example/catalog.json':manifest})).toThrow(/duplicate integration ID/);
  });
- it('registers five distinct workflow groups',()=>{
-  expect(new Set(integrationCategories.map(c=>c.id)).size).toBe(5);
+ it('puts AI and automation directly below notes and knowledge',()=>{
+  expect(integrationCategories.map(c=>c.id)).toEqual(['notes','automation','website-builders','cms-commerce','developer-sites']);
+ });
+ it('uses provider artwork before a generic icon',()=>{
+  expect(integrationCardIcons('astro')).toEqual(['astro']);
+  expect(integrationCardIcons('webflow',undefined,['webflow'])).toEqual(['webflow']);
+  expect(integrationCardIcons('astro','custom-mark')).toEqual(['custom-mark']);
+  expect(integrationCardIcons('unknown')).toEqual(['web']);
  });
  it('checks actual discovered setup guides and referenced icons exist',()=>{
   const guides=Object.keys(import.meta.glob('../integrations/**/*.md',{query:'?raw'}));
   const icons=Object.keys(import.meta.glob('../public/integration-icons/*.svg',{query:'?url'}));
+  for(const icon of providerBrandIcons){
+   expect(icons).toContain('../public/integration-icons/'+icon+'.svg');
+  }
   for(const provider of providerCatalog){
    expect(guides).toContain('../'+provider.readme);
-   if(provider.icon)expect(icons).toContain('../public/integration-icons/'+provider.icon+'.svg');
+   for(const icon of integrationCardIcons(provider.id,provider.icon))expect(icons).toContain('../public/integration-icons/'+icon+'.svg');
   }
  });
 });

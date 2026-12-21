@@ -16,10 +16,10 @@ type IntegrationCard={id:string;name:string;icons:readonly string[];desc:string;
 const cards:IntegrationCard[]=[
  {id:'obsidian',name:'Obsidian',icons:['obsidian'],desc:'Add an interactive recipe block to a Markdown note.',tag:'Community plugin · JSON import',group:'native',status:'Published',cta:'See install steps'},
  {id:'wix',name:'Wix',icons:['wix'],desc:'Add a recipe widget and edit its settings in Wix. Manual embedding is also available.',tag:'Native widget · Manual fallback',group:'native',status:'Direct install · Not in App Market',cta:'See setup options'},
- {id:'wordpress',name:'WordPress',icons:['web'],desc:'Insert a Recipe Visualizer block in Gutenberg and import recipe JSON.',tag:'Native block · ZIP upload',group:'native',status:'ZIP available · Directory pending',cta:'See ZIP install steps'},
+ {id:'wordpress',name:'WordPress',icons:['wordpress'],desc:'Insert a Recipe Visualizer block in Gutenberg and import recipe JSON.',tag:'Native block · ZIP upload',group:'native',status:'ZIP available · Directory pending',cta:'See ZIP install steps'},
  {id:'web',name:'Any website',icons:['web'],desc:'Add an interactive recipe using a Web Component, iframe, or portable HTML file.',tag:'Hosted JSON supported',group:'embed',status:'Manual embed'},
  {id:'notion',name:'Notion',icons:['notion'],desc:'Use a hosted recipe link or upload a standalone HTML export to a page.',tag:'Embed link · HTML file · Optional MCP',group:'embed',status:'Manual embed'},
- {id:'ghost',name:'Ghost',icons:['web'],desc:'Add a recipe to a web article and use a static link in newsletters.',tag:'HTML card · Newsletter fallback',group:'embed',status:'Manual embed'},
+ {id:'ghost',name:'Ghost',icons:['ghost'],desc:'Add a recipe to a web article and use a static link in newsletters.',tag:'HTML card · Newsletter fallback',group:'embed',status:'Manual embed'},
  {id:'webflow',name:'Webflow',icons:['webflow'],desc:'Use a Code Embed today. A native Designer workflow is planned, not available yet.',tag:'Code Embed · Hosted JSON',group:'embed',status:'Manual now · Native planned'},
  {id:'shopify',name:'Shopify',icons:['shopify'],desc:'Add a recipe to a theme with Custom Liquid. The native extension is not publicly listed.',tag:'Custom Liquid · Hosted JSON',group:'embed',status:'Manual now · Native not listed'},
  {id:'npm',name:'npm package',icons:['npm'],desc:'Use the shared renderer in your own JavaScript app.',tag:'JavaScript library · Web Component',group:'developer',status:'Published package'},

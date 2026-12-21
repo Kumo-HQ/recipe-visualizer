@@ -1,0 +1,8 @@
+{
+  "library": {
+    "name": "Recipe Visualizer",
+    "components": [
+      "./src/RecipeVisualizer.webflow.tsx"
+    ]
+  }
+}

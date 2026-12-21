@@ -1,0 +1,13 @@
+{
+  "name": "Logseq",
+  "category": "notes",
+  "description": "Insert interactive recipes into a Logseq Desktop file-graph note.",
+  "method": "Desktop plugin · Slash command and renderer macro",
+  "availability": "Unpacked desktop plugin",
+  "setup": [
+    "Enable Developer mode in Logseq Desktop, open Plugins, select Load unpacked plugin, and choose the integrations/logseq folder.",
+    "Generate a Direct link in Recipe Visualizer Playground using Public JSON or GitHub URL.",
+    "Run /Insert Recipe Visualizer in a note, replace PASTE_RECIPE_LINK with the Direct link, and exit editing to preview the chart."
+  ],
+  "requirements": "Logseq Desktop with a Markdown/file graph and internet access. No account, API token, npm build, or paid plan required. Not listed in the Logseq Marketplace."
+}

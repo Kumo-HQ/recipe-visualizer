@@ -7,7 +7,7 @@ export default function RecipeVisualizer({recipe, recipeSrc, display, displaySrc
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let mounted = true;
-    import('@kumo-hq/recipe-visualizer/web-component').catch(() => {
+    import('./register-recipe-visualizer.mjs').catch(() => {
       if (mounted) setFailed(true);
     });
     return () => {mounted = false;};

@@ -11,6 +11,10 @@ on:
         description: Create a Wix app version (does not submit the marketplace listing)
         type: boolean
         default: false
+      test_latest_cli:
+        description: Test Wix CLI 1.2.26 and extensions flow 1.0.26. Forces preview mode.
+        type: boolean
+        default: false
       diagnostic_account_id:
         description: Optional Wix account ID for a read-only permission check. Forces preview mode.
         type: string
@@ -56,6 +60,12 @@ jobs:
       - run: node integrations/wix/install-widget.mjs
       - run: npm ci
         working-directory: integrations/wix/app
+      - name: Install Wix CLI versions for preview test
+        if: inputs.test_latest_cli
+        working-directory: integrations/wix/app
+        run: |
+          npm install --no-save --package-lock=false @wix/cli@1.2.26 @wix/custom-extensions-flow@1.0.26
+          npm ls @wix/cli @wix/custom-extensions-flow
       - name: Build Wix app
         working-directory: integrations/wix/app
         env:
@@ -86,10 +96,10 @@ jobs:
           console.log(`Wix List App Permissions returned HTTP ${response.status}.`);
           NODE
       - name: Upload Wix development preview
-        if: ${{ !inputs.release || inputs.diagnostic_account_id != '' }}
+        if: ${{ !inputs.release || inputs.test_latest_cli || inputs.diagnostic_account_id != '' }}
         working-directory: integrations/wix/app
         run: npx --no-install wix app preview
       - name: Create Wix app version
-        if: inputs.release && inputs.diagnostic_account_id == ''
+        if: inputs.release && !inputs.test_latest_cli && inputs.diagnostic_account_id == ''
         working-directory: integrations/wix/app
         run: npx --no-install wix app release --version-type minor --comment "Recipe Visualizer automated revision $GITHUB_SHA"

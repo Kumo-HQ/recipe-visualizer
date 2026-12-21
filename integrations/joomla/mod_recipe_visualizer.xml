@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="module" client="site" method="upgrade">
+  <name>Recipe Visualizer</name>
+  <author>Kumo HQ</author>
+  <version>0.1.0</version>
+  <description>Display an interactive recipe from a public HTTPS JSON URL.</description>
+  <license>MIT</license>
+  <namespace path="src">KumoHQ\Module\RecipeVisualizer</namespace>
+  <files>
+    <folder module="mod_recipe_visualizer">services</folder>
+    <folder>src</folder>
+    <folder>tmpl</folder>
+  </files>
+  <config>
+    <fields name="params">
+      <fieldset name="basic">
+        <field name="recipe_url" type="url" label="Recipe JSON URL" description="A public HTTPS URL. Do not include credentials or private recipe data." required="true" maxlength="2048" />
+        <field name="display_url" type="url" label="Display JSON URL" description="Optional public HTTPS display configuration." maxlength="2048" />
+      </fieldset>
+    </fields>
+  </config>
+</extension>

@@ -7,7 +7,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test/settings.checks.mjs",
     "typecheck": "tsc --noEmit",
     "check:devlink": "node scripts/check-devlink.mjs",
     "share": "webflow devlink import"

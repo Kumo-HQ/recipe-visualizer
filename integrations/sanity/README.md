@@ -9,4 +9,4 @@ This is an editable Portable Text block and frontend adapter, not a Studio marke
 
 **Accounts and secrets:** A Sanity account/project and Studio write access. [Free](https://www.sanity.io/pricing) supports public datasets within quota. Public published data doesn't need an API token; private datasets or draft preview need your site's server-side read credentials. Don't put private tokens in recipe attributes. Set allowed CORS origins when your frontend reads Sanity directly. No Recipe Visualizer key, Sanity marketplace review, or additional renderer hosting.
 
-Hosted recipe/display files must be public HTTPS JSON with CORS, not private CMS data; the shared loader caps each at 1 MiB. Verify locally with `node --test integrations/sanity/adapter.test.mjs`. The tests target the frontend adapter, not a logged-in Studio.
+Hosted recipe/display files must be public HTTPS JSON with CORS, not private CMS data; the shared loader caps each at 1 MiB. Verify locally with `node --test integrations/sanity/adapter.checks.mjs`. The tests target the frontend adapter, not a logged-in Studio.

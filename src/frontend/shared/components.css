@@ -4,3 +4,11 @@
 @media(max-width:850px){.site-header nav,.site-header.open nav{display:flex;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-10px) scale(.98);transform-origin:top center;transition:opacity 200ms ease,transform 240ms cubic-bezier(.2,.7,.2,1),visibility 0s linear 240ms;box-shadow:0 16px 30px #0003;border-radius:0 0 14px 14px}.site-header.open nav{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition-delay:0s}.nav-toggle{transition:background 180ms ease,color 180ms ease}.site-header.open .nav-toggle{background:var(--accent);color:var(--bg)}}@media(prefers-reduced-motion:reduce){.site-header nav,.site-header.open nav,.nav-toggle{transition:none!important;transform:none!important}}
 
 .site-brand img{filter:none}
+
+@media(max-width:400px){
+ .site-header{gap:7px;padding-inline:12px}
+ .site-brand{gap:6px;font-size:16px}
+ .site-brand img{width:36px;height:36px}
+ .site-header .github-link{width:36px;padding-left:5px}
+ .site-header .theme-toggle,.site-header .nav-toggle{min-width:36px;min-height:36px;padding-inline:7px}
+}

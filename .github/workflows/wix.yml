@@ -2,10 +2,26 @@ name: Wix native app
 run-name: ${{ inputs.preview_on_my_machine && 'Wix preview on my machine' || 'Wix native app' }}
 on:
   pull_request:
-    paths: ['integrations/wix/**', 'scripts/playground-export-check.mjs', '.github/workflows/wix.yml']
+    paths:
+      - 'integrations/wix/**'
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'package*.json'
+      - 'tsconfig*.json'
+      - 'vite*.ts'
+      - '.github/workflows/wix.yml'
   push:
     branches: [main]
-    paths: ['integrations/wix/**', 'scripts/playground-export-check.mjs', '.github/workflows/wix.yml']
+    paths:
+      - 'integrations/wix/**'
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'package*.json'
+      - 'tsconfig*.json'
+      - 'vite*.ts'
+      - '.github/workflows/wix.yml'
   workflow_dispatch:
     inputs:
       release:
@@ -21,7 +37,7 @@ on:
         type: boolean
         default: false
       diagnostic_account_id:
-        description: Optional Wix account ID for a read-only permission check. Forces preview mode.
+        description: Wix account GUID for a read-only permission check. Skips all uploads and releases.
         type: string
 permissions:
   contents: read
@@ -51,7 +67,7 @@ jobs:
           node scripts/playground-export-check.mjs --wix-package
   deploy:
     needs: check
-    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && !inputs.preview_on_my_machine
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && !inputs.preview_on_my_machine && inputs.diagnostic_account_id == ''
     runs-on: ubuntu-latest
     environment: wix-development
     concurrency:
@@ -79,32 +95,59 @@ jobs:
           test -n "$WIX_API_KEY" || { echo "Configure WIX_API_KEY in the wix-development environment."; exit 1; }
           npx --no-install wix login --api-key "$WIX_API_KEY"
           npx --no-install wix app build
-      - name: Check Wix API key app access
-        if: inputs.diagnostic_account_id != ''
+      - name: Upload Wix development preview
+        if: ${{ !inputs.release || inputs.test_latest_cli }}
+        id: preview
+        working-directory: integrations/wix/app
+        run: npx --no-install wix app preview
+      - name: Create Wix app version
+        if: inputs.release && !inputs.test_latest_cli
+        id: release
+        working-directory: integrations/wix/app
+        run: npx --no-install wix app release --version-type minor --comment "Recipe Visualizer automated revision $GITHUB_SHA"
+      - name: Explain Wix delivery failures
+        if: failure() && (steps.preview.outcome == 'failure' || steps.release.outcome == 'failure')
+        run: |
+          echo '::notice::If Wix reported PERMISSION_DENIED after creating a preview, record its request ID and use the separate read-only diagnostic. Do not retry a release before checking whether Wix created a version.'
+
+  diagnose:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && !inputs.preview_on_my_machine && inputs.diagnostic_account_id != ''
+    runs-on: ubuntu-latest
+    environment: wix-development
+    permissions: {}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.1'
+      - name: Check Wix API key app access (no uploads)
         env:
           WIX_ACCOUNT_ID: ${{ inputs.diagnostic_account_id }}
           WIX_API_KEY: ${{ secrets.WIX_API_KEY }}
         run: |
           node --input-type=module <<'NODE'
-          const accountId = process.env.WIX_ACCOUNT_ID;
-          if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(accountId)) {
+          const { WIX_ACCOUNT_ID: accountId, WIX_API_KEY: key } = process.env;
+          if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(accountId ?? '')) {
             throw new Error('Enter the account GUID shown in Wix API Keys.');
+          }
+          if (!key) {
+            throw new Error('Configure WIX_API_KEY in the wix-development environment.');
           }
           const url = new URL('https://www.wixapis.com/apps/v1/app-permissions/v1/app-permissions');
           url.searchParams.set('appId', 'ba590019-0449-483e-8e12-b37c6fba2225');
           const response = await fetch(url, {
-            headers: { Authorization: process.env.WIX_API_KEY, 'wix-account-id': accountId },
+            method: 'GET',
+            headers: { Authorization: key, 'wix-account-id': accountId },
             redirect: 'error',
             signal: AbortSignal.timeout(15000),
           });
+          const requestId = response.headers.get('x-wix-request-id') ?? '';
           await response.body?.cancel();
           console.log(`Wix List App Permissions returned HTTP ${response.status}.`);
+          if (/^[a-z0-9._-]+$/i.test(requestId)) console.log(`Wix request ID: ${requestId}`);
+          if (!response.ok) {
+            throw new Error(response.status === 401 || response.status === 403
+              ? 'Verify the account GUID and that the key has account-level Manage Custom Apps in the app-owning Wix account.'
+              : 'Wix could not complete the read-only permission check.');
+          }
+          console.log('The key can read app permissions; preview sharing and release authorization are not verified by this check.');
           NODE
-      - name: Upload Wix development preview
-        if: ${{ !inputs.release || inputs.test_latest_cli || inputs.diagnostic_account_id != '' }}
-        working-directory: integrations/wix/app
-        run: npx --no-install wix app preview
-      - name: Create Wix app version
-        if: inputs.release && !inputs.test_latest_cli && inputs.diagnostic_account_id == ''
-        working-directory: integrations/wix/app
-        run: npx --no-install wix app release --version-type minor --comment "Recipe Visualizer automated revision $GITHUB_SHA"

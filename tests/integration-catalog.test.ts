@@ -1,4 +1,3 @@
-import {existsSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
 import {integrationCategories,providerCatalog,readProviderCatalog} from '../src/frontend/integration-catalog';
 
@@ -44,9 +43,11 @@ describe('independent integration manifests',()=>{
   expect(new Set(integrationCategories.map(c=>c.id)).size).toBe(5);
  });
  it('checks actual discovered setup guides and referenced icons exist',()=>{
+  const guides=Object.keys(import.meta.glob('../integrations/**/*.md',{query:'?raw'}));
+  const icons=Object.keys(import.meta.glob('../public/integration-icons/*.svg',{query:'?url'}));
   for(const provider of providerCatalog){
-   expect(existsSync(new URL('../'+provider.readme,import.meta.url)),provider.readme).toBe(true);
-   if(provider.icon)expect(existsSync(new URL('../public/integration-icons/'+provider.icon+'.svg',import.meta.url)),provider.icon).toBe(true);
+   expect(guides).toContain('../'+provider.readme);
+   if(provider.icon)expect(icons).toContain('../public/integration-icons/'+provider.icon+'.svg');
   }
  });
 });

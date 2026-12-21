@@ -1,0 +1,14 @@
+{
+  "name": "Hugo",
+  "category": "developer-sites",
+  "description": "Add an interactive recipe to a Markdown page using a native Hugo shortcode. Recipe and display data stay in separate JSON files.",
+  "method": "Hugo shortcode",
+  "availability": "Copyable template",
+  "setup": [
+    "Install Hugo 0.146 or newer and copy layouts/_shortcodes/recipe-visualizer.html into your site at the same path.",
+    "Export your recipe and optional display JSON from Playground. Put the files in static/recipes or host them at public HTTPS URLs.",
+    "Add the recipe-visualizer shortcode to a Markdown page, with src and optionally display pointing to the JSON files.",
+    "Run hugo, serve public/ over HTTPS, then preview the recipe and test the view controls."
+  ],
+  "requirements": "Hugo 0.146+. No account, paid plan, or API key for local use. Publishing needs an HTTPS host; its sign-up requirements vary."
+}

@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:4173/recipe-docs/';
 const load = name => readFile(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8');
-const browser = await chromium.launch();
+const browser = await chromium.launch({executablePath: process.env.CHROMIUM_EXECUTABLE});
 try {
   const page = await browser.newPage({viewport: {width: 390, height: 844}});
   const errors = [];

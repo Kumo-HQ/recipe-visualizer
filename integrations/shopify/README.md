@@ -8,7 +8,7 @@ Two independent paths share the existing Recipe Visualizer Web Component. No sho
 
 ## Manual integration (available now)
 
-1. Open [Playground](https://kumo-hq.github.io/recipe-visualizer/playground/), create a recipe, and choose Export → Copy Web Component.
+1. Open [Playground](https://kumo-hq.github.io/recipe-visualizer/playground/), create a recipe, and choose **Embed → Web Component**. For large recipes, select **Public JSON or GitHub URL** before generating and copying the snippet.
 2. In Shopify Online Store → Themes → Customize, open the desired page template. Add a Custom Liquid section or block where supported by your theme. Paste the complete snippet and preview it before saving. A template can affect multiple pages.
 3. For iframe embedding, select Embed → HTML iframe in Playground, generate and copy the iframe code, paste it into Custom Liquid, preview, and save. Use this option if module scripts are restricted; verify the theme allows iframes. Adjust height as needed.
 

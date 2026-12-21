@@ -5,11 +5,11 @@ Add an interactive recipe to a Ghost post or page with a built-in HTML card. No 
 ## Web article
 
 1. Open your recipe in [Playground](https://kumo-hq.github.io/recipe-visualizer/playground/) and choose **Embed**.
-2. Select **HTML iframe**, set the initial layout and controls, click **Generate embed**, then click **Copy output**.
-3. In the Ghost post editor, add an **HTML** card and paste the generated iframe. If you send the same post as a newsletter, use the card's visibility menu to show it in the web article only.
-4. Preview the web post on desktop and mobile. Check that the graph renders, the controls respond, and the frame is tall enough. Keep a plain link to the interactive recipe underneath as a fallback.
+2. Select **Web Component**, set the initial layout and controls, click **Generate embed**, then click **Copy output**. Choose **Public JSON or GitHub URL** for large recipes so your card contains a source URL rather than the recipe itself.
+3. In the Ghost post editor, add an **HTML** card and paste the snippet. If the site blocks module scripts, switch Playground’s output to **HTML iframe** and use the same recipe source. If you send the same post as a newsletter, use the card's visibility menu to show it in the web article only.
+4. Preview the web post on desktop and mobile. Check that the graph renders and the controls respond. If using the iframe fallback, also check its height. Keep a plain link to the interactive recipe underneath as a fallback.
 
-If a recipe is too large for an inline embed URL, choose **Public JSON or GitHub URL** as the recipe source. Don't place private recipe or display data in a public page or link.
+Hosted JSON must be readable by visitors’ browsers (HTTPS and CORS). The Web Component reads it via `recipe-src` and keeps the selected display settings separately. You can also host display JSON and set `display-src` in the HTML instead of supplying inline display JSON. Don't place private recipe or display data in a public page or link.
 
 ## Email newsletter
 
@@ -17,7 +17,7 @@ Inboxes don't run iframes or JavaScript. Add a newsletter-only [Call to Action](
 
 ## Use an AI assistant
 
-> Using the supplied recipe, make a Recipe Visualizer embed with the existing Playground exporter. Keep recipe JSON and display JSON separate and preserve the source recipe. Return the generated iframe for a web-only Ghost HTML card, a short caption and plain HTTPS link for the newsletter, and a checklist for desktop, mobile, and email preview. Do not invent a link or publish a post.
+> Using the supplied recipe, make a Recipe Visualizer embed with the existing Playground exporter. Keep recipe JSON and display JSON separate and preserve the source recipe. Return the version-pinned Web Component for a web-only Ghost HTML card, with an iframe fallback if modules are blocked, a short caption and plain HTTPS link for the newsletter, and a checklist for desktop, mobile, and email preview. Do not invent a link or publish a post.
 
 ## Sharing the integration
 

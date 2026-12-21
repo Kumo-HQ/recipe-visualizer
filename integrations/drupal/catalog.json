@@ -1,0 +1,14 @@
+{
+  "name": "Drupal",
+  "category": "cms-commerce",
+  "description": "Place an interactive recipe using a native Drupal block in Block Layout or Layout Builder.",
+  "method": "Native Drupal block",
+  "availability": "Manual install · Not on Drupal.org",
+  "setup": [
+    "Copy the module directory to modules/custom/recipe_visualizer under your Drupal document root.",
+    "Enable Recipe Visualizer in Extend and rebuild caches if the block is not immediately listed.",
+    "Export recipe JSON and optional display JSON from Playground, then host them at public HTTPS URLs.",
+    "In Block Layout or Layout Builder, add the Recipe Visualizer block, fill in the source URLs, save placement, and preview the page."
+  ],
+  "requirements": "Drupal 10.3+ or 11 on a supported release, compatible PHP, and a Drupal user permitted to enable modules and place blocks. No separate account, paid plan, or API key for local use."
+}

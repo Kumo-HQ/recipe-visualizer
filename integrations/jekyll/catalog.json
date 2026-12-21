@@ -1,0 +1,14 @@
+{
+  "name": "Jekyll",
+  "category": "developer-sites",
+  "description": "Add an interactive recipe to a Markdown page with a Liquid include. No custom Ruby plugin is needed.",
+  "method": "Jekyll Liquid include",
+  "availability": "Copyable template",
+  "setup": [
+    "Install Jekyll 3.3 or newer and copy _includes/recipe-visualizer.html into your site at the same path.",
+    "Export your recipe and optional display JSON from Playground. Put the files in assets/recipes or host them at public HTTPS URLs.",
+    "Add the recipe-visualizer.html Liquid include to a Markdown page with src and optionally display.",
+    "Run bundle exec jekyll build, serve _site/ over HTTPS, and test the interactive views."
+  ],
+  "requirements": "Jekyll 3.3+ with Ruby. No account, paid plan, or API key for local use. Publishing requires an HTTPS host; GitHub Pages is optional."
+}

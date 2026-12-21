@@ -1,0 +1,31 @@
+{%- assign recipe = include.src | default: "" | strip -%}
+{%- assign display = include.display | default: "" | strip -%}
+{%- assign recipe_scheme = recipe | slice: 0, 8 -%}
+{%- assign recipe_initial = recipe | slice: 0, 1 -%}
+{%- assign recipe_initial_pair = recipe | slice: 0, 2 -%}
+{%- assign recipe_valid = false -%}
+{%- if recipe_scheme == "https://" and recipe.size > 8 -%}
+  {%- assign recipe_valid = true -%}
+{%- elsif recipe_initial == "/" and recipe_initial_pair != "//" and recipe.size > 1 -%}
+  {%- assign recipe = recipe | relative_url -%}
+  {%- assign recipe_valid = true -%}
+{%- endif -%}
+{%- assign display_scheme = display | slice: 0, 8 -%}
+{%- assign display_initial = display | slice: 0, 1 -%}
+{%- assign display_initial_pair = display | slice: 0, 2 -%}
+{%- assign display_valid = false -%}
+{%- if display == "" -%}
+  {%- assign display_valid = true -%}
+{%- elsif display_scheme == "https://" and display.size > 8 -%}
+  {%- assign display_valid = true -%}
+{%- elsif display_initial == "/" and display_initial_pair != "//" and display.size > 1 -%}
+  {%- assign display = display | relative_url -%}
+  {%- assign display_valid = true -%}
+{%- endif -%}
+{%- if recipe_valid and display_valid -%}
+<script type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js"></script>
+<recipe-visualizer recipe-src="{{ recipe | escape }}"{% if display != "" %} display-src="{{ display | escape }}"{% endif %}></recipe-visualizer>
+<noscript><p>The interactive recipe requires JavaScript. <a href="{{ recipe | escape }}">Open recipe source</a>.</p></noscript>
+{%- else -%}
+<p role="status">Recipe Visualizer needs a public HTTPS or site-relative recipe source.</p>
+{%- endif -%}

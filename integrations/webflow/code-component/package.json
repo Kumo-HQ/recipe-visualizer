@@ -1,0 +1,28 @@
+{
+  "name": "recipe-visualizer-webflow-code-component",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "typecheck": "tsc --noEmit",
+    "check:devlink": "webflow devlink import --dry-run --no-input",
+    "share": "webflow devlink import"
+  },
+  "dependencies": {
+    "@kumo-hq/recipe-visualizer": "0.1.23",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@webflow/data-types": "2.12.1",
+    "@webflow/react": "2.12.1",
+    "@webflow/webflow-cli": "2.19.2",
+    "typescript": "~5.7.3"
+  }
+}

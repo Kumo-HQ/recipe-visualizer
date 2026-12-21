@@ -1,4 +1,5 @@
 name: Wix native app
+run-name: ${{ inputs.preview_on_my_machine && 'Wix preview on my machine' || 'Wix native app' }}
 on:
   pull_request:
     paths: ['integrations/wix/**', 'scripts/playground-export-check.mjs', '.github/workflows/wix.yml']
@@ -9,6 +10,10 @@ on:
     inputs:
       release:
         description: Create a Wix app version (does not submit the marketplace listing)
+        type: boolean
+        default: false
+      preview_on_my_machine:
+        description: Run checks and signal your local Wix preview listener.
         type: boolean
         default: false
       test_latest_cli:
@@ -46,7 +51,7 @@ jobs:
           node scripts/playground-export-check.mjs --wix-package
   deploy:
     needs: check
-    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && !inputs.preview_on_my_machine
     runs-on: ubuntu-latest
     environment: wix-development
     concurrency:

@@ -43,6 +43,16 @@ With `display.colorScheme` omitted or set to `auto`, the widget follows Wix's si
 
 CI checks the widget in a browser fixture, checks website exports, and typechecks and builds the Wix project. Verify settings persistence and mobile layout in the Wix editor. The workflow does not submit an App Market listing.
 
+### Preview on your machine from GitHub Actions
+
+Use a clean checkout of the latest `main` with the Node version in `app/.nvmrc`. Sign in to Wix locally through the browser if the CLI session needs renewal. In PowerShell, run this from the repository root:
+
+```powershell
+pwsh -File integrations/wix/watch-preview.ps1
+```
+
+While it waits, open [Wix native app](https://github.com/Kumo-HQ/recipe-visualizer/actions/workflows/wix.yml), choose **Run workflow** on `main`, and check **preview_on_my_machine**. The workflow runs checks and skips the hosted deploy job. The listener accepts one successful request started after it was armed, for the exact commit already checked out. It builds and creates the Wix development preview with the CLI login on that machine. The CLI prints the preview links locally. The listener exits after one preview or 15 minutes. The GitHub API reads are public, so this mode needs no GitHub token or Wix secret in Actions.
+
 ### App Market
 
 Once the dev-site test passes and a version exists, use the app dashboard Launch / distribution tasks to prepare a free app listing (description, screenshots, support and privacy information), complete required checks, and submit the version for review. Check the current fee/partner terms in the dashboard before accepting any charge. Unlisted install-link distribution is also possible. Do not label this as an official marketplace app until approved.

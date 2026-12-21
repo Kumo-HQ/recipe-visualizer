@@ -1,0 +1,14 @@
+{
+  "name": "MkDocs",
+  "description": "Add an interactive recipe to Markdown documentation with a MkDocs recipe directive.",
+  "method": "Python-Markdown extension + Web Component",
+  "setup": [
+    "Install the integrations/mkdocs folder using pip in your MkDocs environment.",
+    "Enable recipe_visualizer_mkdocs in mkdocs.yml and add the pinned renderer module via extra_javascript.",
+    "Serve the recipe JSON and any optional display JSON over public HTTPS, with CORS for files on another origin.",
+    "Add the recipe-visualizer directive to a Markdown page, then run a strict MkDocs build and test over HTTPS."
+  ],
+  "requirements": "Python 3.9 or later, pip, and MkDocs 1.6 or later. No MkDocs account, paid plan, API key, or marketplace listing required. Static hosting may have its own charges.",
+  "category": "developer-sites",
+  "availability": "Manual install"
+}

@@ -35,7 +35,7 @@ npm run share
 
 Only URLs and small settings are stored in Webflow; the browser uses the same pinned Recipe Visualizer engine to load and validate a recipe. Use public endpoints whose CORS setup allows your published and Designer/preview origins. Each JSON response is bounded to 1 MiB and requests omit cookies. Do not put secrets, signed access links, or private recipes in public properties. To check with a larger recipe, use a valid 50–200 KB exported recipe and confirm it and a separate display JSON both render. Catalog images still need network access.
 
-`npm run check:devlink` builds a dry run without uploading. It is not proof that an account grants permission or that a specific Webflow site's Designer and published preview permit the JSON requests. If no eligible Workspace/site is available, keep the manual route below where your plan allows Code Embed.
+`npm run check:devlink` builds a dry run without uploading. The first real interactive share writes its Workspace library ID into your local manifest; don't publish that workspace-specific edit back to this repository. A dry run is not proof that an account grants permission or that a specific Webflow site's Designer and published preview permit the JSON requests. If no eligible Workspace/site is available, keep the manual route below where your plan allows Code Embed.
 
 ## Manual Code Embed: Web Component
 

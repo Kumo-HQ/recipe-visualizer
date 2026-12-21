@@ -33,6 +33,10 @@ Use [Wix Embed Site or Embed HTML](integrations/wix/README.md) to render recipes
 
 Use [Webflow Code Embed](integrations/webflow/README.md) with the Web Component or iframe. An eligible Webflow plan is required; there is no marketplace app.
 
+## Ghost integration
+
+Use a [Ghost HTML card](integrations/ghost/README.md) for interactive web posts and a linked preview for email newsletters. No native plugin is required.
+
 ## Design
 - Schedule backwards from final serving action.
 - Distinguish direct ingredient inputs from inherited ingredients.

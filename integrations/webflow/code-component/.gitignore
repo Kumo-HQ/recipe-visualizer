@@ -2,3 +2,5 @@
 .env.*
 node_modules/
 .webflow/
+dist/
+webflow.dry-run.*.json

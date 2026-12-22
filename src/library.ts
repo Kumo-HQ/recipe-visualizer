@@ -4,7 +4,7 @@ export {table} from './table';
 export {graph} from './graph';
 export {timelineGraph} from './timeline-graph';
 export {planLayout} from './layout';
-export {validateRecipe,importRecipe,exportRecipe} from './core';
+export {auditRecipe,validateRecipe,importRecipe,exportRecipe} from './core';
 export {SCHEMA_VERSION,formatQuantity,iconsEnabled} from './schema';
 export type {Quantity,Servings,VersionedRecipe,IconMode} from './schema';
 export {createInteraction,bindInteraction} from './interaction';

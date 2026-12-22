@@ -71,7 +71,10 @@ export function mountGantt(host:HTMLElement,m:ComputedRecipe,layout:GanttLayout=
  actions.forEach((a,i)=>{
   const row=rows[i],g=shape('g',{});markNode(g,'action',a.id,a.ingredients,a.label);title(g,a.label);
   const artX=showActions?42:5;
-  shape('rect',{x:0,y:row.top,width:left-4,height:44,fill:'transparent'},g);
+  // A row is one interactive action. Fill the gap between its label and bar so
+  // hover/click works anywhere on the row, including narrow and zero-minute bars.
+  // Ingredient chips start at row.top+48 and remain independently interactive.
+  shape('rect',{x:0,y:row.top,width:chartWidth,height:44,fill:'transparent','pointer-events':'all'},g);
   label(artX,y(i)-7,fitText(a.rest?.label??a.label,left-artX-8),g);
   if(showActions)void resolveStepArt(a).then(items=>{if(!root.isConnected)return;const shown=items.slice(0,2);const size=shown.length===2?16:30;shown.forEach((item,j)=>artwork(g,4+j*(size+2),y(i)-size/2,size,item.url,item.emoji,item.fallbackEmoji));}).catch(()=>{});
   if(a.rest){g.setAttribute('data-recipe-rest','overnight');label(artX,y(i)+9,overnightLabel(a),g);}

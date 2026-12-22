@@ -11,6 +11,7 @@ on:
       - '!src/collection.ts'
       - 'tests/**'
       - 'scripts/stage-package.mjs'
+      - 'public/recipe.schema.json'
       - 'scripts/web-component-check.mjs'
       - 'scripts/release-version*.mjs'
       - 'package.json'

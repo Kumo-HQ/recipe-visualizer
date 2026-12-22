@@ -40,6 +40,6 @@ describe('npm integration',()=>{
  });
  it('uses official npm rendering, separate validated data and safe lifecycle',()=>{
   for(const value of [npmGuide,'@kumo-hq/recipe-visualizer','createRecipeController','mountRecipeView','mountRecipeControls','validateRecipe','validateDisplay','Do not recreate','lockfile','Dispose','mobile layout','Never publish private recipes'])expect(npmIntegrationPrompt).toContain(value);
-  for(const value of ['validateRecipe(recipeJSON)','validateDisplay(displayJSON)','createRecipeController(recipe, display)','@kumo-hq/recipe-visualizer/style.css','disposeControls()','disposeView()'])expect(npmMountExample).toContain(value);
+  for(const value of ['validateRecipe(recipeJSON, { requireAllIngredients: true })','validateDisplay(displayJSON)','createRecipeController(recipe, display)','@kumo-hq/recipe-visualizer/style.css','disposeControls()','disposeView()'])expect(npmMountExample).toContain(value);
  });
 });

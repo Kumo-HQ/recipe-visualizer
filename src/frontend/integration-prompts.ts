@@ -12,7 +12,7 @@ export const standaloneTemplate='https://kumo-hq.github.io/recipe-visualizer/lib
 export const notionGuide=repo+'skills/recipe-embedder/references/notion.md';
 export const obsidianGuide=repo+'skills/recipe-embedder/references/obsidian.md';
 export const obsidianListing='https://community.obsidian.md/plugins/recipe-visualizer';
-const entry='If the recipe is not identified, first ask only which recipe I want. Once identified, confirm the destination page or note if unclear. Read the existing recipe and display JSON first; preserve unrelated content, existing catalog IDs, artwork and settings. If I supply valid JSON, reuse it without repeating research or artwork generation. For a new recipe or requested recipe-data changes, follow '+repo+'QUICKSTART.md. Validate both JSON objects. Never invent assets or publish private recipes.';
+const entry='If the recipe is not identified, first ask only which recipe I want. Once identified, confirm the destination page or note if unclear. Read the existing recipe and display JSON first; preserve unrelated content, existing catalog IDs, artwork and settings. If I supply valid JSON, reuse it without repeating research or artwork generation. For a new recipe or requested recipe-data changes, follow '+repo+'QUICKSTART.md. Validate both JSON objects, strictly audit ingredient coverage and action reachability, then verify Graph/Gantt/Table and hover/click in the real renderer. Never invent assets or publish private recipes.';
 export function integrationPrompt(platform:NoteIntegration,method:'mcp'|'native'):string{
  if(platform==='notion'){
   const access=method==='mcp'?'Use my connected Notion MCP to read and edit the destination. Inspect the tools available for page updates and HTML/file upload; use them directly, not Notion AI.':'Use Notion AI to read and edit the destination page. Inspect whether you can obtain and upload the actual HTML file.';
@@ -53,7 +53,7 @@ import '@kumo-hq/recipe-visualizer/style.css';
 
 // Pass your existing DOM elements and JSON documents.
 export function mountRecipe(toolbar, host, recipeJSON, displayJSON = {}) {
-  const recipe = validateRecipe(recipeJSON);
+  const recipe = validateRecipe(recipeJSON, { requireAllIngredients: true });
   const display = validateDisplay(displayJSON);
   const controller = createRecipeController(recipe, display);
   const disposeControls = mountRecipeControls(toolbar, controller);

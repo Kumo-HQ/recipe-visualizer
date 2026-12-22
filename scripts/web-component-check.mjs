@@ -25,6 +25,35 @@ try{
  assert.equal(await one.evaluate(el=>el.currentDisplay.view),'graph');assert.equal(await two.evaluate(el=>el.currentDisplay.view),'table');
  await one.getByRole('button',{name:'Gantt',exact:true}).click();
  await one.locator('.rv-gantt svg').waitFor({state:'visible'});
+ // Complex, agent-authored fixture: parallel prep, inherited ingredients,
+ // multiple timed steps, genuine zero-minute milestones, and a join.
+ const complex={schemaVersion:'1.0',title:'Fixture soup',ingredients:[{id:'water',label:'Water'},{id:'noodle',label:'Noodles'},{id:'salt',label:'Salt'}],actions:[
+ {id:'prep',label:'Prepare noodles',after:[],uses:['noodle'],duration:2},
+ {id:'boil',label:'Simmer stock',after:[],uses:['water'],duration:8},
+ {id:'combine',label:'Cook noodles',after:['prep','boil'],uses:[],duration:2},
+ {id:'season',label:'Season',after:['combine'],uses:['salt'],duration:0},
+ {id:'serve',label:'Serve',after:['season'],uses:[],duration:0}],final:'serve'};
+ await one.evaluate((el,r)=>{el.recipe=r;el.display={view:'graph',graphLayout:'timeline',icons:'none',interaction:'hover-pin'};},complex);
+ const ids=async(kind)=>await one.locator('[data-recipe-kind="'+kind+'"]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.getAttribute('data-recipe-id')))].sort());
+ for(const view of ['Graph','Gantt','Table','Graph']){
+  await one.getByRole('button',{name:view,exact:true}).click();
+  await one.locator('[data-recipe-kind="action"][data-recipe-id="serve"]').first().waitFor({state:'visible'});
+  assert.deepEqual(await ids('action'),complex.actions.map(a=>a.id).sort(),view+' lost actions');
+  assert.deepEqual(await ids('ingredient'),complex.ingredients.map(i=>i.id).sort(),view+' lost ingredients');
+  const step=one.locator('[data-recipe-kind="action"][data-recipe-id="boil"]').first();
+  await step.scrollIntoViewIfNeeded();
+  // Use the actual hit region; in Gantt this includes whitespace between the label and bar.
+  const hit=view==='Graph'?step.locator('rect').first():step;
+  await hit.hover();
+  if(view==='Graph')await one.locator('.rv-graph-ingredient-overlay').waitFor({state:'visible'});
+  else if(view==='Gantt')assert.ok(await one.locator('[data-recipe-kind]').evaluateAll(nodes=>nodes.some(n=>n.style.opacity!==''&&Number(n.style.opacity)<1)),'Gantt hover did not highlight dependencies');
+  else assert.ok(await one.locator('[data-recipe-kind]').evaluateAll(nodes=>nodes.some(n=>n.style.boxShadow.includes('inset'))),'Table hover did not highlight dependencies');
+  await hit.click();
+  await one.locator('[data-recipe-kind="action"][data-recipe-id="boil"][aria-pressed="true"]').first().waitFor();
+  await one.getByRole('region',{name:'Recipe details'}).waitFor({state:'visible'});
+  assert.match(await one.getByRole('region',{name:'Recipe details'}).textContent(),/Water/);
+  await one.getByRole('button',{name:'Close',exact:true}).click();
+ }
  await one.evaluate((el,r)=>{el.recipe={...r,title:'Updated toast'};el.display={view:'table',icons:'none'};},recipe);
  await one.locator('table').waitFor({state:'visible'});assert.equal(await one.locator('h2').textContent(),'Updated toast');
  await one.evaluate(el=>{el.recipe={};});await one.getByRole('status').filter({hasText:'Unable to render recipe'}).waitFor();

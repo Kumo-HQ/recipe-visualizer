@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {compute,importRecipe,exportRecipe,validateRecipe} from '../src/core';
+import {compute,importRecipe,exportRecipe,validateRecipe,auditRecipe} from '../src/core';
 import {example,adjustableExample} from '../src/example';
 it('normalizes legacy recipes',()=>{expect(validateRecipe(example).servings).toEqual({mode:'generic'});expect(validateRecipe(example).schemaVersion).toBe('1.0');});
 it('scales without mutating original or duration',()=>{const before=JSON.stringify(adjustableExample);const model=compute(adjustableExample,4);expect(model.scaledIngredients[0].quantity).toEqual({amount:4,unit:'隻'});expect(model.actions).toEqual(compute(adjustableExample).actions);expect(JSON.stringify(adjustableExample)).toBe(before);});
@@ -9,3 +9,5 @@ it('rejects invalid input',()=>{expect(()=>validateRecipe({...example,schemaVers
 
 import {iconsEnabled} from '../src/schema';
 it('defaults to all icons and supports independent visibility',()=>{expect(iconsEnabled({},'ingredient')).toBe(true);expect(iconsEnabled({},'action')).toBe(true);for(const [iconMode,ingredient,action] of [['all',true,true],['ingredients',true,false],['steps',false,true],['none',false,false]] as const){const r=validateRecipe({...example,iconMode});expect(iconsEnabled(r,'ingredient')).toBe(ingredient);expect(iconsEnabled(r,'action')).toBe(action);}expect(iconsEnabled({showIcons:false},'ingredient')).toBe(false);});
+
+it('provides strict authoring validation and complete model coverage',()=>{const recipe={title:'Soup',ingredients:[{id:'water',label:'Water'},{id:'salt',label:'Salt'}],actions:[{id:'boil',label:'Boil',after:[],uses:['water'],duration:5},{id:'season',label:'Season',after:['boil'],uses:['salt'],duration:0},{id:'serve',label:'Serve',after:['season'],uses:[],duration:0}],final:'serve'};const audit=auditRecipe(recipe);expect(audit).toMatchObject({ingredientCount:2,usedIngredientCount:2,actionCount:3,unusedIngredients:[],zeroDurationActions:['season','serve']});expect(validateRecipe(recipe,{requireAllIngredients:true}).actions).toHaveLength(3);const broken={...recipe,ingredients:[...recipe.ingredients,{id:'unused',label:'Unused'}]};expect(auditRecipe(broken).unusedIngredients).toEqual(['unused']);expect(()=>validateRecipe(broken,{requireAllIngredients:true})).toThrow('Unused ingredient: unused');expect(validateRecipe(broken).ingredients).toHaveLength(3);});

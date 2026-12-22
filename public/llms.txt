@@ -1,0 +1,11 @@
+# Recipe Visualizer
+
+> Render one portable semantic JSON recipe in Graph (Timeline or Compact), Gantt, or Table with the same official renderer.
+
+## Agent authoring contract
+- [Machine-readable recipe JSON Schema](https://kumo-hq.github.io/recipe-visualizer/recipe.schema.json): use for field names and types.
+- [Quickstart and mandatory integrity checks](https://github.com/Kumo-HQ/recipe-visualizer/blob/main/QUICKSTART.md): recipe generation workflow, catalog, delivery.
+- [Recipe format](https://github.com/Kumo-HQ/recipe-visualizer/blob/main/skills/recipe-creator/references/recipe-format.md): dependency and ingredient semantics, durations, examples.
+- [Developer documentation](https://kumo-hq.github.io/recipe-visualizer/docs/#contract): strict engine audit and embed contract.
+
+Do not invent recipe fields or renderer code. Use actions[].uses for direct ingredient IDs and after for actual prior action IDs. Every ingredient must be used; every action must reach final. Use positive, labeled estimates for unspecified real work; zero only for genuine point-in-time milestones or overnight rests with the rest field. Run validateRecipe(recipe, {requireAllIngredients: true}) and auditRecipe(recipe), or the bundled strict CLI. Confirm intended counts and test actual Graph/Gantt/Table plus hover and click before delivery. Default Graph + Timeline. Never publish private recipe JSON merely to obtain a URL.

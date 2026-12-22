@@ -59,6 +59,17 @@ export function overnightLabel(action:Pick<Action,'rest'|'duration'>){
   return 'Overnight · '+(action.rest.minMinutes?'≥ ':'')+amount;
 }
 export type ComputedRecipe = ReturnType<typeof compute>;
-export function validateRecipe(input:unknown){const recipe=normalizeRecipe(input);compute(recipe);return recipe;}
+/** Audit the canonical engine's model; useful for agents before publishing a newly authored recipe. */
+export function auditRecipe(input:unknown){
+ const recipe=normalizeRecipe(input),model=compute(recipe);
+ const unusedIngredients=recipe.ingredients.filter(i=>!model.ingredientOrder.includes(i.id)).map(i=>i.id);
+ return {recipe,actionCount:model.actions.length,ingredientCount:recipe.ingredients.length,usedIngredientCount:model.ingredientOrder.length,unusedIngredients,zeroDurationActions:model.actions.filter(a=>a.duration===0&&!a.rest).map(a=>a.id)};
+}
+/** Legacy import accepts unused optional entries; authoring agents should enable strict coverage. */
+export function validateRecipe(input:unknown,options:{requireAllIngredients?:boolean}={}){
+ const audit=auditRecipe(input);
+ if(options.requireAllIngredients&&audit.unusedIngredients.length)throw Error('Unused ingredient: '+audit.unusedIngredients.join(', '));
+ return audit.recipe;
+}
 export function importRecipe(json:string){return validateRecipe(JSON.parse(json));}
 export function exportRecipe(recipe:Recipe){return JSON.stringify(validateRecipe(recipe),null,2);}

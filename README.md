@@ -4,6 +4,19 @@
 
 Framework-independent recipe visualization from semantic JSON. Initial targets: ingredient timeline table and ELK.js dependency graph. React and Storybook are demo-only; Lit provides a portable Web Component. The portable npm package is built from the library entry point; see [release workflow setup](.github/workflows/README.md) for publishing.
 
+## AI agents: validated recipe JSON
+
+Start with the [machine-readable JSON Schema](https://kumo-hq.github.io/recipe-visualizer/recipe.schema.json) and [agent authoring Quickstart](QUICKSTART.md). The npm package also ships `@kumo-hq/recipe-visualizer/recipe.schema.json`. The schema defines exact fields; the engine validates graph semantics:
+
+```js
+import { validateRecipe, auditRecipe } from '@kumo-hq/recipe-visualizer';
+const recipe = validateRecipe(candidate, { requireAllIngredients: true });
+const audit = auditRecipe(recipe);
+console.log(audit.actionCount, audit.usedIngredientCount, audit.zeroDurationActions);
+```
+
+Use `actions[].after` for predecessor action IDs and `actions[].uses` for ingredients directly introduced at that action. Inherited ingredients flow automatically. Every action must reach `final`; never leave ingredients unused. Use positive, labeled estimates for real work when source timing is unspecified and reserve zero for genuine milestones or an unspecified overnight rest. Use the same validated JSON for all three views, enable Graph/Timeline by default, and test step and ingredient hover, click-to-pin, and view switching in the intended host. See the [agent entry point](https://kumo-hq.github.io/recipe-visualizer/llms.txt).
+
 ## Web Component (single JavaScript file)
 
 Load the component using a browser module; no npm installation or extra stylesheet is required. The latest GitHub Pages build is convenient for demos. For production, pin the exact published npm version via jsDelivr (replace VERSION with an actual version that includes this export). The npm package bundles the same JavaScript file locally, with independent version selection; it never imports the Pages script at runtime.

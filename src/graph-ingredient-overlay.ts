@@ -107,7 +107,7 @@ export function mountGraphIngredientOverlay(host:HTMLElement,svg:SVGSVGElement,m
    const action=model.actions.find(a=>a.id===id);
    if(action&&action.ingredients.length){
     anchor=find('action',action.id);
-    const direct=action.ingredients.filter(i=>action.uses.includes(i));
+    const direct=action.direct;
     const carried=action.ingredients.filter(i=>!direct.includes(i));
     panel.style.width=Math.min(420,Math.max(145,18+Math.min(3,Math.max(direct.length,carried.length))*128))+'px';
     panel.setAttribute('aria-label','Ingredients for '+action.label);

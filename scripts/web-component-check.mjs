@@ -47,7 +47,11 @@ try{
   await hit.hover();
   if(view==='Graph')await one.locator('.rv-graph-ingredient-overlay').waitFor({state:'visible'});
   else if(view==='Gantt')assert.ok(await one.locator('[data-recipe-kind]').evaluateAll(nodes=>nodes.some(n=>n.style.opacity!==''&&Number(n.style.opacity)<1)),'Gantt hover did not highlight dependencies');
-  else assert.ok(await one.locator('[data-recipe-kind]').evaluateAll(nodes=>nodes.some(n=>n.style.boxShadow.includes('inset'))),'Table hover did not highlight dependencies');
+  else {
+   assert.ok(await one.locator('[data-recipe-kind]').evaluateAll(nodes=>nodes.some(n=>n.style.boxShadow.includes('inset'))),'Table hover did not highlight dependencies');
+   const seasoning=await one.locator('td.active[data-recipe-id="season"]').evaluateAll(nodes=>nodes.flatMap(n=>JSON.parse(n.dataset.recipeIngredients??'[]')));
+   assert.ok(seasoning.includes('salt'),'Table omitted the ingredient introduced in a zero-minute milestone');
+  }
   await hit.click();
   await one.locator('[data-recipe-kind="action"][data-recipe-id="boil"][aria-pressed="true"]').first().waitFor();
   await one.getByRole('region',{name:'Recipe details'}).waitFor({state:'visible'});

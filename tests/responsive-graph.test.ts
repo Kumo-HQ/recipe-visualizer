@@ -67,3 +67,38 @@ it.each([true,false])('shows a labeled overnight break without skipping the para
  expect(bake.y).toBeGreaterThan(Math.max(chill.y+chill.h,line.y+line.h));
  expect(Number(svg.attrs.get('height'))).toBeLessThan(1000);
 });
+
+it.each([true,false])('routes multi-row ingredient wires around parallel action cards (timeline=%s)',timed=>{
+ vi.stubGlobal('document',{createElementNS:()=>new SvgNode()});
+ // Generic stress fixture: multiple input rows, parallel preparation, grouped
+ // ingredients, zero-duration milestones and one final dependency join.
+ const input=Array.from({length:16},(_,i)=>({id:'i'+i,label:'Ingredient '+i,quantity:'as needed'}));
+ const action=(id:string,duration:number,after:string[],uses:number[])=>({id,label:id,duration,after,uses:uses.map(i=>'i'+i)});
+ const actions=[
+  action('a',20,[],[0]),action('b',4,[],[1]),action('c',4,[],[2]),
+  action('d',3,[],[3,4]),action('e',3,[],[5,6,7]),action('f',3,[],[8,9]),
+  action('g',3,['b','e'],[10]),action('h',10,['g'],[11,12]),action('i',0,['h'],[]),
+  action('j',2,['i','f'],[]),action('k',3,['j','a','c','b'],[]),action('l',2,['k','d'],[]),
+  action('m',0,['l'],[13,14]),action('n',3,[],[15]),action('finish',0,['m','n'],[])
+ ];
+ const model=compute({title:'Parallel inputs',ingredients:input,actions,final:'finish',iconMode:'none'});
+ for(const width of [320,390,1200]){
+  const svg=responsiveGraph(model,width,timed) as unknown as SvgNode;
+  const boxes=svg.children[1].children.map(n=>{const r=n.children[0].attrs;return {id:n.attrs.get('data-recipe-id'),kind:n.attrs.get('data-recipe-kind'),x:Number(r.get('x')),y:Number(r.get('y')),w:Number(r.get('width')),h:Number(r.get('height'))};});
+  const edges=svg.children[0].children.filter(n=>n.attrs.has('data-recipe-edge')&&!n.attrs.has('data-recipe-from')).map(e=>({
+   to:e.attrs.get('data-recipe-edge'),ids:JSON.parse(e.attrs.get('data-recipe-ingredients')!) as string[],
+   points:e.attrs.get('points')!.split(' ').map(p=>p.split(',').map(Number))
+  }));
+  for(const i of input){const step=actions.find(a=>a.uses.includes(i.id))!;const r=boxes.find(b=>b.id===i.id)!;
+   expect(edges.some(e=>e.to===step.id&&e.ids.includes(i.id)&&e.points[0][0]===r.x+r.w/2&&e.points[0][1]===r.y+r.h)).toBe(true);
+  }
+  const overlap=(a:number,b:number,c:number,d:number)=>Math.min(Math.max(a,b),d)-Math.max(Math.min(a,b),c);
+  for(const edge of edges)for(let i=1;i<edge.points.length;i++){
+   const [x,y]=edge.points[i-1],[xx,yy]=edge.points[i];
+   for(const r of boxes.filter(n=>n.id!==edge.to&&!(n.kind==='ingredient'&&edge.ids.includes(n.id!)))){
+    const hidden=x===xx&&x>r.x&&x<r.x+r.w&&overlap(y,yy,r.y,r.y+r.h)>0||y===yy&&y>r.y&&y<r.y+r.h&&overlap(x,xx,r.x,r.x+r.w)>0;
+    expect(hidden,'ingredient wire '+edge.ids.join(',')+' crosses '+r.id+' at '+width+'px').toBe(false);
+   }
+  }
+ }
+});

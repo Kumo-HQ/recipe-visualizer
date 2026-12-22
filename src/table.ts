@@ -30,7 +30,14 @@ export function tableTimeline(model:ComputedRecipe) {
 export function table(model:ComputedRecipe):HTMLTableElement {
  const t=document.createElement('table'); t.className='recipe-table';t.style.borderCollapse='collapse';
  const h=t.createTHead().insertRow(); const heading=document.createElement('th');heading.textContent='Ingredient';heading.style.border='2px solid var(--rv-table-border, #64748b)';h.append(heading);
- const {actions,hasBreaks,columns}=tableTimeline(model);
+ const {actions,hasBreaks,columns:timeline}=tableTimeline(model);
+ // An instantaneous action needs a real display column, not an invented
+ // duration. Ingredient rows can then refer to each zero-minute action just
+ // like a timed step, including multiple dependent milestones at one time.
+ const columns=timeline.flatMap(c=>[
+  ...c.steps.map(point=>({start:c.start,end:c.start,steps:[point],point})),
+  ...(c.end>c.start||!c.steps.length?[{start:c.start,end:c.end,steps:[],point:undefined}]:[]),
+ ]);
  const theme=resolveTheme(model.recipe);const themed=!!model.recipe.theme; if(themed)t.style.setProperty('--rv-table-border',theme.border);
  for(const [index,c] of columns.entries()){const th=document.createElement('th');th.textContent=hasBreaks?'Phase '+(index+1):c.start===c.end?c.start+' min':c.start+'–'+c.end+' min';th.style.border='2px solid var(--rv-table-border, #64748b)';h.append(th);}
  const body=t.createTBody();const ids=model.ingredientOrder;
@@ -55,18 +62,28 @@ export function table(model:ComputedRecipe):HTMLTableElement {
  }
  const laneActions=actions.filter(a=>a.start!==a.end);
  const rows=ids.map(id=>{const row=body.insertRow();const ingredient=model.scaledIngredients.find(i=>i.id===id);const cell=row.insertCell();cell.style.border='2px solid var(--rv-table-border, #64748b)';const d=ingredient?resolveIngredient(ingredient,model.recipe):undefined;const label=d?.label??id;const wrap=document.createElement('div');wrap.style.cssText='display:flex;align-items:center;gap:8px;text-align:left;min-width:120px';if(iconsEnabled(model.recipe,'ingredient')&&d?.image){const img=document.createElement('img');img.alt='';img.width=44;img.height=44;img.style.cssText='width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;max-height:44px;flex:0 0 44px;object-fit:contain;object-position:center';wrap.append(img);setArtworkSource(img,d.image,()=>{if(!d.fallbackEmoji){img.remove();return;}const art=document.createElement('span');art.textContent=d.fallbackEmoji;art.style.cssText='width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;font-size:26px';img.replaceWith(art);});}else if(iconsEnabled(model.recipe,'ingredient')&&d?.emoji){const art=document.createElement('span');art.textContent=d.emoji;art.style.cssText='width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;font-size:26px';wrap.append(art);}const info=document.createElement('div');const name=document.createElement('strong');name.textContent=label;info.append(name);const qty=document.createElement('div');qty.textContent=formatQuantity(ingredient?.quantity);info.append(qty);if(model.recipe.ingredientDetails?.enabled!==false&&model.recipe.ingredientDetails?.showNutrition!==false){const n=d?.nutrition;const nutrition=document.createElement('small');nutrition.style.cssText='display:block;opacity:.8;line-height:1.4';nutrition.textContent=n?['Per '+n.basis.amount+' '+n.basis.unit,n.energyKcal!==undefined?n.energyKcal+' kcal':null,n.proteinG!==undefined?'P '+n.proteinG+' g':null,n.fatG!==undefined?'F '+n.fatG+' g':null,n.carbohydrateG!==undefined?'C '+n.carbohydrateG+' g':null].filter(Boolean).join(' · '):'Nutrition unavailable';if(n?.source)nutrition.title=n.source;info.append(nutrition);}wrap.append(info);if(themed){cell.style.backgroundColor=theme.ingredient;cell.style.color=theme.text;}cell.append(wrap);markNode(cell,'ingredient',id,[id],label);return row;});
- const states=ids.map(id=>columns.map(c=>{
- const candidates=laneActions.filter(a=>a.ingredients.includes(id)&&a.start<=c.start);
- const active=candidates.filter(a=>a.end>c.start);
- const a=active.at(-1)??candidates.at(-1);
- return {key:a?.id??'',active:!!a&&active.includes(a),label:a?.label??'',note:a?.note};
- }));
+ const states=ids.map(id=>{
+ let last:TableAction|undefined;
+ return columns.map(c=>{
+  if(c.point){
+   const active=c.point.ingredients.includes(id);
+   if(active)last=c.point;
+   const a=active?c.point:last;
+   return {key:a?.id??'',active,label:a?.label??'',note:a?.note};
+  }
+  const candidates=laneActions.filter(a=>a.ingredients.includes(id)&&a.start<=c.start);
+  const active=candidates.filter(a=>a.end>c.start);
+  const a=active.at(-1)??last??candidates.at(-1);
+  if(a)last=a;
+  return {key:a?.id??'',active:!!a&&active.includes(a),label:a?.label??'',note:a?.note};
+ });
+ });
  // Dedicated rows keep rests visible even in recipes without an ingredient lane.
  for(const a of actions.filter(a=>a.rest)){
   const row=body.insertRow();row.dataset.recipeRest='overnight';
   const title=document.createElement('th');title.scope='row';title.textContent=a.rest?.label??a.label;
   title.style.border='2px solid var(--rv-table-border, #64748b)';row.append(title);
-  const start=columns.findIndex(c=>c.start===a.start),end=columns.findIndex(c=>c.start===a.end);
+  const start=columns.findIndex(c=>c.start===a.start&&c.end>c.start),end=columns.findIndex(c=>c.start===a.end);
   const blank=(n:number)=>{if(n>0){const cell=row.insertCell();cell.colSpan=n;}};
   blank(start);
   const cell=row.insertCell();cell.className='active';cell.colSpan=end-start;

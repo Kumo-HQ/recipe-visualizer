@@ -1,3 +1,4 @@
+import {avoidsNodes,orthogonalDetour} from './orthogonal-route';
 import {setArtworkSource} from './catalog-source';
 import {resolveTheme} from './schema';
 import {appendTechniques,resolveStepArt} from './technique-catalog';
@@ -79,13 +80,19 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  for(const f of [.5,.2,.8,.1,.9]){const mid=sy+(ty-sy)*f;candidates.push([[x,sy],[x,mid],[tx,mid],[tx,ty]]);}
  const channels=[x,tx,8,width-8,...obstacles.flatMap(r=>[r.x-6,r.x+r.w+6])].filter(v=>v>=4&&v<=width-4);
  for(const c of channels)candidates.push([[x,sy],[x,sy+3],[c,sy+3],[c,ty-3],[tx,ty-3],[tx,ty]]);
- const simplify=(p:number[][])=>{const out:number[][]=[];for(const q of p){const a=out.at(-1),b=out.at(-2);if(a&&a[0]===q[0]&&a[1]===q[1])continue;if(a&&b&&((a[0]===b[0]&&a[0]===q[0])||(a[1]===b[1]&&a[1]===q[1])))out.pop();out.push(q);}return out;};
+ const simplify=(p:number[][])=>{const out:number[][]=[];for(const q of p){const a=out.at(-1),b=out.at(-2);if(a&&a[0]===q[0]&&a[1]===q[1])continue;if(a&&b&&((a[0]===b[0]&&a[0]===q[0]&&(a[1]-b[1])*(q[1]-a[1])>=0)||(a[1]===b[1]&&a[1]===q[1]&&(a[0]-b[0])*(q[0]-a[0])>=0)))out.pop();out.push(q);}return out;};
  const segments=(p:number[][])=>p.slice(1).map((q,i)=>[p[i],q]);
  const overlap=(a:number,b:number,c:number,d:number)=>Math.max(0,Math.min(Math.max(a,b),Math.max(c,d))-Math.max(Math.min(a,b),Math.min(c,d)));
  const score=(p:number[][])=>{let cost=(p.length-2)*90;for(const [a,b] of segments(p)){cost+=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);for(const r of obstacles){if(r===from||r===to)continue;if(a[0]===b[0]?a[0]>r.x-2&&a[0]<r.x+r.w+2&&overlap(a[1],b[1],r.y-2,r.y+r.h+2)>0:a[1]>r.y-2&&a[1]<r.y+r.h+2&&overlap(a[0],b[0],r.x-2,r.x+r.w+2)>0)cost+=100000;}
  for(const [c,d] of occupied){if(a[0]===b[0]&&c[0]===d[0]&&Math.abs(a[0]-c[0])<4)cost+=overlap(a[1],b[1],c[1],d[1])*1.5;else if(a[1]===b[1]&&c[1]===d[1]&&Math.abs(a[1]-c[1])<4)cost+=overlap(a[0],b[0],c[0],d[0])*5;else if(a[0]===b[0]&&c[1]===d[1]&&a[0]>Math.min(c[0],d[0])&&a[0]<Math.max(c[0],d[0])&&c[1]>Math.min(a[1],b[1])&&c[1]<Math.max(a[1],b[1]))cost+=35;else if(a[1]===b[1]&&c[0]===d[0]&&c[0]>Math.min(a[0],b[0])&&c[0]<Math.max(a[0],b[0])&&a[1]>Math.min(c[1],d[1])&&a[1]<Math.max(c[1],d[1]))cost+=35;}}
  return cost;};
- const ranked=candidates.map(simplify).map(p=>({p,cost:score(p)})).sort((a,b)=>a.cost-b.cost);const points=ranked[0].p;occupied.push(...segments(points));
+ const ranked=candidates.map(simplify).map(p=>({p,cost:score(p)})).sort((a,b)=>a.cost-b.cost);
+ const blockers=obstacles.filter(r=>r!==from&&r!==to);
+ // Keep the preferred shared-bus paths when they are clear. If every candidate
+ // crosses a node, use the visibility grid instead of hiding a wire behind a card.
+ const clearPath=ranked.find(v=>avoidsNodes(v.p,blockers));
+ const detour=clearPath?undefined:orthogonalDetour([x,sy],[tx,ty],blockers,width);
+ const points=clearPath?.p??(detour?simplify(detour):ranked[0].p);occupied.push(...segments(points));
  const p=el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color(id),'stroke-width':1.2,'stroke-linejoin':'round','stroke-opacity':.85});p.setAttribute('data-recipe-edge',id);if(fromId)p.setAttribute('data-recipe-from',fromId);p.setAttribute('data-recipe-ingredients',JSON.stringify(ingredients));edges.append(p);
  }
  for(const a of actions){const to=boxes.get(a.id)!;for(const id of a.after){const from=boxes.get(id);if(from)route(from,to,a.id,actions.find(v=>v.id===id)!.ingredients,id);}}
@@ -98,7 +105,9 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  if(clear){
  const wire=(points:number[][],ids:string[])=>{const p=el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color(a.id),'stroke-width':1.2,'stroke-linejoin':'round','stroke-opacity':.85});p.setAttribute('data-recipe-edge',a.id);p.setAttribute('data-recipe-ingredients',JSON.stringify(ids));edges.append(p);occupied.push(...points.slice(1).map((q,i)=>[points[i],q]));};
  const ports:number[]=[];
- for(const v of sources){const r=v.r!,x=r.x+r.w/2;const blocked=obstacles.some(o=>o!==r&&o.y>=r.y+r.h&&o.y<bus&&x>o.x-2&&x<o.x+o.w+2);const port=blocked?r.x-4:x;ports.push(port);if(blocked)wire([[x,r.y+r.h],[x,r.y+r.h+3],[port,r.y+r.h+3],[port,bus]],[v.id]);else wire([[x,r.y+r.h],[x,bus]],[v.id]);}
+ for(const v of sources){const r=v.r!,x=r.x+r.w/2;const blocked=obstacles.some(o=>o!==r&&o.y>=r.y+r.h&&o.y<bus&&x>o.x-2&&x<o.x+o.w+2);const port=blocked?r.x-4:x;ports.push(port);const points=blocked?[[x,r.y+r.h],[x,r.y+r.h+3],[port,r.y+r.h+3],[port,bus]]:[[x,r.y+r.h],[x,bus]];
+ if(avoidsNodes(points,obstacles.filter(o=>o!==r)))wire(points,[v.id]);
+ else route(r,{x:port,y:bus,w:0,h:0},a.id,[v.id]);}
  const sorted=[...new Set([...ports,tx])].sort((a,b)=>a-b);for(let i=1;i<sorted.length;i++){const l=sorted[i-1],h=sorted[i];wire([[l,bus],[h,bus]],sources.filter((v,j)=>Math.min(ports[j],tx)<=l&&Math.max(ports[j],tx)>=h).map(v=>v.id));}
  const trunk={x:tx,y:bus,w:0,h:0};route(trunk,to,a.id,a.direct);
  }else for(const v of sources)route(v.r!,to,a.id,[v.id]);

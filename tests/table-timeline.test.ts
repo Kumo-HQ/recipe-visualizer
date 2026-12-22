@@ -38,3 +38,58 @@ describe('table timeline',()=>{
   expect(coordinates(model)).toEqual([[0,10,['mix','prepare-pan']],[10,25,[]],[25,25,['cool']]]);
  });
 });
+
+// Small DOM double: inspect the rendered table cells rather than only timeline metadata.
+import {afterEach,vi} from 'vitest';
+import {table} from '../src/table';
+class TableNode {
+ readonly attrs=new Map<string,string>();
+ readonly children:TableNode[]=[];
+ readonly style={setProperty:()=>{}};
+ readonly dataset:Record<string,string>={};
+ textContent='';className='';rowSpan=1;colSpan=1;
+ constructor(readonly tagName:string){}
+ append(...children:TableNode[]){this.children.push(...children);}
+ setAttribute(k:string,v:string){this.attrs.set(k,v);}
+ createTHead(){const n=new TableNode('thead');this.append(n);return n;}
+ createTBody(){const n=new TableNode('tbody');this.append(n);return n;}
+ insertRow(){const n=new TableNode('tr');this.append(n);return n;}
+ insertCell(){const n=new TableNode('td');this.append(n);return n;}
+}
+afterEach(()=>vi.unstubAllGlobals());
+it('connects ingredients first introduced in a zero-minute step to active table cells',()=>{
+ vi.stubGlobal('document',{createElement:(tag:string)=>new TableNode(tag)});
+ const input:Recipe={title:'Soup',iconMode:'none',ingredients:[{id:'water',label:'Water'},{id:'salt',label:'Salt'},{id:'pepper',label:'Pepper'}],actions:[
+  {id:'boil',label:'Simmer',duration:10,after:[],uses:['water']},
+  {id:'season',label:'Season',duration:0,after:['boil'],uses:['salt','pepper']},
+  {id:'serve',label:'Serve',duration:0,after:['season'],uses:[]},
+ ],final:'serve'};
+ const rendered=table(compute(input)) as unknown as TableNode;
+ const rows=rendered.children.find(n=>n.tagName==='tbody')!.children;
+ const activeCells=rows.flatMap(r=>r.children).filter(n=>n.tagName==='td'&&n.className==='active');
+ const seasoning=activeCells.filter(n=>n.attrs.get('data-recipe-id')==='season');
+ const ingredients=new Set(seasoning.flatMap(n=>JSON.parse(n.attrs.get('data-recipe-ingredients')??'[]') as string[]));
+ expect(ingredients.has('salt')).toBe(true);
+ expect(ingredients.has('pepper')).toBe(true);
+ expect(activeCells.some(n=>n.attrs.get('data-recipe-id')==='serve')).toBe(true);
+ const header=rendered.children.find(n=>n.tagName==='thead')!.children[0];
+ expect(header.children.map(n=>n.textContent)).toEqual(['Ingredient','0–10 min','10 min','10 min']);
+});
+
+it('retains every direct ingredient association in an all-zero chain without artificial time',()=>{
+ vi.stubGlobal('document',{createElement:(tag:string)=>new TableNode(tag)});
+ const input:Recipe={title:'Assemble',iconMode:'none',ingredients:[
+  {id:'a',label:'A'},{id:'b',label:'B'},{id:'c',label:'C'}
+ ],actions:[
+  {id:'first',label:'First',duration:0,after:[],uses:['a']},
+  {id:'second',label:'Second',duration:0,after:['first'],uses:['b']},
+  {id:'third',label:'Third',duration:0,after:['second'],uses:['c']},
+ ],final:'third'};
+ const model=compute(input);
+ const rendered=table(model) as unknown as TableNode;
+ const rows=rendered.children.find(n=>n.tagName==='tbody')!.children;
+ const cells=rows.flatMap(r=>r.children).filter(n=>n.tagName==='td'&&n.className==='active');
+ for(const a of input.actions)for(const id of a.uses)
+  expect(cells.some(n=>n.attrs.get('data-recipe-id')===a.id&&JSON.parse(n.attrs.get('data-recipe-ingredients')??'[]').includes(id))).toBe(true);
+ expect(model.actions.every(a=>a.start===0&&a.end===0)).toBe(true);
+});

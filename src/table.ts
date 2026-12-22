@@ -41,25 +41,6 @@ export function table(model:ComputedRecipe):HTMLTableElement {
  const theme=resolveTheme(model.recipe);const themed=!!model.recipe.theme; if(themed)t.style.setProperty('--rv-table-border',theme.border);
  for(const [index,c] of columns.entries()){const th=document.createElement('th');th.textContent=hasBreaks?'Phase '+(index+1):c.start===c.end?c.start+' min':c.start+'–'+c.end+' min';th.style.border='2px solid var(--rv-table-border, #64748b)';h.append(th);}
  const body=t.createTBody();const ids=model.ingredientOrder;
- // A separate lane can show every zero-duration action, including steps with
- // no ingredients and chains of dependent actions at the same timestamp.
- if(columns.some(c=>c.steps.length)){
-  const row=body.insertRow();
-  const title=document.createElement('th');title.scope='row';title.textContent='Steps (0 min)';
-  title.style.border='2px solid var(--rv-table-border, #64748b)';row.append(title);
-  for(const column of columns){
-   const cell=row.insertCell();cell.style.border='2px solid var(--rv-table-border, #64748b)';
-   for(const action of column.steps){
-    const step=document.createElement('div');
-    step.style.cssText='background:#d1fae5;color:#064e3b;border-radius:6px;padding:6px 8px;margin:4px 0';
-    if(themed){step.style.backgroundColor=action.id===model.recipe.final?theme.final:theme.action;step.style.color=theme.text;}
-    step.textContent=action.label+(action.note?' · '+action.note:'');
-    markNode(step,'action',action.id,action.ingredients,action.label);
-    if(iconsEnabled(model.recipe,'action'))appendStepArt(step,action);
-    cell.append(step);
-   }
-  }
- }
  const laneActions=actions.filter(a=>a.start!==a.end);
  const rows=ids.map(id=>{const row=body.insertRow();const ingredient=model.scaledIngredients.find(i=>i.id===id);const cell=row.insertCell();cell.style.border='2px solid var(--rv-table-border, #64748b)';const d=ingredient?resolveIngredient(ingredient,model.recipe):undefined;const label=d?.label??id;const wrap=document.createElement('div');wrap.style.cssText='display:flex;align-items:center;gap:8px;text-align:left;min-width:120px';if(iconsEnabled(model.recipe,'ingredient')&&d?.image){const img=document.createElement('img');img.alt='';img.width=44;img.height=44;img.style.cssText='width:44px;height:44px;min-width:44px;max-width:44px;min-height:44px;max-height:44px;flex:0 0 44px;object-fit:contain;object-position:center';wrap.append(img);setArtworkSource(img,d.image,()=>{if(!d.fallbackEmoji){img.remove();return;}const art=document.createElement('span');art.textContent=d.fallbackEmoji;art.style.cssText='width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;font-size:26px';img.replaceWith(art);});}else if(iconsEnabled(model.recipe,'ingredient')&&d?.emoji){const art=document.createElement('span');art.textContent=d.emoji;art.style.cssText='width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;font-size:26px';wrap.append(art);}const info=document.createElement('div');const name=document.createElement('strong');name.textContent=label;info.append(name);const qty=document.createElement('div');qty.textContent=formatQuantity(ingredient?.quantity);info.append(qty);if(model.recipe.ingredientDetails?.enabled!==false&&model.recipe.ingredientDetails?.showNutrition!==false){const n=d?.nutrition;const nutrition=document.createElement('small');nutrition.style.cssText='display:block;opacity:.8;line-height:1.4';nutrition.textContent=n?['Per '+n.basis.amount+' '+n.basis.unit,n.energyKcal!==undefined?n.energyKcal+' kcal':null,n.proteinG!==undefined?'P '+n.proteinG+' g':null,n.fatG!==undefined?'F '+n.fatG+' g':null,n.carbohydrateG!==undefined?'C '+n.carbohydrateG+' g':null].filter(Boolean).join(' · '):'Nutrition unavailable';if(n?.source)nutrition.title=n.source;info.append(nutrition);}wrap.append(info);if(themed){cell.style.backgroundColor=theme.ingredient;cell.style.color=theme.text;}cell.append(wrap);markNode(cell,'ingredient',id,[id],label);return row;});
  const states=ids.map(id=>{
@@ -78,6 +59,25 @@ export function table(model:ComputedRecipe):HTMLTableElement {
   return {key:a?.id??'',active:!!a&&active.includes(a),label:a?.label??'',note:a?.note};
  });
  });
+ // Only ingredient-free milestones need a separate lane. Linked zero-minute
+ // actions already appear in the ingredient rows, so do not duplicate them.
+ if(columns.some(c=>c.steps.some(action=>action.ingredients.length===0))){
+  const row=body.insertRow();
+  const title=document.createElement('th');title.scope='row';title.textContent='Other steps';
+  title.style.border='2px solid var(--rv-table-border, #64748b)';row.append(title);
+  for(const column of columns){
+   const cell=row.insertCell();cell.style.border='2px solid var(--rv-table-border, #64748b)';
+   for(const action of column.steps.filter(action=>action.ingredients.length===0)){
+    const step=document.createElement('div');
+    step.style.cssText='background:#d1fae5;color:#064e3b;border-radius:6px;padding:6px 8px;margin:4px 0';
+    if(themed){step.style.backgroundColor=action.id===model.recipe.final?theme.final:theme.action;step.style.color=theme.text;}
+    step.textContent=action.label+(action.note?' · '+action.note:'');
+    markNode(step,'action',action.id,action.ingredients,action.label);
+    if(iconsEnabled(model.recipe,'action'))appendStepArt(step,action);
+    cell.append(step);
+   }
+  }
+ }
  // Dedicated rows keep rests visible even in recipes without an ingredient lane.
  for(const a of actions.filter(a=>a.rest)){
   const row=body.insertRow();row.dataset.recipeRest='overnight';

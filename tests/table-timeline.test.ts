@@ -66,6 +66,8 @@ it('connects ingredients first introduced in a zero-minute step to active table 
  ],final:'serve'};
  const rendered=table(compute(input)) as unknown as TableNode;
  const rows=rendered.children.find(n=>n.tagName==='tbody')!.children;
+ expect(rows).toHaveLength(input.ingredients.length);
+ expect(rows.some(r=>r.children.some(n=>n.tagName==='th'))).toBe(false);
  const activeCells=rows.flatMap(r=>r.children).filter(n=>n.tagName==='td'&&n.className==='active');
  const seasoning=activeCells.filter(n=>n.attrs.get('data-recipe-id')==='season');
  const ingredients=new Set(seasoning.flatMap(n=>JSON.parse(n.attrs.get('data-recipe-ingredients')??'[]') as string[]));
@@ -92,4 +94,17 @@ it('retains every direct ingredient association in an all-zero chain without art
  for(const a of input.actions)for(const id of a.uses)
   expect(cells.some(n=>n.attrs.get('data-recipe-id')===a.id&&JSON.parse(n.attrs.get('data-recipe-ingredients')??'[]').includes(id))).toBe(true);
  expect(model.actions.every(a=>a.start===0&&a.end===0)).toBe(true);
+});
+
+it('shows only genuinely ingredient-free milestones in the optional other-steps lane',()=>{
+ vi.stubGlobal('document',{createElement:(tag:string)=>new TableNode(tag)});
+ const rendered=table(compute({...recipe,iconMode:'none'})) as unknown as TableNode;
+ const rows=rendered.children.find(n=>n.tagName==='tbody')!.children;
+ expect(rows).toHaveLength(2);
+ const extra=rows[1];
+ expect(extra.children[0].textContent).toBe('Other steps');
+ const free=extra.children.flatMap(c=>c.children).filter(n=>n.attrs.get('data-recipe-kind')==='action');
+ expect(free.map(n=>n.attrs.get('data-recipe-id'))).toEqual(['prepare-pan']);
+ const active=rows[0].children.filter(n=>n.className==='active');
+ expect(active.map(n=>n.attrs.get('data-recipe-id'))).toEqual(['mix','fill','bake','cool']);
 });

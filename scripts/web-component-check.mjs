@@ -51,6 +51,7 @@ try{
    assert.ok(await one.locator('[data-recipe-kind]').evaluateAll(nodes=>nodes.some(n=>n.style.boxShadow.includes('inset'))),'Table hover did not highlight dependencies');
    const seasoning=await one.locator('td.active[data-recipe-id="season"]').evaluateAll(nodes=>nodes.flatMap(n=>JSON.parse(n.dataset.recipeIngredients??'[]')));
    assert.ok(seasoning.includes('salt'),'Table omitted the ingredient introduced in a zero-minute milestone');
+   assert.equal(await one.locator('table tbody tr').count(),complex.ingredients.length,'Table duplicated ingredient-linked milestones in an extra row');
   }
   await hit.click();
   await one.locator('[data-recipe-kind="action"][data-recipe-id="boil"][aria-pressed="true"]').first().waitFor();

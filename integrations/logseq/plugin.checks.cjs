@@ -1,5 +1,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const {join} = require('node:path');
 const {viewerLink, rendererTemplate, registerPlugin} = require('./index.js');
 const base = 'https://kumo-hq.github.io/recipe-visualizer/embed/?src=';
 const valid = base + encodeURIComponent('https://example.com/recipe.json') + '&view=graph';
@@ -29,4 +31,15 @@ test('registers a native command and handles only its own render slots', async (
   assert.match(current.template, /<iframe/);
   slotRenderer({slot:'rv', payload:{arguments:[':kumo-recipe', 'PASTE_RECIPE_LINK']}});
   assert.doesNotMatch(current.template, /<iframe/);
+});
+
+
+test('loads the pinned SDK locally before the plugin registers', () => {
+  const manifest = require('./package.json');
+  const lock = require('./package-lock.json');
+  const entry = readFileSync(join(__dirname, manifest.main), 'utf8');
+  const sdk = './node_modules/@logseq/libs/dist/lsplugin.user.js';
+  assert.equal(manifest.dependencies['@logseq/libs'], lock.packages['node_modules/@logseq/libs'].version);
+  assert.ok(entry.includes(sdk));
+  assert.ok(entry.indexOf(sdk) < entry.indexOf('./index.js'));
 });

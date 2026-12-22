@@ -10,5 +10,8 @@
   },
   "logseq": {
     "id": "kumo-recipe-visualizer"
+  },
+  "dependencies": {
+    "@logseq/libs": "0.0.17"
   }
 }

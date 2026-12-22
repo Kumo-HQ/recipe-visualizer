@@ -63,10 +63,7 @@ export const englishExamples:Recipe[]=[
           "amount": 60,
           "unit": "ml"
         },
-        "image": {
-          "source": "emoji",
-          "value": "🥛"
-        }
+        "catalogId": "milk"
       },
       {
         "id": "bread",
@@ -75,10 +72,7 @@ export const englishExamples:Recipe[]=[
           "amount": 2,
           "unit": "slices"
         },
-        "image": {
-          "source": "emoji",
-          "value": "🍞"
-        }
+        "catalogId": "bread"
       },
       {
         "id": "butter",
@@ -319,10 +313,7 @@ export const englishExamples:Recipe[]=[
           "amount": 1,
           "unit": "tsp"
         },
-        "image": {
-          "source": "emoji",
-          "value": "🌶️"
-        }
+        "catalogId": "chile-powder"
       },
       {
         "id": "coriander",

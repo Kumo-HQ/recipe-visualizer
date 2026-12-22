@@ -1,48 +1,94 @@
 {
   "schemaVersion": "1.0",
-  "title": "Lemon tea · Embed demo",
+  "title": "Tomato & Basil Salad",
   "servings": {
     "mode": "generic"
   },
   "ingredients": [
     {
-      "id": "water",
-      "label": "Hot water",
-      "quantity": "250 mL"
+      "id": "cherry-tomato",
+      "label": "Cherry tomatoes",
+      "quantity": "250 g",
+      "catalogId": "cherry-tomato",
+      "image": {
+        "source": "catalog",
+        "fallback": "none"
+      }
     },
     {
-      "id": "tea",
-      "label": "Black tea",
-      "quantity": "1 bag"
+      "id": "basil",
+      "label": "Basil",
+      "quantity": "1 handful",
+      "catalogId": "basil",
+      "image": {
+        "source": "catalog",
+        "fallback": "none"
+      }
     },
     {
-      "id": "lemon",
-      "label": "Lemon",
-      "quantity": "1 slice"
+      "id": "olive-oil",
+      "label": "Olive oil",
+      "quantity": "1 tbsp",
+      "catalogId": "olive-oil",
+      "image": {
+        "source": "catalog",
+        "fallback": "none"
+      }
     }
   ],
   "actions": [
     {
-      "id": "steep",
-      "label": "Steep the tea",
+      "id": "cut",
+      "label": "Halve the cherry tomatoes",
       "duration": 3,
       "after": [],
       "uses": [
-        "water",
-        "tea"
-      ]
+        "cherry-tomato"
+      ],
+      "techniques": [
+        "cut"
+      ],
+      "image": {
+        "source": "catalog",
+        "fallback": "none"
+      }
     },
     {
-      "id": "finish",
-      "label": "Add lemon and serve",
-      "duration": 0,
+      "id": "toss",
+      "label": "Toss with basil",
+      "duration": 1,
       "after": [
-        "steep"
+        "cut"
       ],
       "uses": [
-        "lemon"
-      ]
+        "basil"
+      ],
+      "techniques": [
+        "toss"
+      ],
+      "image": {
+        "source": "catalog",
+        "fallback": "none"
+      }
+    },
+    {
+      "id": "drizzle",
+      "label": "Drizzle with olive oil",
+      "duration": 0,
+      "after": [
+        "toss"
+      ],
+      "uses": [
+        "olive-oil"
+      ],
+      "techniques": [
+        "drizzle"
+      ],
+      "image": {
+        "source": "catalog",
+        "fallback": "none"
+      }
     }
   ],
-  "final": "finish"
+  "final": "drizzle"
 }

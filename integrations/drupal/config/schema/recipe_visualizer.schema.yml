@@ -1,0 +1,10 @@
+block.settings.recipe_visualizer:
+  type: block_settings
+  label: 'Recipe Visualizer block settings'
+  mapping:
+    recipe_url:
+      type: string
+      label: 'Recipe JSON URL'
+    display_url:
+      type: string
+      label: 'Display JSON URL'

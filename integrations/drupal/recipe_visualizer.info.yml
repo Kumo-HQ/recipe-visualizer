@@ -1,0 +1,5 @@
+name: Recipe Visualizer
+type: module
+description: 'Adds a block for interactive recipes stored as public JSON.'
+package: Media
+core_version_requirement: ^10.3 || ^11

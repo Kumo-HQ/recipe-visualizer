@@ -2,9 +2,9 @@
 
 For normal browsers and websites, create a real downloadable HTML file using the official Web Component. This is the compact, version-pinned export available in Playground as **Web Component HTML (online)**; **Copy Web Component** provides a paste-ready fragment. The existing **Standalone HTML** export remains separate and bundles the engine and CSS locally, which is required for Notion, restricted hosts, and recipes with pending catalog PR artwork. External catalog images can still require internet access.
 
-## Preferred Web Component (0.1.20+)
+## Preferred Web Component (0.1.30+)
 
-Verify the current stable npm release and pin an exact compatible version. If verification is unavailable, use the known published 0.1.20 release below. Include this module once per page, then one or more custom elements. The engine provides its own CSS, controls, catalog artwork, and rendering. Replace the sample with full validated recipe and display JSON. Escape each literal less-than character in JSON as `\u003c`; do not interpolate untrusted HTML.
+Verify the current stable npm release and pin an exact compatible version. If verification is unavailable, use the known published 0.1.30 release below. Include this module once per page, then one or more custom elements. The engine provides its own CSS, controls, catalog artwork, and rendering. Replace the sample with full validated recipe and display JSON. Escape each literal less-than character in JSON as `\u003c`; do not interpolate untrusted HTML.
 
 ```html
 <!doctype html>
@@ -13,12 +13,12 @@ Verify the current stable npm release and pin an exact compatible version. If ve
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recipe Visualizer</title>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.30/recipe-visualizer-element.js"></script>
 </head>
 <body>
 <recipe-visualizer>
-  <script type="application/json" data-recipe>{"title":"Toast","ingredients":[{"id":"bread","label":"Bread","quantity":{"amount":2,"unit":"slices"}}],"actions":[{"id":"toast","label":"Toast bread","after":[],"uses":["bread"],"duration":3}],"final":"toast","servings":{"mode":"adjustable","base":2}}</script>
-  <script type="application/json" data-display>{"view":"graph","icons":"all"}</script>
+  <script type="application/json" data-recipe>{"schemaVersion":"1.0","title":"Toast","ingredients":[{"id":"bread","label":"Bread","quantity":{"amount":2,"unit":"slices"}}],"actions":[{"id":"toast","label":"Toast bread","after":[],"uses":["bread"],"duration":3}],"final":"toast","servings":{"mode":"adjustable","base":2}}</script>
+  <script type="application/json" data-display>{"schemaVersion":"1.0","view":"graph","graphLayout":"timeline","icons":"all","controls":{"viewSwitcher":true}}</script>
   <p>Recipe visualization requires JavaScript and access to the renderer CDN.</p>
 </recipe-visualizer>
 </body>
@@ -33,7 +33,7 @@ Use the following advanced controller integration only when explicit host contro
 
 ## Official renderer and version
 
-Use `@kumo-hq/recipe-visualizer` from npm, version **0.1.3 or later** (0.1.3 includes the technique-artwork fix). Check the current stable version at https://registry.npmjs.org/@kumo-hq%2frecipe-visualizer/latest or with `npm view @kumo-hq/recipe-visualizer version`. Pin the exact verified version. If a newer release cannot be verified, use the known published 0.1.3 release. Import `recipe-visualizer.js` via jsDelivr, then unpkg at the SAME pinned version if needed. Do not silently downgrade, use an unrelated library, or recreate the graph/table by hand. If neither CDN works, an actual locally installed/bundled copy of the same release is an alternative when supported; otherwise disclose the limitation and offer the downloadable HTML for a normal browser or another selected format. Only use the GitHub Pages renderer as an explicitly labeled alternative, not as the normal npm-powered delivery.
+Use `@kumo-hq/recipe-visualizer` from npm, version **0.1.30 or later** (strict audit and Gantt hover fix). Check the current stable version at https://registry.npmjs.org/@kumo-hq%2frecipe-visualizer/latest or with `npm view @kumo-hq/recipe-visualizer version`. Pin the exact verified version. If a newer release cannot be verified, use the known published 0.1.30 release. Import `recipe-visualizer.js` via jsDelivr, then unpkg at the SAME pinned version if needed. Do not silently downgrade, use an unrelated library, or recreate the graph/table by hand. If neither CDN works, an actual locally installed/bundled copy of the same release is an alternative when supported; otherwise disclose the limitation and offer the downloadable HTML for a normal browser or another selected format. Only use the GitHub Pages renderer as an explicitly labeled alternative, not as the normal npm-powered delivery.
 
 ## Catalog artwork and controls
 
@@ -45,7 +45,7 @@ Use `@kumo-hq/recipe-visualizer` from npm, version **0.1.3 or later** (0.1.3 inc
 
 ## Separate display JSON (schema 1.0)
 
-When the verified published renderer exports `validateDisplay` and `mountRecipeControls`, prefer a separate display document for presentation: `{"schemaVersion":"1.0","view":"graph","graphLayout":"compact","icons":"all","theme":{"preset":"forest"},"artworkStyle":"cute-cel","controls":{"viewSwitcher":true,"servingControl":true,"themeSwitcher":true}}`. Set icon visibility, layout, theme, catalog artwork style and nutrition visibility in this document, rather than changing the recipe's semantic JSON. Preserve per-item custom image references. Pass `createRecipeController(recipe, display)`, optionally use `mountRecipeControls(toolbar, controller)`, and deliver/export both JSON documents if requested. For URLs use `makeEmbedUrl(base, {recipe}, options, display)` or separate public `src` and `displaySrc` URLs. Old recipe-level display fields and old links remain supported. For an older published renderer without the new exports, retain the legacy instructions below and disclose the fallback; never invent a package version.
+When the verified published renderer exports `validateDisplay` and `mountRecipeControls`, prefer a separate display document for presentation: `{"schemaVersion":"1.0","view":"graph","graphLayout":"timeline","icons":"all","theme":{"preset":"forest"},"artworkStyle":"cute-cel","controls":{"viewSwitcher":true,"servingControl":true,"themeSwitcher":true}}`. Set icon visibility, layout, theme, catalog artwork style and nutrition visibility in this document, rather than changing the recipe's semantic JSON. Preserve per-item custom image references. Pass `createRecipeController(recipe, display)`, optionally use `mountRecipeControls(toolbar, controller)`, and deliver/export both JSON documents if requested. For URLs use `makeEmbedUrl(base, {recipe}, options, display)` or separate public `src` and `displaySrc` URLs. Old recipe-level display fields and old links remain supported. For an older published renderer without the new exports, retain the legacy instructions below and disclose the fallback; never invent a package version.
 
 ## Complete working HTML example (legacy-compatible baseline)
 
@@ -94,7 +94,7 @@ button { font: inherit; }
 }
 </script>
 <script type="module">
-const version = "0.1.3"; // Replace with a verified newer stable release if available.
+const version = "0.1.30"; // Replace with a verified newer stable release if available.
 const catalogPRs = ""; // Set only to verified pending PR numbers, comma-separated.
 const path = "@kumo-hq/recipe-visualizer@" + version + "/recipe-visualizer.js";
 const visual = document.getElementById("visual");
@@ -108,10 +108,12 @@ try {
     library = await import("https://unpkg.com/" + path);
     source = "unpkg";
   }
-  const recipe = library.validateRecipe(JSON.parse(document.getElementById("recipe-data").textContent));
+  const recipe = library.validateRecipe(JSON.parse(document.getElementById("recipe-data").textContent), {requireAllIngredients: true});
+  const audit = library.auditRecipe(recipe);
+  console.info("Recipe audit", audit);
   document.getElementById("title").textContent = recipe.title;
   const warnings = catalogPRs ? await library.prepareCatalog(recipe, catalogPRs) : [];
-  const controller = library.createRecipeController(recipe, {view:"table"});
+  const controller = library.createRecipeController(recipe, {view:"graph", graphLayout:"timeline"});
   document.getElementById("toolbar").append(
     library.viewSwitcher(controller).element,
     library.displaySettings(controller).element,
@@ -136,4 +138,4 @@ try {
 
 Keep the original recipe JSON unchanged. For approved local PNG, JPEG or WebP artwork, read actual bytes and encode as a data URL, then create a Blob URL at runtime and assign it as an image override on a runtime clone. Revoke Blob URLs when the visualization is disposed. Do not upload private files or put their data in a public embed URL. Include required artwork attribution.
 
-When browser execution is available, open the actual generated HTML and wait for the catalog artwork to load; verify that both selected kinds of images render (not only that elements or URLs exist), that Table/Graph/Gantt and relevant layout controls work, and that adjustable serving controls update the quantities. Check the loaded package version and any console/network errors. If ingredient icons load but step images don't, check `actions[].techniques`, `iconMode`, action image source/style and the package version first. Never mistake emojis, mockups or a successful HTTP request alone for proof of rendered catalog art. Report any unverified or unavailable artwork and host restrictions honestly. The CDN and live catalog require internet access; do not claim offline support unless the library and necessary assets are bundled and tested.
+When browser execution is available, open the actual generated HTML and wait for the catalog artwork to load; verify that both selected kinds of images render (not only that elements or URLs exist), that Graph → Gantt → Table → Graph and relevant layout controls work, all actions including zero-duration milestones and overnight steps remain visible, and actual pointer hover, click-to-pin and keyboard focus work, and that adjustable serving controls update the quantities. Check the loaded package version and any console/network errors. If ingredient icons load but step images don't, check `actions[].techniques`, `iconMode`, action image source/style and the package version first. Never mistake emojis, mockups or a successful HTTP request alone for proof of rendered catalog art. Report any unverified or unavailable artwork and host restrictions honestly. The CDN and live catalog require internet access; do not claim offline support unless the library and necessary assets are bundled and tested.

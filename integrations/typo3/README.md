@@ -11,6 +11,8 @@ A native **Content Element** for a Composer-managed TYPO3 14.3 site using the ma
 
 The pinned shared Web Component checks sources for HTTPS and disallows URL credentials; browser fetches omit credentials and cap each JSON payload at 1 MiB. No server-side source fetching occurs. On restrictive installations, configure a scoped CSP for the jsDelivr module, the actual recipe/config/catalog hosts, and the artwork hosts.
 
+If the element is missing from the content wizard because your site restricts Content Blocks using Site Sets, go to **Sites → Setup → Sets for this Site** and include `kumo-hq/recipe-visualizer`. See [Content Blocks Site Sets](https://docs.typo3.org/p/friendsoftypo3/content-blocks/main/en-us/API/SiteSets/Index.html#backend-visibility).
+
 ## Accounts and distribution
 
 No TYPO3.org account, paid plan, or API key is needed to run the local or self-hosted integration. A site developer needs access to the Composer-managed install; editors use their existing backend account. Hosting is separate. This is a site-package integration, not a published TER extension. Optional standalone distribution would require packaging it as an extension before publishing to the TYPO3 Extension Repository and reserving a key under a TYPO3.org account.

@@ -9,7 +9,7 @@ type Point={x:number;y:number};
 type Rect={x:number;y:number;w:number;h:number};
 function el<K extends keyof SVGElementTagNameMap>(tag:K,attrs:Record<string,string|number>){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;}
 export function renderGraph(model:ComputedRecipe, timed:boolean){
- if(model.actions.some(a=>a.rest))return responsiveGraph(model,720,timed);
+ if(timed||model.actions.some(a=>a.rest))return responsiveGraph(model,720,timed);
  const plan=planLayout(model);const ids=plan.ingredientOrder,top=100;const {width,lane}=plan;
  const actions=model.actions;
  const times=[...new Set([0,...actions.flatMap(a=>[a.start,a.end])])].sort((a,b)=>a-b);

@@ -1,6 +1,7 @@
-import {avoidsNodes,orthogonalDetour} from './orthogonal-route';
+import {avoidsNodes,earlyIngredientRoute,orthogonalDetour} from './orthogonal-route';
 import {setArtworkSource} from './catalog-source';
 import {resolveTheme} from './schema';
+import {fitGraphLabel,wrapGraphLabel} from './graph-label';
 import {appendTechniques,resolveStepArt} from './technique-catalog';
 import {displaySchedule,overnightLabel} from './core';
 import type {ComputedRecipe} from './core';
@@ -13,7 +14,7 @@ const ns='http://www.w3.org/2000/svg';
 function el<K extends keyof SVGElementTagNameMap>(tag:K,attrs:Record<string,string|number>){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n;}
 type Rect={x:number;y:number;w:number;h:number};
 export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed=false){
- const {actions,hasBreaks}=displaySchedule(model);
+ const {actions,hasBreaks}=displaySchedule(model);const focused=timed;
  const scheduled=actions.filter(a=>a.span>0).sort((a,b)=>a.start-b.start||a.end-b.end);
  const milestones=new Map<number,typeof actions>();
  for(const a of actions)if(a.span===0){const group=milestones.get(a.start)??[];group.push(a);milestones.set(a.start,group);}
@@ -29,23 +30,26 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  const color=(id:string)=>palette[(stepIndex.get(id)??0)%palette.length];
  function indicator(g:SVGElement,x:number,y:number,id:string){g.append(el('circle',{cx:x,cy:y,r:8,fill:color(id)}));const t=el('text',{x,y:y+3.5,'font-size':10,'font-weight':700,'text-anchor':'middle',fill:'#fff'});t.textContent=String((stepIndex.get(id)??0)+1);g.append(t);}
 
- function text(parent:SVGElement,x:number,y:number,value:string,w:number,size=13){const t=el('text',{x,y,'font-size':size,'text-anchor':'middle',fill:theme.text});const limit=Math.max(4,Math.floor(w/(size*.58)));t.textContent=value.length>limit?value.slice(0,limit-1)+'…':value;const title=el('title',{});title.textContent=value;t.append(title);parent.append(t);}
+ function text(parent:SVGElement,x:number,y:number,value:string,w:number,size=13){const t=el('text',{x,y,'font-size':size,'text-anchor':'middle',fill:theme.text});t.textContent=fitGraphLabel(value,w,size);const title=el('title',{});title.textContent=value;t.append(title);parent.append(t);}
  function box(r:Rect,label:string,kind:'ingredient'|'action',id:string,ingredients:string[],sub:string,final=false){const g=el('g',{});markNode(g,kind,id,ingredients,label);const rest=kind==='action'&&actions.find(a=>a.id===id)?.rest;if(rest)g.setAttribute('data-recipe-rest','overnight');g.append(el('rect',{x:r.x,y:r.y,width:r.w,height:r.h,rx:7,...(rest?{'stroke-dasharray':'5 3'}:{}),fill:kind==='ingredient'?theme.ingredient:final?theme.final:theme.action,stroke:kind==='action'?color(id):theme.border,'stroke-width':kind==='action'?2:1}));const ingredient=kind==='ingredient'?model.scaledIngredients.find(v=>v.id===id):undefined;const resolved=ingredient?resolveIngredient(ingredient,model.recipe):undefined; if(resolved&&!iconsEnabled(model.recipe,'ingredient')){resolved.image=undefined;resolved.emoji=undefined;}
  if(resolved?.image){const img=el('image',{x:r.x+r.w/2-22,y:r.y+3,width:44,height:44,preserveAspectRatio:'xMidYMid meet'});g.append(img);setArtworkSource(img,resolved.image,()=>{img.remove();if(resolved.fallbackEmoji)text(g,r.x+r.w/2,r.y+35,resolved.fallbackEmoji,r.w-12,24);});}
  else if(resolved?.emoji)text(g,r.x+r.w/2,r.y+35,resolved.emoji,r.w-12,24);
- if(kind==='action'&&iconsEnabled(model.recipe,'action')){const action=actions.find(a=>a.id===id);if(action)void resolveStepArt(action).then(art=>{const size=22;art.slice(0,3).forEach((v,j)=>{const x=r.x+r.w-6-size*(j+1),y=r.y+r.h-size-3;if(v.url){const img=el('image',{x,y,width:size,height:size,preserveAspectRatio:'xMidYMid meet'});g.append(img);setArtworkSource(img,v.url,()=>{img.remove();if(v.fallbackEmoji)text(g,x+size/2,y+size-3,v.fallbackEmoji,size,18);});}else if(v.emoji)text(g,x+size/2,y+size-3,v.emoji,size,18);});});}
+ if(kind==='action'&&iconsEnabled(model.recipe,'action')){const action=actions.find(a=>a.id===id);if(action)void resolveStepArt(focused&&action.id===model.recipe.final&&action.duration===0&&action.label.trim().toLowerCase()==='serve'&&!action.techniques?.length&&!action.image?{...action,techniques:['serve']}:action).then(art=>{const size=22;art.slice(0,3).forEach((v,j)=>{const x=r.x+r.w-6-size*(j+1),y=r.y+r.h-size-3;if(v.url){const img=el('image',{x,y,width:size,height:size,preserveAspectRatio:'xMidYMid meet'});g.append(img);setArtworkSource(img,v.url,()=>{img.remove();if(v.fallbackEmoji)text(g,x+size/2,y+size-3,v.fallbackEmoji,size,18);});}else if(v.emoji)text(g,x+size/2,y+size-3,v.emoji,size,18);});});}
 
- const offset=kind==='action'?Math.max(0,(r.h-48)/2):resolved?.image||resolved?.emoji?48:0;text(g,r.x+r.w/2,r.y+offset+(sub?16:24),resolved?.label??label,r.w-12);if(sub)text(g,r.x+r.w/2,r.y+offset+31,sub,r.w-12,11);if(kind==='action')indicator(g,r.x+11,r.y+11,id);else{const targets=actions.filter(a=>a.direct.includes(id));targets.forEach((a,j)=>indicator(g,r.x+12+(j%Math.max(1,Math.floor((r.w-8)/20)))*20,r.y+r.h-11-Math.floor(j/Math.max(1,Math.floor((r.w-8)/20)))*20,a.id));}nodes.append(g);}
+ const offset=kind==='action'?Math.max(0,(r.h-48)/2):resolved?.image||resolved?.emoji?48:0;
+ if(kind==='action'&&focused&&!rest&&r.h>=44){const maxLines=Math.max(1,Math.min(3,Math.floor((r.h-16)/12)));const shown=wrapGraphLabel(label,r.w-28,12,maxLines);const top=Math.max(12,(r.h-(shown.length*12+20))/2+10);shown.forEach((line,i)=>text(g,r.x+r.w/2,r.y+top+i*12,line,r.w-24,12));if(sub)text(g,r.x+r.w/2,r.y+Math.min(r.h-8,top+shown.length*12+2),sub,r.w-50,11);}
+ else{text(g,r.x+r.w/2,r.y+offset+(sub?16:24),resolved?.label??label,r.w-12);if(sub)text(g,r.x+r.w/2,r.y+offset+31,sub,r.w-12,11);}if(kind==='action')indicator(g,r.x+11,r.y+11,id);else{const targets=actions.filter(a=>a.direct.includes(id));targets.forEach((a,j)=>indicator(g,r.x+12+(j%Math.max(1,Math.floor((r.w-8)/20)))*20,r.y+r.h-11-Math.floor(j/Math.max(1,Math.floor((r.w-8)/20)))*20,a.id));}nodes.append(g);}
  let y=12;
- {const ids=model.scaledIngredients.map(i=>i.id).sort((a,b)=>{const rank=(id:string)=>{const targets=actions.filter(v=>v.direct.includes(id));return targets.length?Math.min(...targets.map(v=>v.start)):Infinity;};const first=(id:string)=>actions.findIndex(v=>v.direct.includes(id));return (rank(a)-rank(b))||(first(a)-first(b));});const ncols=Math.max(1,Math.floor((usable+gap)/112));const w=(usable-gap*(ncols-1))/ncols;for(let k=0;k<ids.length;k+=ncols){const row=ids.slice(k,k+ncols);let h=42;row.forEach((id,j)=>{const i=model.scaledIngredients.find(v=>v.id===id)!;const d=resolveIngredient(i,model.recipe);const r={x:left+(usable-row.length*w-(row.length-1)*gap)/2+j*(w+gap),y,w,h:(iconsEnabled(model.recipe,'ingredient')&&(d.image||d.emoji)?88:42)+20*Math.ceil(actions.filter(a=>a.direct.includes(id)).length/Math.max(1,Math.floor((w-8)/20)))};h=Math.max(h,r.h);inputs.set(id,r);box(r,i.label,'ingredient',id,[id],formatQuantity(i.quantity));});y+=h+gap;}y+=18;}
+ {const ids=model.scaledIngredients.map(i=>i.id).sort((a,b)=>{const rank=(id:string)=>{const targets=actions.filter(v=>v.direct.includes(id));return targets.length?Math.min(...targets.map(v=>v.start)):Infinity;};const first=(id:string)=>actions.findIndex(v=>v.direct.includes(id));return (rank(a)-rank(b))||(first(a)-first(b));});const ncols=Math.max(1,Math.floor((usable+gap)/(focused?144:112)));const w=(usable-gap*(ncols-1))/ncols;for(let k=0;k<ids.length;k+=ncols){const row=ids.slice(k,k+ncols);let h=42;row.forEach((id,j)=>{const i=model.scaledIngredients.find(v=>v.id===id)!;const d=resolveIngredient(i,model.recipe);const r={x:left+(usable-row.length*w-(row.length-1)*gap)/2+j*(w+gap),y,w,h:(iconsEnabled(model.recipe,'ingredient')&&(d.image||d.emoji)?88:42)+20*Math.ceil(actions.filter(a=>a.direct.includes(id)).length/Math.max(1,Math.floor((w-8)/20)))};h=Math.max(h,r.h);inputs.set(id,r);box(r,i.label,'ingredient',id,[id],formatQuantity(i.quantity));});y+=h+gap;}y+=18;}
 
  {
  const origin=y+16+actions.filter(a=>a.direct.length>0).length*8;
  const lanes:number[]=[];
  const assigned=new Map<string,number>();
  for(const a of scheduled){let lane=lanes.findIndex(end=>end<=a.start);if(lane<0)lane=lanes.length;lanes[lane]=a.end;assigned.set(a.id,lane);}
- const count=Math.max(1,lanes.length)+Number(separateMilestones),pitch=usable/count,w=Math.min(156,pitch-48);
- const x=(lane:number)=>left+lane*pitch+(pitch-w)/2;
+ const count=Math.max(1,lanes.length)+Number(separateMilestones),flowWidth=focused?Math.min(usable,count*310):usable,flowLeft=left+(usable-flowWidth)/2,pitch=flowWidth/count,w=Math.min(focused?244:156,pitch-48);
+ const columns=Array.from({length:count},(_,i)=>i).sort((a,b)=>Math.abs(a-(count-1)/2)-Math.abs(b-(count-1)/2)||a-b);
+ const x=(lane:number)=>flowLeft+(focused?columns[lane]:lane)*pitch+(pitch-w)/2;
  const times=[...new Set(actions.flatMap(a=>[a.start,a.end]))].sort((a,b)=>a-b);
  const scale=Math.max(8,48/Math.min(...scheduled.map(a=>a.span),6));
  const before=new Map<number,number>(),after=new Map<number,number>();
@@ -58,12 +62,16 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
   after.set(t,cursor);
  }
  if(timed&&hasBreaks){
-  const notice=el('text',{x:left,y:origin-12,'font-size':11,fill:'var(--rv-time-text,#64748b)'});
+  const notice=el('text',{x:left,y:origin-12,'font-size':11,fill:'var(--rv-time-text,var(--text,#64748b))'});
   notice.textContent='Overnight breaks are not to scale';edges.append(notice);
  }
- if(timed&&!hasBreaks)for(const t of times){const ty=before.get(t)!;const label=el('text',{x:38,y:ty+4,'text-anchor':'end','font-size':11,fill:'var(--rv-time-text,#64748b)'});label.textContent=t+'m';edges.append(label,el('line',{x1:left,y1:ty,x2:width-8,y2:ty,stroke:'var(--rv-time-grid,#cbd5e1)','stroke-dasharray':'4 4'}));}
- for(const a of scheduled){const start=after.get(a.start)!;boxes.set(a.id,{x:x(assigned.get(a.id)!),y:start,w,h:timed?before.get(a.end)!-start-4:48});}
- for(const [t,group] of milestones)group.forEach((a,i)=>boxes.set(a.id,{x:separateMilestones?x(count-1):left+(usable-w)/2,y:before.get(t)!+8+i*68,w,h:48}));
+ if(timed&&!hasBreaks)for(const t of times){const ty=before.get(t)!;const label=el('text',{x:38,y:ty+4,'text-anchor':'end','font-size':11,fill:'var(--rv-time-text,var(--text,#64748b))'});label.textContent=t+'m';label.setAttribute('data-recipe-time-label','');edges.append(label,el('line',{x1:left,y1:ty,x2:width-8,y2:ty,stroke:'var(--rv-time-grid,var(--rv-stepper-border,#cbd5e1))','stroke-dasharray':'4 4'}));}
+ // Every other action must be an ancestor of recipe.final (compute rejects
+ // disconnected actions), so the final can be centered after its predecessors
+ // without introducing overlap, even with an even number of parallel lanes.
+ const finalX=left+(usable-w)/2;
+ for(const a of scheduled){const start=after.get(a.start)!;boxes.set(a.id,{x:focused&&a.id===model.recipe.final?finalX:x(assigned.get(a.id)!),y:start,w,h:timed?before.get(a.end)!-start-4:48});}
+ for(const [t,group] of milestones)group.forEach((a,i)=>boxes.set(a.id,{x:focused&&a.id===model.recipe.final?finalX:separateMilestones?x(count-1):finalX,y:before.get(t)!+8+i*68,w,h:48}));
  for(const a of [...actions].sort((a,b)=>boxes.get(a.id)!.y-boxes.get(b.id)!.y)){
   const sub=a.rest?overnightLabel(a):a.duration===0?'':timed&&!hasBreaks?a.start+'–'+a.end+' min':a.duration+' min';
   box(boxes.get(a.id)!,a.rest?.label??a.label,'action',a.id,a.ingredients,sub,a.id===model.recipe.final);
@@ -93,7 +101,7 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  const clearPath=ranked.find(v=>avoidsNodes(v.p,blockers));
  const detour=clearPath?undefined:orthogonalDetour([x,sy],[tx,ty],blockers,width);
  const points=clearPath?.p??(detour?simplify(detour):ranked[0].p);occupied.push(...segments(points));
- const p=el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color(id),'stroke-width':1.2,'stroke-linejoin':'round','stroke-opacity':.85});p.setAttribute('data-recipe-edge',id);if(fromId)p.setAttribute('data-recipe-from',fromId);p.setAttribute('data-recipe-ingredients',JSON.stringify(ingredients));edges.append(p);
+ const p=el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:focused&&fromId?'var(--rv-flow-edge,var(--text,#475569))':color(id),'stroke-width':focused&&fromId?2:1.2,'stroke-linejoin':'round','stroke-opacity':.85,...(focused&&!fromId?{'stroke-dasharray':'3 3'}:{})});p.setAttribute('data-recipe-edge',id);if(fromId)p.setAttribute('data-recipe-from',fromId);p.setAttribute('data-recipe-ingredients',JSON.stringify(ingredients));edges.append(p);
  }
  for(const a of actions){const to=boxes.get(a.id)!;for(const id of a.after){const from=boxes.get(id);if(from)route(from,to,a.id,actions.find(v=>v.id===id)!.ingredients,id);}}
  for(const a of actions){const to=boxes.get(a.id)!;const sources=a.direct.map(id=>({id,r:inputs.get(id)})).filter(v=>v.r!==undefined);
@@ -101,9 +109,14 @@ export function responsiveGraph(model:ComputedRecipe,availableWidth:number,timed
  const bottom=Math.max(...Array.from(inputs.values()).map(r=>r.y+r.h)),tx=to.x+to.w/2;
  const group=actions.filter(v=>v.direct.length>0).indexOf(a);
  const bus=bottom+8+group*8;
+ const wire=(points:number[][],ids:string[])=>{const p=el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color(a.id),'stroke-width':1.2,'stroke-linejoin':'round','stroke-opacity':.85,...(focused?{'stroke-dasharray':'3 3'}:{})});p.setAttribute('data-recipe-edge',a.id);p.setAttribute('data-recipe-ingredients',JSON.stringify(ids));edges.append(p);occupied.push(...points.slice(1).map((q,i)=>[points[i],q]));};
+ // A singleton source otherwise uses the generic router, which can delay the
+ // alignment until just above the action. Prefer an early visible bus turn
+ // only when the complete source-to-target route avoids all intervening cards.
+ if(focused&&sources.length===1){const source=sources[0],points=earlyIngredientRoute(source.r!,to,bus,obstacles,width);
+ if(points){wire(points,[source.id]);continue;}}
  const clear=sources.length>1&&bus<to.y-4;
  if(clear){
- const wire=(points:number[][],ids:string[])=>{const p=el('polyline',{points:points.map(p=>p.join(',')).join(' '),fill:'none',stroke:color(a.id),'stroke-width':1.2,'stroke-linejoin':'round','stroke-opacity':.85});p.setAttribute('data-recipe-edge',a.id);p.setAttribute('data-recipe-ingredients',JSON.stringify(ids));edges.append(p);occupied.push(...points.slice(1).map((q,i)=>[points[i],q]));};
  const ports:number[]=[];
  for(const v of sources){const r=v.r!,x=r.x+r.w/2;const blocked=obstacles.some(o=>o!==r&&o.y>=r.y+r.h&&o.y<bus&&x>o.x-2&&x<o.x+o.w+2);const port=blocked?r.x-4:x;ports.push(port);const points=blocked?[[x,r.y+r.h],[x,r.y+r.h+3],[port,r.y+r.h+3],[port,bus]]:[[x,r.y+r.h],[x,bus]];
  if(avoidsNodes(points,obstacles.filter(o=>o!==r)))wire(points,[v.id]);
@@ -132,6 +145,11 @@ export function mountDetails(host:HTMLElement,model:ComputedRecipe,interaction:I
 }
 export function mountResponsiveGraph(host:HTMLElement,model:ComputedRecipe,timed:boolean,interaction:Interaction,options?:InteractionOptions){
  const details=mountDetails(host,model,interaction,options);const position=details.position;
- let cleanup=()=>{},lastWidth=0;const render=()=>{const style=getComputedStyle(host);const width=Math.floor(host.clientWidth-parseFloat(style.paddingLeft||'0')-parseFloat(style.paddingRight||'0'));if(width<=0||width===lastWidth)return;lastWidth=width;cleanup();const svg=responsiveGraph(model,width,timed);host.replaceChildren(svg);const unbind=bindInteraction(svg,interaction,{...options,actions:model.actions});const overlay=mountGraphIngredientOverlay(host,svg,model,interaction,options);cleanup=()=>{overlay();unbind();};position();};
- let frame=0;let settle:ReturnType<typeof setTimeout>;const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(render);};const rotate=()=>{schedule();clearTimeout(settle);settle=setTimeout(schedule,250);};const observer=new ResizeObserver(schedule);observer.observe(host);window.addEventListener('resize',schedule);window.addEventListener('orientationchange',rotate);window.visualViewport?.addEventListener('resize',schedule);render();return ()=>{details.dispose();observer.disconnect();cancelAnimationFrame(frame);clearTimeout(settle);window.removeEventListener('resize',schedule);window.removeEventListener('orientationchange',rotate);window.visualViewport?.removeEventListener('resize',schedule);cleanup();};
+ const control=document.createElement('div');control.className='rv-ingredient-connection-control';control.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;color:inherit;font:inherit;font-size:13px;line-height:1.4;border-bottom:1px solid var(--rv-stepper-border,#94a3b8)';
+ const locale=model.recipe.locale??'en';const zh=locale.startsWith('zh');const simplified=locale==='zh-CN'||locale==='zh-Hans';const messages=simplified?{legend:'实线：步骤流程 · 虚线：食材连接（悬停或选择以高亮）',toggle:'显示全部食材连接'}:zh?{legend:'實線：步驟流程 · 虛線：食材連接（懸停或選取以突顯）',toggle:'顯示全部食材連接'}:{legend:'Solid paths: cooking flow · Dotted paths: ingredient connections (hover or select to highlight)',toggle:'Show all ingredient connections'};
+ const legend=document.createElement('span');legend.textContent=messages.legend;
+ const toggle=document.createElement('button');toggle.type='button';toggle.setAttribute('aria-label',messages.toggle);const check=document.createElement('span');check.setAttribute('aria-hidden','true');toggle.append(check,document.createTextNode(' '+messages.toggle));toggle.setAttribute('aria-pressed','false');toggle.style.cssText='font:inherit;color:inherit;background:transparent;border:1px solid var(--rv-stepper-border,#94a3b8);border-radius:8px;padding:8px 12px;cursor:pointer';control.append(legend);if(options?.mode!=='none')control.append(toggle);const focused=timed;let showAll=!focused||options?.mode==='none';
+ const update=()=>{toggle.setAttribute('aria-pressed',String(showAll));check.textContent=showAll?'☑':'☐';toggle.style.background=showAll?'var(--rv-control-active,#dbeafe)':'transparent';toggle.style.color=showAll?'var(--rv-control-active-text,#172554)':'inherit';if(focused)host.style.setProperty('--rv-ingredient-edge-opacity',showAll?'.85':'.11');};toggle.onclick=()=>{if(options?.mode==='none')return;showAll=!showAll;update();};update();
+ let cleanup=()=>{},lastWidth=0;const render=()=>{const style=getComputedStyle(host);const width=Math.floor(host.clientWidth-parseFloat(style.paddingLeft||'0')-parseFloat(style.paddingRight||'0'));if(width<=0||width===lastWidth)return;lastWidth=width;cleanup();const svg=responsiveGraph(model,width,timed);if(focused)svg.setAttribute('data-recipe-ingredient-focus','');host.replaceChildren(...(focused?[control,svg]:[svg]));const unbind=bindInteraction(svg,interaction,{...options,actions:model.actions});const overlay=mountGraphIngredientOverlay(host,svg,model,interaction,options);cleanup=()=>{overlay();unbind();};position();};
+ let frame=0;let settle:ReturnType<typeof setTimeout>;const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(render);};const rotate=()=>{schedule();clearTimeout(settle);settle=setTimeout(schedule,250);};const observer=new ResizeObserver(schedule);observer.observe(host);window.addEventListener('resize',schedule);window.addEventListener('orientationchange',rotate);window.visualViewport?.addEventListener('resize',schedule);render();return ()=>{details.dispose();observer.disconnect();cancelAnimationFrame(frame);clearTimeout(settle);window.removeEventListener('resize',schedule);window.removeEventListener('orientationchange',rotate);window.visualViewport?.removeEventListener('resize',schedule);cleanup();if(focused)host.style.removeProperty('--rv-ingredient-edge-opacity');};
 }

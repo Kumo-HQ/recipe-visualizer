@@ -13,6 +13,26 @@ export function avoidsNodes(points: readonly (readonly number[])[], obstacles: r
  });
 }
 
+
+/** For an unobstructed ingredient-to-step corridor, align at the ingredient bus
+ * and drop straight into the step's top-centre. Return undefined when lower
+ * cards block the corridor; the ordinary router retains obstacle avoidance. */
+export function earlyIngredientRoute(from:RouteRect,to:RouteRect,bus:number,obstacles:readonly RouteRect[],width:number):RoutePoint[]|undefined {
+ const x=from.x+from.w/2,sy=from.y+from.h,tx=to.x+to.w/2,ty=to.y;
+ if(bus<sy+4||bus>ty-4)return undefined;
+ const blockers=obstacles.filter(r=>r!==from&&r!==to);
+ if(!avoidsNodes([[tx,bus],[tx,ty]],blockers))return undefined;
+ const candidates:RoutePoint[][]=[
+  [[x,sy],[x,bus],[tx,bus],[tx,ty]],
+  ...[from.x-4,from.x+from.w+4].filter(port=>port>=4&&port<=width-4).map((port):RoutePoint[]=>[[x,sy],[x,sy+3],[port,sy+3],[port,bus],[tx,bus],[tx,ty]])
+ ];
+ for(const candidate of candidates){
+  const points=candidate.filter((p,i)=>i===0||p[0]!==candidate[i-1][0]||p[1]!==candidate[i-1][1]);
+  if(avoidsNodes(points,blockers))return points;
+ }
+ return undefined;
+}
+
 /** Use an A* grid defined by node margins rather than pixels, keeping route cost bounded. */
 export function orthogonalDetour(start:RoutePoint,end:RoutePoint,obstacles:readonly RouteRect[],width:number):RoutePoint[]|undefined{
  const margin=4, minX=4,maxX=width-4;

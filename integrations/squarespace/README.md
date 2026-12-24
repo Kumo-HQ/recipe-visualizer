@@ -16,3 +16,7 @@ Official references: [Code Blocks](https://support.squarespace.com/hc/en-us/arti
 Upload [demo recipe](fixtures/recipe.json) and [demo display settings](fixtures/display.json) to a public HTTPS host such as GitHub Pages. Use the raw file URLs; the host must allow browser cross-origin reads (CORS). Replace the example URLs in the fragments or generate the snippet in Playground. Each JSON file is limited to 1 MiB by the renderer, and complex graphs still take time to render. No JSON body is pasted into the editor. The files are public even if the embedding page is private; don't use confidential data. To verify, change view, check the cooking steps and keyboard focus, then follow the plain link.
 
 The snippets are browser fixtures, not proof that a specific Squarespace editor, theme, or plan accepts them. Check by saving and reopening a draft before going live.
+
+## Renderer updates
+
+The default Web Component URL uses the npm `@latest` release through jsDelivr. After adding this updated script once to an existing frontend or embed, future stable renderer updates arrive automatically as CDN/browser caches refresh. To freeze a production deployment at a tested version, replace `@latest` with an exact published npm version. Load only one renderer version per page; the recipe and display JSON do not need to change.

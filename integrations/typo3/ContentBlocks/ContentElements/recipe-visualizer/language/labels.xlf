@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" datatype="plaintext" original="messages" product-name="recipe-visualizer">
+    <body>
+      <trans-unit id="title"><source>Recipe Visualizer</source></trans-unit>
+      <trans-unit id="description"><source>Interactive recipe from public JSON.</source></trans-unit>
+      <trans-unit id="recipe_url.label"><source>Recipe JSON URL</source></trans-unit>
+      <trans-unit id="recipe_url.description"><source>Public HTTPS URL. Do not include credentials or private recipe data.</source></trans-unit>
+      <trans-unit id="display_url.label"><source>Display JSON URL</source></trans-unit>
+      <trans-unit id="display_url.description"><source>Optional public HTTPS URL for layout and controls.</source></trans-unit>
+    </body>
+  </file>
+</xliff>

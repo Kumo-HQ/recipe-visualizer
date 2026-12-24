@@ -1,0 +1,19 @@
+name: kumo-hq/recipe-visualizer
+typeName: kumo_hq_recipe_visualizer
+group: default
+prefixFields: true
+prefixType: full
+fields:
+  - identifier: header
+    useExistingField: true
+  - identifier: recipe_url
+    type: Text
+    required: true
+    max: 2048
+    eval: trim
+    searchable: false
+  - identifier: display_url
+    type: Text
+    max: 2048
+    eval: trim
+    searchable: false

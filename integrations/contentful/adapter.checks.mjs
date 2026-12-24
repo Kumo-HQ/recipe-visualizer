@@ -7,7 +7,7 @@ import migration from './migration.cjs';
 const fixture={sys:{id:'test-recipe',contentType:{sys:{id:'recipeVisualizer'}}},fields:{title:'Lemon <tea>',recipeUrl:'https://example.com/recipe.json?x=1&y=2#ignored',displayUrl:'https://example.com/display.json'}};
 test('renders current shared element with separate, escaped HTTPS sources',()=>{
   const html=renderRecipe(fixture);
-  assert.match(WEB_COMPONENT_SCRIPT,/@0\.1\.32\/recipe-visualizer-element\.js/);
+  assert.match(WEB_COMPONENT_SCRIPT,/@latest\/recipe-visualizer-element\.js/);
   assert.match(html,/<recipe-visualizer[^>]*recipe-src="https:\/\/example\.com\/recipe\.json\?x=1&amp;y=2"/);
   assert.match(html,/display-src="https:\/\/example\.com\/display\.json"/);
   assert.match(html,/Lemon &lt;tea&gt;/);

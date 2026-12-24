@@ -12,3 +12,7 @@ This is a native content model and frontend adapter using the standard Contentfu
 Hosted recipe/display files must be public HTTPS JSON with CORS; the shared loader caps each at 1 MiB. The editor's validation rejects non-HTTPS URLs and obvious credentials, and the frontend independently validates parsed URLs because API-written content is untrusted. The browser fetches only the supplied public source, not the user's Contentful credentials.
 
 Verify with `node --test integrations/contentful/adapter.checks.mjs`. These tests cover the migration's declared fields, URL and escaping contract, optional display, and catalog-backed sample. Real Contentful editor entry creation, publication and API readback must still be tested in an authenticated test space; local fixtures are not live CMS evidence.
+
+## Renderer updates
+
+The default Web Component URL uses the npm `@latest` release through jsDelivr. After adding this updated script once to an existing frontend or embed, future stable renderer updates arrive automatically as CDN/browser caches refresh. To freeze a production deployment at a tested version, replace `@latest` with an exact published npm version. Load only one renderer version per page; the recipe and display JSON do not need to change.

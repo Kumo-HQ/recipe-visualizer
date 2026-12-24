@@ -33,7 +33,7 @@ The app configuration is local and ignored by git. Ensure it has `embedded = fal
 shopify app dev
 ```
 
-Select the dev store and install/preview the app. In the theme editor, open an Online Store 2.0 template with app block support, add the Recipe Visualizer app block, and paste the contents of Playground's **Combined JSON** file into Recipe and display JSON. Click Show interactive recipe in the storefront preview. The small loader imports the pinned engine only on interaction to avoid making unrelated shoppers load the full graph engine. Recipe and appearance remain separate, and graph, Gantt, table and serving interactions use the shared component. Catalog artwork requires internet access. Pending catalog PR previews are not supported by this pinned component.
+Select the dev store and install/preview the app. In the theme editor, open an Online Store 2.0 template with app block support, add the Recipe Visualizer app block, and paste the contents of Playground's **Combined JSON** file into Recipe and display JSON. Click Show interactive recipe in the storefront preview. The small loader imports the latest CDN engine only on interaction to avoid making unrelated shoppers load the full graph engine. Recipe and appearance remain separate, and graph, Gantt, table and serving interactions use the shared component. Catalog artwork requires internet access. Pending catalog PR previews are not supported by this CDN component.
 
 ## GitHub Actions development deployment
 

@@ -19,21 +19,22 @@ Use `actions[].after` for predecessor action IDs and `actions[].uses` for ingred
 
 ## Web Component (single JavaScript file)
 
-Load the component using a browser module; no npm installation or extra stylesheet is required. The latest GitHub Pages build is convenient for demos. For production, pin the exact published npm version via jsDelivr (replace VERSION with an actual version that includes this export). The npm package bundles the same JavaScript file locally, with independent version selection; it never imports the Pages script at runtime.
+Load the component using a browser module; no npm installation or extra stylesheet is required. Online Web Components follow the npm latest dist-tag through jsDelivr, subject to CDN and browser cache lifetimes. An exact published version pin is optional when reproducibility matters. The npm package bundles the same JavaScript file locally, with independent version selection; it never imports the Pages script at runtime.
 
 ```html
-<script type="module" src="https://kumo-hq.github.io/recipe-visualizer/library/recipe-visualizer-element.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@latest/recipe-visualizer-element.js"></script>
 <recipe-visualizer recipe-src="https://example.com/recipe.json"
                    display-src="https://example.com/display.json"></recipe-visualizer>
 ```
 
 Use HTTPS JSON URLs with CORS enabled. In Playground use **Embed → Web Component** and **Public JSON or GitHub URL** to generate a small snippet for a large recipe. The same source also works with the iframe fallback when the host blocks scripts. For inline data, put separate `<script type="application/json" data-recipe>` and `<script type="application/json" data-display>` children inside the element (escape literal less-than characters in JSON as `\\u003c`). Alternatively assign `element.recipe` and `element.display` as objects. Presentation is optional. Read live presentation via `element.currentDisplay` or the `recipe-display-change` event. A supplied property overrides the matching attribute or inline script; removing a property override with `undefined` restores declarative input. Do not load different releases of the same custom tag on one page.
 
+- Latest CDN JS: https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@latest/recipe-visualizer-element.js
 - Latest hosted JS: https://kumo-hq.github.io/recipe-visualizer/library/recipe-visualizer-element.js
-- Version-pinned JS: `https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@VERSION/recipe-visualizer-element.js`
+- Optional version-pinned JS: `https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@VERSION/recipe-visualizer-element.js`
 - npm: `import '@kumo-hq/recipe-visualizer/web-component';` (browser only, use the installed package version).
 
-The custom element uses the existing graph, Gantt, table, serving controls and catalog resolver inside a shadow root. Existing root exports and iframe/standalone HTML remain unchanged.
+The custom element uses the existing graph, Gantt, table, serving controls and catalog resolver inside a shadow root. Existing root exports and iframe/standalone HTML remain unchanged. Previously exported snippets with an exact version in the CDN URL will remain pinned; regenerate them or change only the renderer URL to @latest once. Bundled npm dependencies and Standalone HTML remain versioned snapshots and require their normal rebuild/export process.
 
 ## Shopify integration
 

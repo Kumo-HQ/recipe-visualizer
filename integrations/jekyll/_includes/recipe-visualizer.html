@@ -23,7 +23,7 @@
   {%- assign display_valid = true -%}
 {%- endif -%}
 {%- if recipe_valid and display_valid -%}
-<script type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@latest/recipe-visualizer-element.js"></script>
 <recipe-visualizer recipe-src="{{ recipe | escape }}"{% if display != "" %} display-src="{{ display | escape }}"{% endif %}></recipe-visualizer>
 <noscript><p>The interactive recipe requires JavaScript. <a href="{{ recipe | escape }}">Open recipe source</a>.</p></noscript>
 {%- else -%}

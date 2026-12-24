@@ -17,7 +17,7 @@ Inboxes don't run iframes or JavaScript. Add a newsletter-only [Call to Action](
 
 ## Use an AI assistant
 
-> Using the supplied recipe, make a Recipe Visualizer embed with the existing Playground exporter. Keep recipe JSON and display JSON separate and preserve the source recipe. Return the version-pinned Web Component for a web-only Ghost HTML card, with an iframe fallback if modules are blocked, a short caption and plain HTTPS link for the newsletter, and a checklist for desktop, mobile, and email preview. Do not invent a link or publish a post.
+> Using the supplied recipe, make a Recipe Visualizer embed with the existing Playground exporter. Keep recipe JSON and display JSON separate and preserve the source recipe. Return the latest-CDN Web Component for a web-only Ghost HTML card, with an iframe fallback if modules are blocked, a short caption and plain HTTPS link for the newsletter, and a checklist for desktop, mobile, and email preview. Do not invent a link or publish a post.
 
 ## Sharing the integration
 

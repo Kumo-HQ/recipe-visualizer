@@ -1,7 +1,19 @@
 import {describe,expect,it} from 'vitest';
-import {webComponentSourceSnippet} from './web-component-html';
+import {WEB_COMPONENT_VERSION,WEB_COMPONENT_URL,webComponentSourceSnippet,webComponentHtml} from './web-component-html';
+import {englishExamples} from '../example';
 
 describe('Web Component exports',()=>{
+ it('uses the npm latest dist-tag in every online export, without rewriting recipe data',()=>{
+  expect(WEB_COMPONENT_VERSION).toBe('latest');
+  expect(WEB_COMPONENT_URL).toBe('https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@latest/recipe-visualizer-element.js');
+  const recipe=englishExamples[0],display={view:'table' as const};
+  for(const html of [webComponentSourceSnippet({recipe},{display}),webComponentSourceSnippet({url:'https://example.com/r.json'},{display}),webComponentHtml(recipe,display)]){
+   expect(html.match(new RegExp('recipe-visualizer@latest/recipe-visualizer-element\\.js','g'))).toHaveLength(1);
+   expect(html).not.toMatch(/recipe-visualizer@\d+\.\d+\.\d+\//);
+  }
+  expect(JSON.parse(webComponentHtml(recipe,display).match(/<script type="application\/json" data-recipe>([\s\S]*?)<\/script>/)![1])).toEqual(recipe);
+ });
+
  it('generates short HTML with independent hosted recipe and display JSON',()=>{
   const html=webComponentSourceSnippet({url:'https://github.com/example/recipes/blob/main/lasagna.json'},{url:'https://example.com/view.json?v=1&lang=en'});
   expect(html).toContain('recipe-src="https://raw.githubusercontent.com/example/recipes/main/lasagna.json"');

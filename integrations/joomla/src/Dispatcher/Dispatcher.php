@@ -28,7 +28,7 @@ final class Dispatcher extends AbstractModuleDispatcher
         if (!$assets->assetExists('script', 'mod_recipe_visualizer.viewer')) {
             $assets->registerScript(
                 'mod_recipe_visualizer.viewer',
-                'https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js',
+                'https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@latest/recipe-visualizer-element.js',
                 [],
                 ['type' => 'module']
             );

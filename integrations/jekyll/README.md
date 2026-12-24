@@ -1,6 +1,6 @@
 # Recipe Visualizer for Jekyll
  
-Add the interactive Recipe Visualizer to a Markdown post or page using a native Liquid include. It uses the shared, version-pinned Web Component, not an iframe. Recipe and display JSON stay separate from the post.
+Add the interactive Recipe Visualizer to a Markdown post or page using a native Liquid include. It uses the shared Web Component from the latest CDN release, not an iframe. Recipe and display JSON stay separate from the post.
 
 1. Install Jekyll 3.3 or newer and copy [`_includes/recipe-visualizer.html`](_includes/recipe-visualizer.html) into the same path in your site.
 2. Export recipe JSON from [Playground](https://kumo-hq.github.io/recipe-visualizer/playground/) and save it at `assets/recipes/lemon-tea.json`. Optionally save display JSON such as `{"schemaVersion":"1.0","view":"graph"}` at `assets/recipes/graph.json`.

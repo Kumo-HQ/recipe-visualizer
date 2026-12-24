@@ -14,8 +14,9 @@ test('Theme block targets a section, uses escaped merchant settings and loads on
  assert.match(liquid,/request\.design_mode/);
  const loader=await read('./extensions/recipe-visualizer/assets/recipe-loader.js');
  const shared=await read('../../src/frontend/web-component-html.ts');
- const pin=shared.match(/WEB_COMPONENT_VERSION='([^']+)'/)[1];
- assert.ok(loader.includes('@'+pin+'/recipe-visualizer-element.js'));
+ const tag=shared.match(/WEB_COMPONENT_VERSION='([^']+)'/)[1];
+ assert.equal(tag,'latest');
+ assert.ok(loader.includes('@'+tag+'/recipe-visualizer-element.js'));
  assert.match(loader,/document\.addEventListener\('click'/);
  assert.doesNotMatch(loader,/innerHTML|eval\(/);
 });

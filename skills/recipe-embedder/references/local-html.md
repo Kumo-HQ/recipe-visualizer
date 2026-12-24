@@ -1,10 +1,10 @@
 # Interactive HTML — Web Component first
 
-For normal browsers and websites, create a real downloadable HTML file using the official Web Component. This is the compact, version-pinned export available in Playground as **Web Component HTML (online)**; **Copy Web Component** provides a paste-ready fragment. The existing **Standalone HTML** export remains separate and bundles the engine and CSS locally, which is required for Notion, restricted hosts, and recipes with pending catalog PR artwork. External catalog images can still require internet access.
+For normal browsers and websites, create a real downloadable HTML file using the official Web Component. This is the compact latest-CDN export available in Playground as **Web Component HTML (online)**; **Copy Web Component** provides a paste-ready fragment. The existing **Standalone HTML** export remains separate and bundles the engine and CSS locally, which is required for Notion, restricted hosts, and recipes with pending catalog PR artwork. External catalog images can still require internet access.
 
 ## Preferred Web Component (0.1.30+)
 
-Verify the current stable npm release and pin an exact compatible version. If verification is unavailable, use the known published 0.1.30 release below. Include this module once per page, then one or more custom elements. The engine provides its own CSS, controls, catalog artwork, and rendering. Replace the sample with full validated recipe and display JSON. Escape each literal less-than character in JSON as `\u003c`; do not interpolate untrusted HTML.
+Use the npm latest dist-tag (@latest) for normal CDN exports, subject to cache expiry. An exact compatible version pin is an explicit opt-in for reproducibility. Existing saved exact-version exports do not update unless regenerated or their renderer URL is edited once. Include this module once per page, then one or more custom elements. The engine provides its own CSS, controls, catalog artwork, and rendering. Replace the sample with full validated recipe and display JSON. Escape each literal less-than character in JSON as `\u003c`; do not interpolate untrusted HTML.
 
 ```html
 <!doctype html>
@@ -13,7 +13,7 @@ Verify the current stable npm release and pin an exact compatible version. If ve
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recipe Visualizer</title>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.30/recipe-visualizer-element.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@latest/recipe-visualizer-element.js"></script>
 </head>
 <body>
 <recipe-visualizer>
@@ -33,7 +33,7 @@ Use the following advanced controller integration only when explicit host contro
 
 ## Official renderer and version
 
-Use `@kumo-hq/recipe-visualizer` from npm, version **0.1.30 or later** (strict audit and Gantt hover fix). Check the current stable version at https://registry.npmjs.org/@kumo-hq%2frecipe-visualizer/latest or with `npm view @kumo-hq/recipe-visualizer version`. Pin the exact verified version. If a newer release cannot be verified, use the known published 0.1.30 release. Import `recipe-visualizer.js` via jsDelivr, then unpkg at the SAME pinned version if needed. Do not silently downgrade, use an unrelated library, or recreate the graph/table by hand. If neither CDN works, an actual locally installed/bundled copy of the same release is an alternative when supported; otherwise disclose the limitation and offer the downloadable HTML for a normal browser or another selected format. Only use the GitHub Pages renderer as an explicitly labeled alternative, not as the normal npm-powered delivery.
+Use `@kumo-hq/recipe-visualizer` from npm, version **0.1.30 or later** (strict audit and Gantt hover fix). Use the npm latest dist-tag for normal CDN integration. Check the current release at https://registry.npmjs.org/@kumo-hq%2frecipe-visualizer/latest or with `npm view @kumo-hq/recipe-visualizer version`. Import `recipe-visualizer.js` via jsDelivr, then unpkg with the same latest tag if needed; cache expiry can differ across CDNs. If a host explicitly requires reproducibility or integrity hashes, pin the same verified exact release in both instead. Do not silently downgrade, use an unrelated library, or recreate the graph/table by hand. If neither CDN works, an actual locally installed/bundled copy of the same release is an alternative when supported; otherwise disclose the limitation and offer the downloadable HTML for a normal browser or another selected format. Only use the GitHub Pages renderer as an explicitly labeled alternative, not as the normal npm-powered delivery.
 
 ## Catalog artwork and controls
 
@@ -94,7 +94,7 @@ button { font: inherit; }
 }
 </script>
 <script type="module">
-const version = "0.1.30"; // Replace with a verified newer stable release if available.
+const version = "latest"; // Optional: exact verified release for reproducible deployments.
 const catalogPRs = ""; // Set only to verified pending PR numbers, comma-separated.
 const path = "@kumo-hq/recipe-visualizer@" + version + "/recipe-visualizer.js";
 const visual = document.getElementById("visual");

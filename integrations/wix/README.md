@@ -6,7 +6,7 @@
 2. Choose **Embed → Direct link**, generate and copy the HTTPS URL. In Wix Editor choose Add Elements → Embed Code → Embed a site. In Wix Studio choose Add Elements → Embed & Social → Embed Site. Paste the URL and apply.
 3. Resize the element and preview both desktop and mobile before publishing.
 
-Alternatively, choose **Embed → Web Component** in Playground and generate the snippet. Use **Public JSON or GitHub URL** as the recipe source for large recipes. Paste the version-pinned HTML fragment into Wix Editor's Embed HTML (or Wix Studio's Embed Code) element, not a full HTML document. Wix renders HTML embeds inside an iframe; if module scripts are restricted, prefer the URL method. The Wix host determines the outer size; adjust it separately. Public recipes must not contain confidential data. The shared engine provides graph, Gantt, table and serving controls; no Wix API permissions are needed.
+Alternatively, choose **Embed → Web Component** in Playground and generate the snippet. Use **Public JSON or GitHub URL** as the recipe source for large recipes. Paste the latest-CDN HTML fragment into Wix Editor's Embed HTML (or Wix Studio's Embed Code) element, not a full HTML document. Wix renders HTML embeds inside an iframe; if module scripts are restricted, prefer the URL method. The Wix host determines the outer size; adjust it separately. Public recipes must not contain confidential data. The shared engine provides graph, Gantt, table and serving controls; no Wix API permissions are needed.
 
 [Wix embedding reference](https://support.wix.com/en/article/wix-editor-embedding-a-site-or-a-widget)
 

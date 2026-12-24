@@ -3,8 +3,8 @@ import type {DisplayConfig} from '../display';
 import {normalizeRecipeUrl} from '../embed-source';
 import hostThemeCss from '../../integrations/shopify/extensions/recipe-visualizer/assets/recipe-host-theme.css?inline';
 
-// Pin a verified published release; never silently change a saved export.
-export const WEB_COMPONENT_VERSION='0.1.20';
+// CDN embeds follow the npm latest dist-tag. Saved pinned exports stay pinned until regenerated.
+export const WEB_COMPONENT_VERSION='latest';
 export const WEB_COMPONENT_URL='https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@'+WEB_COMPONENT_VERSION+'/recipe-visualizer-element.js';
 const json=(value:unknown)=>JSON.stringify(value,null,2).replace(/</g,'\\u003c');
 export const WEB_COMPONENT_SCRIPT='<script type="module" src="'+WEB_COMPONENT_URL+'"></script>';

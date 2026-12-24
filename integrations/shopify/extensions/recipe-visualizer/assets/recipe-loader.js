@@ -1,6 +1,6 @@
 (() => {
-  // Use the same version-pinned engine as the Playground Web Component export.
-  const moduleUrl = 'https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js';
+  // Use the same latest CDN engine as the Playground Web Component export.
+  const moduleUrl = 'https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@latest/recipe-visualizer-element.js';
   if (window.__kumoRecipeShopifyLoader) return;
   window.__kumoRecipeShopifyLoader = true;
   let modulePromise;

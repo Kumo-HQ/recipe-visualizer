@@ -24,7 +24,7 @@ out="$root/site/index.html"
 test "$(grep -c '<recipe-visualizer ' "$out")" -eq 2
 grep -Fq 'recipe-src="/test-prefix/recipes/lemon-tea.json" display-src="/test-prefix/recipes/graph.json"' "$out"
 grep -Fq 'recipe-src="https://cdn.example.org/recipes/lemon-tea.json"' "$out"
-grep -Fq '@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js' "$out"
+grep -Fq '@kumo-hq/recipe-visualizer@latest/recipe-visualizer-element.js' "$out"
 test -s "$root/site/recipes/lemon-tea.json"
 test -s "$root/site/recipes/graph.json"
 printf '%s\n' 'Hugo integration markup smoke test passed.'

@@ -4,5 +4,5 @@ theme:
 markdown_extensions:
   - recipe_visualizer_mkdocs
 extra_javascript:
-  - path: https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js
+  - path: https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@latest/recipe-visualizer-element.js
     type: module

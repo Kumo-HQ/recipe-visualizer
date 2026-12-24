@@ -6,7 +6,7 @@ import {resolve,extname,sep} from 'node:path';
 import assert from 'node:assert/strict';
 
 const root=resolve('dist'), base='/recipe-visualizer/';
-const moduleURL='https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js';
+const moduleURL='https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@latest/recipe-visualizer-element.js';
 const bundle=await readFile(resolve(root,'library/recipe-visualizer-element.js'));
 const wixModuleURL='/wix-renderer.js';
 const wixBundle=process.argv.includes('--wix-package')

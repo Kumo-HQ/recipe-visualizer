@@ -9,7 +9,7 @@ A native **Content Element** for a Composer-managed TYPO3 14.3 site using the ma
 3. In **Page**, open a page and add a **Recipe Visualizer** content element. Enter a descriptive editor header, a **Recipe JSON URL**, and optional **Display JSON URL**. Preview as a visitor and test two elements with different sources. The header identifies the record in the editor and is not repeated in the visualization.
 4. In [Playground](https://kumo-hq.github.io/recipe-visualizer/playground/), export recipe JSON and optional display configuration. Host both on a publicly readable HTTPS server with CORS for the TYPO3 site (or on the same origin). A public GitHub file link also works. Do not include credentials or private data.
 
-The pinned shared Web Component checks sources for HTTPS and disallows URL credentials; browser fetches omit credentials and cap each JSON payload at 1 MiB. No server-side source fetching occurs. On restrictive installations, configure a scoped CSP for the jsDelivr module, the actual recipe/config/catalog hosts, and the artwork hosts.
+The shared Web Component loaded from the latest CDN release checks sources for HTTPS and disallows URL credentials; browser fetches omit credentials and cap each JSON payload at 1 MiB. No server-side source fetching occurs. On restrictive installations, configure a scoped CSP for the jsDelivr module, the actual recipe/config/catalog hosts, and the artwork hosts.
 
 If the element is missing from the content wizard because your site restricts Content Blocks using Site Sets, go to **Sites → Setup → Sets for this Site** and include `kumo-hq/recipe-visualizer`. See [Content Blocks Site Sets](https://docs.typo3.org/p/friendsoftypo3/content-blocks/main/en-us/API/SiteSets/Index.html#backend-visibility).
 

@@ -22,7 +22,7 @@ Use the equivalent command in projects using pnpm, yarn or another package manag
 
 ### Custom element (optional)
 
-For simple HTML sites or frameworks that accept custom elements, verify the installed package exports `./web-component`, then import `@kumo-hq/recipe-visualizer/web-component` client-side. Use `<recipe-visualizer>` with `recipe-src` and `display-src` HTTPS/CORS URLs or set its `recipe` and `display` JavaScript properties. CSS is included; no separate stylesheet or Pages runtime is required. For no-install websites use the [Web Component documentation](https://kumo-hq.github.io/recipe-visualizer/docs/#web-component). Pin the actual package version in production.
+For simple HTML sites or frameworks that accept custom elements, verify the installed package exports `./web-component`, then import `@kumo-hq/recipe-visualizer/web-component` client-side. Use `<recipe-visualizer>` with `recipe-src` and `display-src` HTTPS/CORS URLs or set its `recipe` and `display` JavaScript properties. CSS is included; no separate stylesheet or Pages runtime is required. For no-install websites use the [Web Component documentation](https://kumo-hq.github.io/recipe-visualizer/docs/#web-component). Pin the locally installed npm package version in production. CDN-only embeds follow @latest by default.
 
 ### Mount and dispose
 

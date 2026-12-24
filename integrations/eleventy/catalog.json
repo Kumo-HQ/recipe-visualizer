@@ -4,7 +4,7 @@
   "method": "Eleventy shortcode + Web Component",
   "setup": [
     "Copy recipe-visualizer.mjs into your site and register it in your Eleventy configuration.",
-    "Load the pinned Recipe Visualizer module once in the layout, or serve the same module from your own site.",
+    "Load the latest Recipe Visualizer CDN module once in the layout, or serve the same module from your own site.",
     "Serve the recipe JSON and any optional display JSON over public HTTPS. Enable CORS for files on another origin.",
     "Use the recipeVisualizer shortcode in Liquid or Nunjucks, then build and preview the static page over HTTPS."
   ],

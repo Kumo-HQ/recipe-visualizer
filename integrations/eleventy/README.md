@@ -11,7 +11,7 @@ No provider account, API key, or Marketplace is needed. Use an existing Eleventy
 3. In the site layout, load the module once:
 
    ```html
-   <script type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js"></script>
+   <script type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@latest/recipe-visualizer-element.js"></script>
    ```
 
    To avoid a third-party CDN, copy the same version's `recipe-visualizer-element.js` from the installed npm package to a site asset directory, copy it through Eleventy, and use the resulting site URL.

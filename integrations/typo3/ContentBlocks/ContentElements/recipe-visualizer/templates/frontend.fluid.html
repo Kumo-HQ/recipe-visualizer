@@ -1,5 +1,5 @@
 <f:if condition="{data.recipe_url}">
-  <f:asset.script identifier="recipe-visualizer-viewer" type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.32/recipe-visualizer-element.js" />
+  <f:asset.script identifier="recipe-visualizer-viewer" type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@latest/recipe-visualizer-element.js" />
   <f:if condition="{data.display_url}">
     <f:then>
       <recipe-visualizer recipe-src="{data.recipe_url}" display-src="{data.display_url}"></recipe-visualizer>

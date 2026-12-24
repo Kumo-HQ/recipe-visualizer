@@ -62,7 +62,7 @@ namespace {
         public function registerScript(string $name, string $url, array $options, array $attributes): void
         {
             check($attributes['type'] === 'module', 'Use a browser module');
-            check(str_contains($url, '@0.1.20/recipe-visualizer-element.js'), 'Use pinned shared viewer');
+            check(str_contains($url, '@latest/recipe-visualizer-element.js'), 'Use latest CDN shared viewer');
             $this->registrations++;
         }
         public function useScript(string $name): void {}

@@ -7,7 +7,7 @@
 {{- else -}}
   {{- if hasPrefix $recipe "/" -}}{{- $recipe = relURL (strings.TrimPrefix "/" $recipe) -}}{{- end -}}
   {{- if hasPrefix $display "/" -}}{{- $display = relURL (strings.TrimPrefix "/" $display) -}}{{- end -}}
-<script type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.20/recipe-visualizer-element.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@latest/recipe-visualizer-element.js"></script>
 <recipe-visualizer recipe-src="{{ $recipe }}"{{ with $display }} display-src="{{ . }}"{{ end }}></recipe-visualizer>
 <noscript><p>The interactive recipe requires JavaScript. <a href="{{ $recipe }}">Open recipe source</a>.</p></noscript>
 {{- end -}}

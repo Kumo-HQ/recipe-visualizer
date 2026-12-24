@@ -3,7 +3,7 @@
 A Python-Markdown extension that adds a recipe directive to MkDocs pages backed by the shared browser Web Component. There is no iframe, account, API key, or marketplace requirement.
 
 1. Install MkDocs 1.6 or later. In your MkDocs environment, install this integration folder with `python -m pip install /path/to/integrations/mkdocs`.
-2. Add `recipe_visualizer_mkdocs` to `markdown_extensions` in your `mkdocs.yml`. Copy the pinned renderer module entry from the fixture's `extra_javascript`, or self-host the same npm package module in `docs/`.
+2. Add `recipe_visualizer_mkdocs` to `markdown_extensions` in your `mkdocs.yml`. Copy the latest CDN renderer module entry from the fixture's `extra_javascript`, or self-host the same npm package module in `docs/`.
 3. Put public recipe and optional display JSON under `docs/recipes/` or host them on public CORS-enabled HTTPS URLs. Put the following directive in a paragraph of its own:
 
    ```markdown

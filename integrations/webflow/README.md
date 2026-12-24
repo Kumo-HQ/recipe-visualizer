@@ -7,7 +7,7 @@ No native marketplace app or additional Recipe Visualizer fee is required. Webfl
 ## Web Component (recommended)
 
 1. Open [Playground](https://kumo-hq.github.io/recipe-visualizer/playground/) and create or import your recipe.
-2. Choose **Embed → Web Component**, generate and copy the snippet. Use **Public JSON or GitHub URL** for large recipes so recipe bytes don’t count against the Code Embed limit. The version-pinned module keeps display settings separate.
+2. Choose **Embed → Web Component**, generate and copy the snippet. Use **Public JSON or GitHub URL** for large recipes so recipe bytes don’t count against the Code Embed limit. The latest CDN module keeps display settings separate.
 3. In Webflow Designer open the intended page or CMS template. In Add, insert a **Code Embed** element, not a Code Block.
 4. Paste the snippet, save and close, then test on a published staging page before publishing live.
 

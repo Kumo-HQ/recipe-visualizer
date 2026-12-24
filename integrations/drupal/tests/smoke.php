@@ -24,7 +24,7 @@ namespace {
   $block = new RecipeVisualizerBlock(['recipe_url' => $url, 'display_url' => '']);
   $result = $block->build();
   check($result['#context'] === ['recipe' => $url, 'display' => ''], 'Pass source separately into the autoescaped template');
-  check($result['#attached']['library'] === ['recipe_visualizer/viewer'], 'Attach the pinned renderer');
+  check($result['#attached']['library'] === ['recipe_visualizer/viewer'], 'Attach the latest CDN renderer');
   $block = new RecipeVisualizerBlock(['recipe_url' => $url, 'display_url' => 'https://recipes.example/display.json']);
   check($block->build()['#context']['display'] === 'https://recipes.example/display.json', 'Keep optional display source separate');
   foreach (['', '//example.org/x', 'http://example.org/x', 'javascript:alert(1)', 'https://user@example.org/x', 'https://example.org/x#frag', "https://example.org/x\n"] as $bad) {

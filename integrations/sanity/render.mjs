@@ -1,5 +1,5 @@
 // Load WEB_COMPONENT_SCRIPT once per page. Both CMS validation and frontend enforce the same URL policy.
-const moduleUrl = 'https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@0.1.32/recipe-visualizer-element.js';
+const moduleUrl = 'https://cdn.jsdelivr.net/npm/@kumo-hq/recipe-visualizer@latest/recipe-visualizer-element.js';
 export const WEB_COMPONENT_SCRIPT = `<script type="module" src="${moduleUrl}"></script>`;
 const escapeHtml = (value) => value.replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function publicSource(value) {

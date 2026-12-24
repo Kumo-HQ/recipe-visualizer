@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "view": "graph",
+  "icons": "all",
+  "artworkStyle": "cute-cel",
+  "ingredientImages": {
+    "source": "catalog",
+    "style": "cute-cel",
+    "fallback": "none"
+  },
+  "ingredientDetails": {
+    "enabled": true,
+    "showNutrition": false
+  },
+  "interaction": "hover-pin",
+  "controls": {
+    "viewSwitcher": true,
+    "servingControl": true
+  }
+}

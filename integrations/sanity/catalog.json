@@ -5,9 +5,10 @@
   "method": "Portable Text block · Frontend serializer",
   "availability": "Developer setup",
   "setup": [
-    "Add schema.mjs to Sanity Studio, register recipeVisualizer, and add it to your Portable Text body array.",
-    "Insert Recipe Visualizer in Studio and enter a caption, a public HTTPS recipe JSON URL, and an optional display JSON URL.",
-    "Load the shared Web Component script once and call the adapter in your frontend's custom Portable Text serializer. Preview before publishing and deploying."
+    "Use an existing Studio or create a free temporary accountless project for testing (expires after 72 hours).",
+    "Copy schema.mjs and render.mjs to your Studio, register recipeVisualizer, and add it to your Portable Text body array.",
+    "Insert Recipe Visualizer in Studio and enter a caption, a public HTTPS recipe JSON URL, and an optional display JSON URL. Publish the article.",
+    "Load the shared Web Component script once and call the adapter in your frontend's custom Portable Text serializer. Preview before deploying."
   ],
-  "requirements": "Sanity account, project, dataset, and Studio write access. Free public datasets are subject to quota. Public published data does not need an API token; private datasets and draft preview need server-side read credentials. No marketplace review."
+  "requirements": "Production Sanity account, project, dataset, and Studio write access; temporary accountless testing available for 72 hours. Free public datasets subject to quota. Public published data needs no API token; private datasets and draft preview need server-side credentials. No marketplace review."
 }

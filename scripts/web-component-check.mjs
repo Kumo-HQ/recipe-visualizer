@@ -44,11 +44,11 @@ try{
   assert.ok(await one.locator('.rv-ingredient-connection-legend').isVisible());
   const result=await wires.evaluateAll(nodes=>nodes.map(n=>({ids:JSON.parse(n.getAttribute('data-recipe-ingredients')??'[]'),opacity:Number(getComputedStyle(n).strokeOpacity),overall:n.style.opacity,width:parseFloat(getComputedStyle(n).strokeWidth)})));
   assert.deepEqual([...new Set(result.flatMap(r=>r.ids))].sort(),complex.ingredients.map(i=>i.id).sort());
-  assert.ok(result.every(r=>r.opacity===1&&r.overall==='1'&&r.width>=1.5),'Every default timeline wire must be fully visible');
+  assert.ok(result.every(r=>r.opacity===1&&r.overall==='1'&&r.width>=1.5),'Every default timeline wire must be fully visible: '+JSON.stringify(result));
  };
  await page.mouse.move(0,0);await verifyVisibleWires();
- await page.setViewportSize({width:390,height:800});await verifyVisibleWires();
- await page.setViewportSize({width:850,height:900});await verifyVisibleWires();
+ await page.setViewportSize({width:390,height:800});await page.mouse.move(0,0);await page.waitForTimeout(300);await verifyVisibleWires();
+ await page.setViewportSize({width:850,height:900});await page.mouse.move(0,0);await page.waitForTimeout(300);await verifyVisibleWires();
  const ids=async(kind)=>await one.locator('[data-recipe-kind="'+kind+'"]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.getAttribute('data-recipe-id')))].sort());
  for(const view of ['Graph','Gantt','Table','Graph']){
   await one.getByRole('button',{name:view,exact:true}).click();

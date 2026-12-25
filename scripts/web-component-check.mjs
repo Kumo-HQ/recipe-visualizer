@@ -39,9 +39,9 @@ try{
  const verifyVisibleWires=async()=>{
   await wires.first().waitFor({state:'attached'});
   assert.equal(await one.locator('.rv-ingredient-connection-control').count(),0,'Obsolete ingredient checkbox container');
-  assert.equal(await one.locator('.rv-ingredient-connection-legend button, .rv-ingredient-connection-legend input').count(),0,'Ingredient legend must not contain a visibility toggle');
+  assert.equal(await one.locator('.rv-ingredient-connection-legend').count(),0,'Obsolete graph legend must be removed');
   assert.equal(await one.getByRole('button',{name:'Show all ingredient connections'}).count(),0);
-  assert.ok(await one.locator('.rv-ingredient-connection-legend').isVisible());
+  assert.equal(await one.getByText('Solid paths: cooking flow',{exact:false}).count(),0);
   const result=await wires.evaluateAll(nodes=>nodes.map(n=>({ids:JSON.parse(n.getAttribute('data-recipe-ingredients')??'[]'),opacity:Number(getComputedStyle(n).strokeOpacity),overall:n.style.opacity,width:parseFloat(getComputedStyle(n).strokeWidth)})));
   assert.deepEqual([...new Set(result.flatMap(r=>r.ids))].sort(),complex.ingredients.map(i=>i.id).sort());
   assert.ok(result.every(r=>r.opacity===1&&r.overall==='1'&&r.width>=1.5),'Every default timeline wire must be fully visible: '+JSON.stringify(result));

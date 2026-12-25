@@ -28,7 +28,7 @@ export function bindInteraction(root:Element,interaction:Interaction,options:Int
  if(tableCell){style.opacity='1';style.boxShadow=s&&exact?'inset 0 0 0 3px var(--rv-table-highlight,#2563eb)':s&&match?'inset 0 0 0 2px var(--rv-table-highlight,#2563eb)':'';style.filter=s&&!match?'saturate(.45)':'';}else style.opacity=match?'1':String(dimOpacity);
  style.transition=reduced?'none':'opacity '+transitionMs+'ms, transform '+transitionMs+'ms';
  if(nodes.includes(node)){if(highlightScale!==1&&!tableCell){style.transformBox='fill-box';style.transformOrigin='center';style.transform=s&&match?'scale('+highlightScale+')':'';}else style.transform='';node.setAttribute('aria-pressed',String(interaction.pinned!==null&&node.getAttribute('data-recipe-kind')===interaction.pinned.kind&&node.getAttribute('data-recipe-id')===interaction.pinned.id));}
- else {style.strokeWidth=s&&match?'2.5':ingredientEdge?'1':'1.8';if(ingredientEdge&&root.hasAttribute('data-recipe-ingredient-focus'))style.strokeOpacity=s&&match?'1':'var(--rv-ingredient-edge-opacity, .85)';}
+ else {const timelineIngredient=ingredientEdge&&root.hasAttribute('data-recipe-ingredient-focus');style.strokeWidth=s&&match?'2.5':timelineIngredient?'1.5':ingredientEdge?'1':'1.8';if(timelineIngredient)style.strokeOpacity='1';}
  }
  });
  const locate=(target:EventTarget|null)=>{const node=target instanceof Element?target.closest('[data-recipe-kind]'):null;return node&&root.contains(node)?node:null;};

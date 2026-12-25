@@ -85,7 +85,9 @@ it.each([true,false])('routes multi-row ingredient wires around parallel action 
  for(const width of [320,390,1200]){
   const svg=responsiveGraph(model,width,timed) as unknown as SvgNode;
   const boxes=svg.children[1].children.map(n=>{const r=n.children[0].attrs;return {id:n.attrs.get('data-recipe-id'),kind:n.attrs.get('data-recipe-kind'),x:Number(r.get('x')),y:Number(r.get('y')),w:Number(r.get('width')),h:Number(r.get('height'))};});
-  const edges=svg.children[0].children.filter(n=>n.attrs.has('data-recipe-edge')&&!n.attrs.has('data-recipe-from')).map(e=>({
+  const ingredientPaths=svg.children[0].children.filter(n=>n.attrs.has('data-recipe-edge')&&!n.attrs.has('data-recipe-from'));
+  if(timed)for(const path of ingredientPaths){expect(path.attrs.get('stroke-opacity')).toBe('1');expect(path.attrs.get('stroke-width')).toBe('1.5');}
+  const edges=ingredientPaths.map(e=>({
    to:e.attrs.get('data-recipe-edge'),ids:JSON.parse(e.attrs.get('data-recipe-ingredients')!) as string[],
    points:e.attrs.get('points')!.split(' ').map(p=>p.split(',').map(Number))
   }));

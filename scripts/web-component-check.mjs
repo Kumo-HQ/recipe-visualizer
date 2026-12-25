@@ -34,6 +34,21 @@ try{
  {id:'season',label:'Season',after:['combine'],uses:['salt'],duration:0},
  {id:'serve',label:'Serve',after:['season'],uses:[],duration:0}],final:'serve'};
  await one.evaluate((el,r)=>{el.recipe=r;el.display={view:'graph',graphLayout:'timeline',icons:'none',interaction:'hover-pin'};},complex);
+ // Timeline ingredient connections are always visible, never gated by a toggle.
+ const wires=one.locator('svg[data-recipe-ingredient-focus] [data-recipe-edge]:not([data-recipe-from])');
+ const verifyVisibleWires=async()=>{
+  await wires.first().waitFor({state:'attached'});
+  assert.equal(await one.locator('.rv-ingredient-connection-control').count(),0,'Obsolete ingredient checkbox container');
+  assert.equal(await one.locator('.rv-ingredient-connection-legend button, .rv-ingredient-connection-legend input').count(),0,'Ingredient legend must not contain a visibility toggle');
+  assert.equal(await one.getByRole('button',{name:'Show all ingredient connections'}).count(),0);
+  assert.ok(await one.locator('.rv-ingredient-connection-legend').isVisible());
+  const result=await wires.evaluateAll(nodes=>nodes.map(n=>({ids:JSON.parse(n.getAttribute('data-recipe-ingredients')??'[]'),opacity:Number(getComputedStyle(n).strokeOpacity),overall:n.style.opacity,width:parseFloat(getComputedStyle(n).strokeWidth)})));
+  assert.deepEqual([...new Set(result.flatMap(r=>r.ids))].sort(),complex.ingredients.map(i=>i.id).sort());
+  assert.ok(result.every(r=>r.opacity===1&&r.overall==='1'&&r.width>=1.5),'Every default timeline wire must be fully visible');
+ };
+ await page.mouse.move(0,0);await verifyVisibleWires();
+ await page.setViewportSize({width:390,height:800});await verifyVisibleWires();
+ await page.setViewportSize({width:850,height:900});await verifyVisibleWires();
  const ids=async(kind)=>await one.locator('[data-recipe-kind="'+kind+'"]').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.getAttribute('data-recipe-id')))].sort());
  for(const view of ['Graph','Gantt','Table','Graph']){
   await one.getByRole('button',{name:view,exact:true}).click();

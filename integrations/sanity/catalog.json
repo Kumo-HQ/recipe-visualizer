@@ -1,0 +1,14 @@
+{
+  "name": "Sanity",
+  "category": "cms-commerce",
+  "description": "Give Sanity editors a Portable Text recipe block that renders an interactive chart on your website.",
+  "method": "Portable Text block · Frontend serializer",
+  "availability": "Developer setup",
+  "setup": [
+    "Use an existing Studio or create a free temporary accountless project for testing (expires after 72 hours).",
+    "Copy schema.mjs and render.mjs to your Studio, register recipeVisualizer, and add it to your Portable Text body array.",
+    "Insert Recipe Visualizer in Studio and enter a caption, a public HTTPS recipe JSON URL, and an optional display JSON URL. Publish the article.",
+    "Load the shared Web Component script once and call the adapter in your frontend's custom Portable Text serializer. Preview before deploying."
+  ],
+  "requirements": "Production Sanity account, project, dataset, and Studio write access; temporary accountless testing available for 72 hours. Free public datasets subject to quota. Public published data needs no API token; private datasets and draft preview need server-side credentials. No marketplace review."
+}

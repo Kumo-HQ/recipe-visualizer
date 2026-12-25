@@ -1,0 +1,22 @@
+name: Contentful adapter tests
+on:
+  pull_request:
+    paths:
+      - 'integrations/contentful/**'
+      - '.github/workflows/test-contentful-integration.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'integrations/contentful/**'
+      - '.github/workflows/test-contentful-integration.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test integrations/contentful/adapter.checks.mjs

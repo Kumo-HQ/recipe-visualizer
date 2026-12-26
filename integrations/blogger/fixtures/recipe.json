@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1.0",
+  "title": "Tomato & Basil Salad",
+  "servings": {
+    "mode": "generic"
+  },
+  "ingredients": [
+    {
+      "id": "cherry-tomato",
+      "label": "Cherry tomatoes",
+      "quantity": "250 g",
+      "catalogId": "cherry-tomato",
+      "image": {
+        "source": "catalog",
+        "fallback": "none"
+      }
+    },
+    {
+      "id": "basil",
+      "label": "Basil",
+      "quantity": "1 handful",
+      "catalogId": "basil",
+      "image": {
+        "source": "catalog",
+        "fallback": "none"
+      }
+    },
+    {
+      "id": "olive-oil",
+      "label": "Olive oil",
+      "quantity": "1 tbsp",
+      "catalogId": "olive-oil",
+      "image": {
+        "source": "catalog",
+        "fallback": "none"
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "cut",
+      "label": "Halve the cherry tomatoes",
+      "duration": 3,
+      "after": [],
+      "uses": [
+        "cherry-tomato"
+      ],
+      "techniques": [
+        "cut"
+      ],
+      "image": {
+        "source": "catalog",
+        "fallback": "none"
+      }
+    },
+    {
+      "id": "toss",
+      "label": "Toss with basil",
+      "duration": 1,
+      "after": [
+        "cut"
+      ],
+      "uses": [
+        "basil"
+      ],
+      "techniques": [
+        "toss"
+      ],
+      "image": {
+        "source": "catalog",
+        "fallback": "none"
+      }
+    },
+    {
+      "id": "drizzle",
+      "label": "Drizzle with olive oil",
+      "duration": 0,
+      "after": [
+        "toss"
+      ],
+      "uses": [
+        "olive-oil"
+      ],
+      "techniques": [
+        "drizzle"
+      ],
+      "image": {
+        "source": "catalog",
+        "fallback": "none"
+      }
+    }
+  ],
+  "final": "drizzle"
+}

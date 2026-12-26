@@ -1,0 +1,13 @@
+{
+  "name": "Blogger",
+  "category": "website-builders",
+  "description": "Add an interactive recipe to a Blogger post or page.",
+  "method": "Hosted iframe in post HTML",
+  "availability": "Manual embed",
+  "setup": [
+    "Upload recipe JSON to a public HTTPS host, then in Playground choose Embed → HTML iframe with Public JSON or GitHub URL. Keep the view switcher and all icons enabled.",
+    "Open a Blogger post or page draft, switch to HTML view, and paste the iframe. Copy the Direct link from Playground and place it below the iframe as a fallback.",
+    "Save, reopen, and preview the draft on desktop and mobile. Check Graph, Gantt, and Table plus their ingredient and step icons before publishing."
+  ],
+  "requirements": "Google account and permission to edit a Blogger blog. No paid Blogspot plan, custom domain, API key, or marketplace approval is required. Recipe and optional display JSON must be public HTTPS files; cross-origin hosts must allow browser reads."
+}

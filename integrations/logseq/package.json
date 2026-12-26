@@ -1,0 +1,17 @@
+{
+  "name": "recipe-visualizer-logseq",
+  "version": "0.1.0",
+  "description": "Native Logseq macro for hosted Recipe Visualizer charts",
+  "author": "Kumo HQ",
+  "license": "MIT",
+  "main": "index.html",
+  "scripts": {
+    "test": "node --test plugin.checks.cjs"
+  },
+  "logseq": {
+    "id": "kumo-recipe-visualizer"
+  },
+  "dependencies": {
+    "@logseq/libs": "0.0.17"
+  }
+}

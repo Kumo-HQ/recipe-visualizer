@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0",
+  "title": "Lemon tea · Embed demo",
+  "servings": {
+    "mode": "generic"
+  },
+  "ingredients": [
+    {
+      "id": "water",
+      "label": "Hot water",
+      "quantity": "250 mL"
+    },
+    {
+      "id": "tea",
+      "label": "Black tea",
+      "quantity": "1 bag"
+    },
+    {
+      "id": "lemon",
+      "label": "Lemon",
+      "quantity": "1 slice"
+    }
+  ],
+  "actions": [
+    {
+      "id": "steep",
+      "label": "Steep the tea",
+      "duration": 3,
+      "after": [],
+      "uses": [
+        "water",
+        "tea"
+      ]
+    },
+    {
+      "id": "finish",
+      "label": "Add lemon and serve",
+      "duration": 0,
+      "after": [
+        "steep"
+      ],
+      "uses": [
+        "lemon"
+      ]
+    }
+  ],
+  "final": "finish"
+}

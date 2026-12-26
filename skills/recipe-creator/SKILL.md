@@ -89,6 +89,8 @@ Resolve existing catalog artwork first for the requested placements. Identify mi
 
 Ask separately whether the user wants to contribute missing artwork to the public Cooking Catalog; only use authenticated contribution tools after explicit approval. On success preserve actual PR numbers in the Playground link. Otherwise use browser-accessible custom image overrides where possible. Private generated attachments are not automatically accessible to the website; offer private interactive HTML when supported, or explain the limitation and offer approved online equivalents, emoji or text. Do not publish private files merely to obtain a URL.
 
+Public catalog contribution is separate from private recipe delivery. Pass catalog-contributor only reusable ingredient/technique IDs, generic artwork and metadata, and verified public nutrition or technique references. Use catalog-only descriptions for every public branch name, commit message, PR title/body and comment; do not identify the originating recipe, its link, user approval, personal menu, or motivation. Keep the full recipe, recipe JSON, private sources and approval context in the user's private destination. Approval to contribute catalog entries is not approval to publish the recipe.
+
 Before delivery, summarize which artwork is included and which is unavailable. Deliver the selected HTML, JSON, Playground or Embed output, with image overrides and verified PR references intact. Ask about a preferred visualization view only if it matters; the user can switch views in Playground.
 
 ## Research nutrition and technique tutorials

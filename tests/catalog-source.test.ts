@@ -1,6 +1,6 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {MAIN_ROOT,RAW_ROOT,catalogAlternatives,fetchCatalogJson,setArtworkSource} from '../src/catalog-source';
-import {loadPublicCatalog} from '../src/catalog-preview';
+import {loadPublicCatalog,prepareCatalog,previewEntry} from '../src/catalog-preview';
 import {resolveIngredient} from '../src/ingredient-catalog';
 import type {Recipe} from '../src/schema';
 
@@ -36,6 +36,37 @@ describe('public cooking catalog',()=>{
   expect(resolveIngredient({...ingredient,image:{style:'unsafe'}},recipe).image).toBeUndefined();
   await loadPublicCatalog(recipe);
   expect(fetchMock).toHaveBeenCalledTimes(1);
+ });
+ it('previews a source-only catalog PR without its generated root index or nutrition file',async()=>{
+  const id='source-only-preview-ingredient';
+  const ingredient={id,label:'Preview ingredient'};
+  const recipe:Recipe={title:'Demo',ingredients:[ingredient],actions:[{id:'serve',label:'Serve',duration:1,uses:[id],after:[]}],final:'serve'};
+  const image='ingredients/'+id+'/images/cute-cel.webp';
+  const sha='b'.repeat(40);
+  const root=RAW_ROOT.replace('/main/','/'+sha+'/');
+  const api='https://api.github.com/repos/Kumo-HQ/cooking-catalog/pulls/42';
+  const fetchMock=vi.fn(async(input:RequestInfo|URL)=>{
+   const url=String(input);
+   if(url===MAIN_ROOT+'index.json')return Response.json({ingredients:[],techniques:[]});
+   if(url===api)return Response.json({merged:false,head:{sha}});
+   if(url===api+'/files?per_page=100&page=1')return Response.json([
+    {filename:'ingredients/'+id+'/metadata.json',status:'added'},
+    {filename:image,status:'added'},
+    {filename:'ingredients/'+id+'/nutrition.json',status:'added'},
+   ]);
+   if(url===root+'ingredients/'+id+'/metadata.json')return Response.json({id,name:'Preview ingredient',images:{'cute-cel':image}});
+   return new Response(null,{status:404});
+  });
+  vi.stubGlobal('fetch',fetchMock);
+  try{
+   await prepareCatalog(recipe,'42');
+   expect(previewEntry('ingredients',id)).toEqual({entry:{id,name:'Preview ingredient',images:{'cute-cel':image}},root});
+   expect(resolveIngredient(ingredient,recipe).image).toEqual(root+image);
+   const urls=fetchMock.mock.calls.map(c=>String(c[0]));
+   expect(urls).toContain(root+'ingredients/'+id+'/metadata.json');
+   expect(urls).not.toContain(root+'index.json');
+   expect(urls).not.toContain(root+'nutrition.json');
+  }finally{await prepareCatalog({title:'Reset',ingredients:[],actions:[],final:''});}
  });
  it('retries the image mirror exactly once, then falls back without a broken image',()=>{
   class MockImage extends EventTarget {

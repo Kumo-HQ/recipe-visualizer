@@ -1,0 +1,13 @@
+{
+  "name": "Squarespace",
+  "category": "website-builders",
+  "description": "Add interactive recipes to a Squarespace page with a Code block.",
+  "method": "Web Component or hosted iframe",
+  "availability": "Manual embed · Eligible plan",
+  "setup": [
+    "Generate a hosted-JSON Web Component in Recipe Visualizer Playground.",
+    "Add a Code block in HTML mode, turn Display Source off, and paste the snippet.",
+    "Save and check the page outside editing mode on desktop and mobile. Try the iframe fallback on an eligible plan, or use a plain recipe link."
+  ],
+  "requirements": "Squarespace account and site editing access. JavaScript and iframe Code blocks need Core, Plus, Advanced, or an eligible legacy plan. Basic supports a plain recipe link instead. No developer account, external API key, or Recipe Visualizer subscription."
+}

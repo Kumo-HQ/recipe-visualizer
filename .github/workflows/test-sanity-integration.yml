@@ -1,0 +1,22 @@
+name: Sanity adapter tests
+on:
+  pull_request:
+    paths:
+      - 'integrations/sanity/**'
+      - '.github/workflows/test-sanity-integration.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'integrations/sanity/**'
+      - '.github/workflows/test-sanity-integration.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test integrations/sanity/adapter.checks.mjs

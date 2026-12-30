@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "1.0",
+  "title": "French Toast",
+  "servings": {
+    "mode": "adjustable",
+    "base": 2
+  },
+  "ingredients": [
+    {
+      "id": "egg",
+      "label": "Egg",
+      "catalogId": "egg",
+      "quantity": {
+        "amount": 1,
+        "unit": "pc"
+      }
+    },
+    {
+      "id": "milk",
+      "label": "Milk",
+      "catalogId": "milk",
+      "quantity": {
+        "amount": 60,
+        "unit": "ml"
+      }
+    },
+    {
+      "id": "bread",
+      "label": "Bread",
+      "catalogId": "bread",
+      "quantity": {
+        "amount": 2,
+        "unit": "slices"
+      }
+    },
+    {
+      "id": "butter",
+      "label": "Butter",
+      "catalogId": "butter",
+      "quantity": "As needed"
+    }
+  ],
+  "actions": [
+    {
+      "id": "mix",
+      "label": "Whisk egg and milk",
+      "duration": 2,
+      "after": [],
+      "uses": [
+        "egg",
+        "milk"
+      ],
+      "techniques": [
+        "whisk"
+      ]
+    },
+    {
+      "id": "pan",
+      "label": "Grease and heat pan",
+      "duration": 2,
+      "after": [],
+      "uses": [
+        "butter"
+      ],
+      "techniques": [
+        "grease"
+      ]
+    },
+    {
+      "id": "dip",
+      "label": "Soak bread",
+      "duration": 2,
+      "after": [
+        "mix"
+      ],
+      "uses": [
+        "bread"
+      ],
+      "techniques": [
+        "soak"
+      ]
+    },
+    {
+      "id": "fry",
+      "label": "Pan-fry both sides",
+      "duration": 6,
+      "after": [
+        "dip",
+        "pan"
+      ],
+      "uses": [],
+      "techniques": [
+        "pan-fry"
+      ]
+    },
+    {
+      "id": "serve",
+      "label": "Serve",
+      "duration": 0,
+      "after": [
+        "fry"
+      ],
+      "uses": [],
+      "techniques": [
+        "serve"
+      ]
+    }
+  ],
+  "final": "serve"
+}

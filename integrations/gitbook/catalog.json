@@ -1,0 +1,13 @@
+{
+  "name": "GitBook",
+  "category": "developer-sites",
+  "description": "Turn a pasted recipe link into an interactive block in a GitBook space.",
+  "method": "GitBook custom block · ContentKit webframe",
+  "availability": "Private-install preview",
+  "setup": [
+    "Set the test organization in gitbook-manifest.yaml and keep the integration private.",
+    "Authenticate the GitBook CLI, publish the integration privately, and install it on your test space.",
+    "Generate a Playground Direct link backed by public recipe JSON and paste it in the GitBook editor. Check the chart in draft and preview."
+  ],
+  "requirements": "GitBook account and test organization or space with custom integration access. The developer needs a personal access token for the CLI. Check your workspace entitlement before upgrading; Marketplace listing is not required for private testing."
+}

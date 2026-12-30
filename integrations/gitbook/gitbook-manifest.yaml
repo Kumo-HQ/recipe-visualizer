@@ -1,0 +1,12 @@
+name: kumo-recipe-visualizer
+title: Recipe Visualizer
+description: Preview interactive recipe graphs, Gantt charts, and tables in GitBook.
+organization: replace-with-your-gitbook-org-id
+visibility: private
+scopes: []
+script: ./integration.tsx
+blocks:
+  - id: recipe-visualizer
+    title: Recipe Visualizer
+    urlUnfurl:
+      - https://kumo-hq.github.io/recipe-visualizer/embed/

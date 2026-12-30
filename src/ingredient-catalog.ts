@@ -1,4 +1,5 @@
-import {previewEntry,publicEntry} from './catalog-preview';
+import {previewEntry,previewNutrition,publicEntry} from './catalog-preview';
+import {publicNutrition} from './catalog-nutrition';
 import {MAIN_ROOT} from './catalog-source';
 import type {Ingredient,Recipe} from './schema';
 export const CATALOG_ROOT=MAIN_ROOT;
@@ -13,5 +14,7 @@ export function resolveIngredient(i:Ingredient,r:Recipe){
  if(config.source==='catalog'){const path=e?.images?.[config.style];if(path){image=(preview?.root??live?.root??CATALOG_ROOT)+path;if(config.fallback==='emoji')fallbackEmoji=e?.emoji??bundled?.emoji??'🍴';}else if(config.fallback==='emoji')emoji=e?.emoji??bundled?.emoji;}
  if(config.source==='emoji')emoji=i.image?.value??e?.emoji;
  if(config.source==='url'&&i.image?.value){try{const u=new URL(i.image.value,document.baseURI);if((['https:','http:'].includes(u.protocol)||(u.protocol==='blob:'&&u.origin===location.origin)))image=u.href;}catch{}}
- return {label,image,emoji,fallbackEmoji,category:e?.category,nutrition:i.nutrition??nutritionDefaults[e?.id??i.catalogId??i.id],catalogId:e?.id};
+ const id=e?.id??i.catalogId??i.id;const pending=previewNutrition(id);
+ const nutrition=i.nutrition??(pending===null?undefined:pending??publicNutrition(id)??nutritionDefaults[id]);
+ return {label,image,emoji,fallbackEmoji,category:e?.category,nutrition,catalogId:e?.id};
 }

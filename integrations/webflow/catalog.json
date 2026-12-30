@@ -1,0 +1,15 @@
+{
+  "name": "Webflow",
+  "category": "website-builders",
+  "description": "Add the Recipe Visualizer Code Component to the Designer canvas and configure it in Properties.",
+  "method": "Designer Code Component via DevLink; manual Code Embed fallback",
+  "availability": "Workspace Library · Not listed",
+  "setup": [
+    "Install the component dependencies and run the DevLink dry run from the Webflow integration folder.",
+    "Run the share command when ready to authorize the CLI and share into your Workspace Library.",
+    "In Designer, install the Recipe Visualizer Library and add the component to the canvas.",
+    "Set Recipe JSON URL and optional Display JSON URL, then verify a saved staging preview before publishing."
+  ],
+  "requirements": "Webflow account, eligible DevLink Workspace or Site plan, and Library sharing access. Node.js 22.13.0 or newer and npm for the developer sharing the component. Browser authorization, not a Site Data API key. Not publicly listed; manual Code Embed requires its own eligible plan.",
+  "icon": "webflow"
+}

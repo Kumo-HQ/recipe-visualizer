@@ -1,0 +1,13 @@
+{
+  "name": "Confluence Cloud",
+  "category": "notes",
+  "description": "Add an interactive recipe to a Confluence page using a native block macro.",
+  "method": "Forge Custom UI macro · Hosted recipe link",
+  "availability": "Forge development preview",
+  "setup": [
+    "Set up the Forge CLI and log in with an Atlassian scoped API token.",
+    "Install dependencies, run npm test and npm run build, then register, lint, deploy, and install the development app on a Confluence Cloud test site.",
+    "In a draft, insert Recipe Visualizer from the slash menu, paste a Playground Direct link backed by public recipe JSON, and check the rendered chart."
+  ],
+  "requirements": "Atlassian account, Forge CLI with a scoped token, Node 22, and a demo site or Confluence Cloud test site with installation permission. Forge usage above free allowances may incur charges. No recipe-host API key or Marketplace listing required."
+}

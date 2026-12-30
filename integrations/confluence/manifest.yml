@@ -1,0 +1,21 @@
+modules:
+  confluence:macro:
+    - key: recipe-visualizer
+      title: Recipe Visualizer
+      description: Interactive recipe charts from public recipe JSON
+      resource: recipe-ui
+      config:
+        resource: recipe-ui
+        openOnInsert: true
+        title: Recipe Visualizer settings
+permissions:
+  external:
+    frames:
+      - https://kumo-hq.github.io/recipe-visualizer/embed/
+resources:
+  - key: recipe-ui
+    path: dist
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs22.x

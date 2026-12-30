@@ -1,0 +1,6 @@
+body { margin: 0; font: 14px/1.5 system-ui, sans-serif; color: var(--ds-text, #172b4d); }
+input { display: block; box-sizing: border-box; margin-block-start: .4rem; width: 100%; padding: .5rem; }
+button { margin-inline-end: .5rem; }
+iframe { width: 100%; height: min(560px, 75vh); min-height: 300px; border: 0; display: block; }
+a { color: var(--ds-link, #0c66e4); }
+#status:empty { display: none; }
